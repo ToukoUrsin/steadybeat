@@ -37,6 +37,7 @@
 #define ASYSTOLE_S  4
 #define WATCHDOG_NS 1500000000ull
 #define SIGNAL_DOWN_NS 2000000000ull       /* no new samples for 2 s: a restarting driver back within that is not an alarm */
+#define RATE_HOLD_S 10                     /* BRADY and TACHY stay on at least 10 s: no chatter on irregular rhythms */
 #define VTACH_HOLD_S 10                    /* V-TACH also clears after 10 s without a fast run of 4 V beats */
 
 typedef struct {
@@ -54,6 +55,7 @@ typedef struct {
     int32_t  vrun, nonv;
     int64_t  vrun_r[4];
     int64_t  vt_last_r;                /* last beat that completed a fast V run */
+    int64_t  brady_r, tachy_r;         /* beat that raised BRADY / TACHY: a rate alarm stays on at least RATE_HOLD_S */
     int64_t  asys_qrs;
     int64_t  flat_last;                /* last sample known to be flat (lead off), 0 if never */
     int64_t  restart_n;                /* sample at which the current qrsd instance first reported */
@@ -130,10 +132,12 @@ static void beat_rules(bed_t *b, const sb_beat_t *bt) {
         int64_t s = 0;
         for (int i = 0; i < 8; i++) s += b->rr[i];
         b->hr = (int32_t)(60 * SB_FS * 8 / s);
+        if (b->hr < 50 && !is_on(b, SB_AL_BRADY)) b->brady_r = bt->r;
         raise_if(b, SB_AL_BRADY, b->hr < 50, bt->r, b->hr);
-        clear_if(b, SB_AL_BRADY, b->hr >= 55, b->hr);
+        clear_if(b, SB_AL_BRADY, b->hr >= 55 && bt->r - b->brady_r > RATE_HOLD_S * SB_FS, b->hr);
+        if (b->hr > 140 && !is_on(b, SB_AL_TACHY)) b->tachy_r = bt->r;
         raise_if(b, SB_AL_TACHY, b->hr > 140, bt->r, b->hr);
-        clear_if(b, SB_AL_TACHY, b->hr <= 130, b->hr);
+        clear_if(b, SB_AL_TACHY, b->hr <= 130 && bt->r - b->tachy_r > RATE_HOLD_S * SB_FS, b->hr);
     }
     if (bt->cls == 'V') {
         b->vrun_r[b->vrun % 4] = bt->r;

@@ -20,13 +20,14 @@ ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--out", required=True)
 ap.add_argument("--sbreplay", required=True)
 ap.add_argument("--ecg", required=True)
+ap.add_argument("--pairs", type=float, default=0, help="chance that a fault is joined 0.3 s later by a second one on another process")
 ap.add_argument("--serial", help="QNX console log: ecgd reports the sample ranges its front-end FIFO dropped")
 a = ap.parse_args()
 rng = random.Random(a.seed)
 
 FAULTS = ([("qrsd", m) for m in ("segv", "kill", "hang")] * 2 +
           [("ecgd", "segv"), ("ecgd", "kill"), ("alarmd", "segv"), ("alarmd", "kill"),
-           ("beatnet", "segv"), ("beatnet", "kill")])
+           ("beatnet", "segv"), ("beatnet", "kill")] + ([("alarmd", "hang")] if a.pairs else []))
 
 s = socket.create_connection(("127.0.0.1", a.port), timeout=10)
 s.settimeout(0.1)
@@ -74,6 +75,20 @@ while time.time() < end + 8:
             cmd["bed"] = rng.randint(1, 4)
         faults.append({"id": fid, "t": round(now - t0, 2), **{k: v for k, v in cmd.items() if k != "cmd"}})
         s.sendall((json.dumps(cmd, separators=(",", ":")) + "\n").encode())
+        if a.pairs and rng.random() < a.pairs:
+            # a second fault on a different process, while the first is still being repaired
+            while True:
+                name2, mode2 = rng.choice(FAULTS)
+                bed2 = rng.randint(1, 4) if name2 == "qrsd" else 0
+                if (name2, bed2) != (name, cmd.get("bed", 0)):
+                    break
+            time.sleep(0.3)
+            fid += 1
+            cmd2 = {"cmd": "crash", "name": name2, "mode": mode2, "id": fid}
+            if name2 == "qrsd":
+                cmd2["bed"] = bed2
+            faults.append({"id": fid, "t": round(time.time() - t0, 2), "pair": True, **{k: v for k, v in cmd2.items() if k != "cmd"}})
+            s.sendall((json.dumps(cmd2, separators=(",", ":")) + "\n").encode())
         next_fault = now + a.every
     try:
         d = s.recv(1 << 16)
@@ -87,7 +102,8 @@ while time.time() < end + 8:
         handle(json.loads(line))
 
 # reference: the same recording through the same pipeline, uninterrupted
-result = {"minutes": a.minutes, "every_s": a.every, "seed": a.seed, "faults": len(faults),
+result = {"minutes": a.minutes, "every_s": a.every, "seed": a.seed, "pairs": a.pairs, "faults": len(faults),
+          "paired_faults": sum(1 for f in faults if f.get("pair")),
           "faults_by_kind": collections.Counter(f"{f['name']}:{f['mode']}" for f in faults),
           "acks_ok": sum(1 for f in faults if acks.get(f["id"]) == "OK"), "beds": {}, "probe": probe,
           "status": status["comp"] if status else None}

@@ -38,6 +38,7 @@ for (let b = 1; b <= 4; b++) {
   beds[b].cv = $('canvas', el);
 }
 function resetBeds() {
+  if (typeof seenEv !== 'undefined') seenEv.clear();
   for (let b = 1; b <= 4; b++) { const o = beds[b]; Object.assign(beds[b], newBed(b), { el: o.el, cv: o.cv }); }
 }
 
@@ -97,7 +98,8 @@ function setButtons() {
 }
 
 async function post(body, btn, retry = 2) {
-  if (btn) { btn.disabled = true; setTimeout(() => { if (mode === 'live') btn.disabled = false; }, 800); }
+  lastTap = Date.now();
+  if (btn) { btn.disabled = true; setTimeout(() => { if (mode === 'live' && !btn.classList.contains('on')) btn.disabled = false; }, 800); }
   try {
     const r = await fetch('/api/cmd', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json();
@@ -124,6 +126,19 @@ function log(text, cls = '', t = Date.now()) {
   for (const x of logEl.children) if (+x.dataset.t <= t) { after = x; break; }   // same time: the later message goes on top
   logEl.insertBefore(li, after);
   while (logEl.children.length > 80) logEl.lastChild.remove();
+  toast(text, cls, t);
+}
+// phones: the feed is far below the buttons, so for a few seconds after your own tap
+// the newest lines also show in a strip at the bottom of the screen
+let lastTap = 0;
+const narrow = window.matchMedia('(max-width: 700px)');
+function toast(text, cls, t) {
+  const el = $('#toast');
+  if (!el || !narrow.matches || Date.now() - lastTap > 15000 || t < lastTap - 1000) return;
+  el.textContent = text;
+  el.className = 'toast show' + (cls ? ' ' + cls : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = 'toast'; }, 4000);
 }
 function logEmpty() { logEl.innerHTML = '<li class="empty">Nothing yet. Press a button above.</li>'; }
 logEmpty();
@@ -210,7 +225,11 @@ function onSnap(m) {
 // alarm events come with the next snapshot, after the console line that reported them:
 // file them at the console line's time so the feed keeps the console's order
 const alarmT = {};
+const seenEv = new Set();
 function onEvent(b, e, t) {
+  const ek = b + ':' + e.id + ':' + e.type + ':' + (e.on ? 1 : 0);
+  if (seenEv.has(ek)) return;
+  seenEv.add(ek);
   const k = b + '|' + e.type + '|' + (e.on ? 1 : 0);
   if (alarmT[k] && Math.abs(alarmT[k] - t) < 10000) t = alarmT[k];
   delete alarmT[k];
@@ -266,8 +285,9 @@ function onCmd(m) {
 function leadBtn(b, off) {
   const btn = document.querySelector('tr[data-bed="' + b + '"] .lead');
   if (!btn) return;
-  btn.textContent = off ? 'Lead off…' : 'Pull lead';
+  btn.textContent = off ? 'Off, back in 8 s' : 'Pull lead';
   btn.classList.toggle('on', off);
+  btn.disabled = off;
   clearTimeout(btn._t);
   if (off) btn._t = setTimeout(() => leadBtn(b, false), 9000);
 }

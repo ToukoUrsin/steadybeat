@@ -45,8 +45,8 @@ Simplified from the alarm categories of IEC 60601-2-27; the thresholds are commo
 |---|---|---|
 | ASYSTOLE | no QRS for 4 s while the lead is on | a new QRS, or the lead comes off |
 | V-TACH | 4 V beats in a row faster than 100 bpm (the alarm shows the run's rate) | 8 non-V beats in a row, or 10 s without such a run |
-| BRADY | heart rate (mean of the last 8 RR intervals) below 50 bpm | 55 bpm or more |
-| TACHY | heart rate above 140 bpm | 130 bpm or less |
+| BRADY | heart rate (mean of the last 8 RR intervals) below 50 bpm | 55 bpm or more, and on for at least 10 s |
+| TACHY | heart rate above 140 bpm | 130 bpm or less, and on for at least 10 s |
 | LEAD OFF (technical) | the signal has been flat for 1 s | the signal moves again, measured over at least 1 s of the current detector |
 | DETECTOR DOWN (technical) | a detector has not reported for 1.5 s | it reports again (faultd has killed it and SLM restarted it) |
 | SIGNAL DOWN (technical) | the detector reports, but no new samples have reached it for 2 s | new samples arrive |

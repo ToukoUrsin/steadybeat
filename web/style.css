@@ -161,3 +161,9 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
   .ev b{font-size:22px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* phone: newest feed lines after your own tap */
+.toast{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;padding:12px 14px;border-radius:10px;background:var(--ink);color:var(--paper);font-size:14px;line-height:1.4;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s var(--e),transform .2s var(--e)}
+.toast.show{opacity:1;transform:none}
+.toast.bad{background:#7a1f1a}.toast.good{background:#1d4d33}
+@media (min-width:701px){.toast{display:none}}
