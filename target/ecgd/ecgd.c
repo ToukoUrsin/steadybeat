@@ -261,6 +261,7 @@ static void map_shm(void) {
 }
 
 int main(int argc, char **argv) {
+    setvbuf(stdout, NULL, _IOLBF, 1024);  /* one write per line: the console is shared with SLM */
     const char *beds[SB_NBEDS] = {"208", "203", "119", "100"};
     int prio = 30, opt;
     while ((opt = getopt(argc, argv, "p:1:2:3:4:")) != -1) {

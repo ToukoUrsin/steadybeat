@@ -28,6 +28,7 @@ static void *hello_thread(void *arg) {
 }
 
 int main(int argc, char **argv) {
+    setvbuf(stdout, NULL, _IOLBF, 1024);  /* one write per line: the console is shared with SLM */
     int prio = 20, opt;
     while ((opt = getopt(argc, argv, "p:")) != -1)
         if (opt == 'p') prio = atoi(optarg);

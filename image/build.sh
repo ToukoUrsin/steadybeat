@@ -25,4 +25,6 @@ touch "$vm/local/snippets/"*
 cd "$vm"
 mkqnximage --type=qemu --arch=x86_64 --ram=256M --cpu=1 --slm=yes --noprompt --ssh-ident=none \
   --data-size=120 --hostname=steadybeat --build
+# compressed copy for the Fly image (run-qemu.sh prefers it)
+qemu-img convert -c -O qcow2 "$vm/output/disk-qemu" "$vm/output/disk-qemu.qcow2"
 ls -la "$vm/output"

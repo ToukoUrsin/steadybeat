@@ -92,8 +92,11 @@ static void event(bed_t *b, int type, int on, int64_t trigger, int value) {
     if (on) b->active |= 1u << type;
     else b->active &= ~(1u << type);
     __atomic_store_n(&b->events_total, b->events_total + 1, __ATOMIC_RELEASE);
-    printf("alarmd: bed %d %s %s (trigger %lld, latency %d ms)\n", (int)(b - g->bed) + 1,
-           SB_ALARM_NAME[type], on ? "ON" : "off", (long long)trigger, e->latency_ms);
+    if (trigger >= 0 && e->latency_ms >= 0)
+        printf("alarmd: bed %d %s %s (trigger sample %lld, latency %d ms)\n", (int)(b - g->bed) + 1,
+               SB_ALARM_NAME[type], on ? "ON" : "off", (long long)trigger, e->latency_ms);
+    else /* technical alarms and clears have no triggering beat */
+        printf("alarmd: bed %d %s %s\n", (int)(b - g->bed) + 1, SB_ALARM_NAME[type], on ? "ON" : "off");
     fflush(stdout);
 }
 
@@ -262,6 +265,7 @@ static void map_shm(void) {
 }
 
 int main(int argc, char **argv) {
+    setvbuf(stdout, NULL, _IOLBF, 1024);  /* one write per line: the console is shared with SLM */
     int prio = 28, opt;
     while ((opt = getopt(argc, argv, "p:")) != -1)
         if (opt == 'p') prio = atoi(optarg);

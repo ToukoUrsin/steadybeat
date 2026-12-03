@@ -58,13 +58,15 @@ static int crash(const sb_crash_t *m, int *pid_out) {
     sb_comp_t *c = find(name, m->h.bed, 0);
     if (!c || c->pid <= 0) return ESRCH;
     int sig = m->mode == SB_CRASH_SEGV ? SIGSEGV : m->mode == SB_CRASH_HANG ? SIGUSR1 : SIGKILL;
-    if (kill(c->pid, sig) < 0) return errno;
+    /* log before the signal: SLM reports the death on the same console, and a line written
+       after the kill can be split by SLM's line when the serial output buffer is busy */
+    printf("faultd: %s %s%.0d pid %d\n", SB_CRASH_NAME[m->mode & 3], name, m->h.bed, c->pid);
+    fflush(stdout);
+    if (kill(c->pid, sig) < 0) { int e = errno; printf("faultd: kill failed: %s\n", strerror(e)); fflush(stdout); return e; }
     if (m->mode == SB_CRASH_WATCHDOG) c->watchdog++;
     else c->crashes++;
     c->last_crash_ns = sb_now_ns();
     *pid_out = c->pid;
-    printf("faultd: %s %s%.0d pid %d\n", SB_CRASH_NAME[m->mode & 3], name, m->h.bed, c->pid);
-    fflush(stdout);
     return EOK;
 }
 
@@ -88,6 +90,7 @@ static int ecgctl(const sb_ecgctl_t *m) {
 }
 
 int main(void) {
+    setvbuf(stdout, NULL, _IOLBF, 1024);  /* one write per line: the console is shared with SLM */
     name_attach_t *att = name_attach(NULL, SB_NAME_FAULT, 0);
     if (!att) { perror("name_attach"); return 1; }
     signal(SIGPIPE, SIG_IGN);

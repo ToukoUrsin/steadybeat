@@ -133,6 +133,7 @@ static int resume(int fd, const sb_ecg_info_t *info) {
 }
 
 int main(int argc, char **argv) {
+    setvbuf(stdout, NULL, _IOLBF, 1024);  /* one write per line: the console is shared with SLM */
     int opt, prio = 25;
     while ((opt = getopt(argc, argv, "b:p:")) != -1) {
         if (opt == 'b') g_bed = atoi(optarg);

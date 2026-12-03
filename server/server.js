@@ -50,20 +50,37 @@ function startQemu() {
 
 // ---------- serial console (read only: nothing is ever written to it) ----------
 const CONSOLE_RE = /^(slm: Component 'sb-|slm: Error|ecgd|qrsd|alarmd|beatnet|faultd|gatewayd|Startup complete|QNX steadybeat)/;
+function pushConsole(line) {
+  const entry = { t: Date.now(), line };
+  st.console.push(entry);
+  if (st.console.length > CONSOLE_KEEP) st.console.shift();
+  broadcast('console', entry);
+}
 function connectSerial() {
   const s = net.connect(SERIAL);
   let buf = '';
+  // SLM's death report can land in the middle of a line another process is still sending
+  // ("faultd: watchdog qrsd3 pslm: Component ...", then "id 118809" on its own line).
+  // Put the two lines back together, in the order they started; no byte is added or dropped.
+  let cut = null, cutTimer = null;
+  const flushCut = () => { if (!cut) return; clearTimeout(cutTimer); pushConsole(cut.head); pushConsole(cut.slm); cut = null; };
   s.on('data', (d) => {
     buf += d.toString('latin1');
     let i;
     while ((i = buf.indexOf('\n')) >= 0) {
       const line = buf.slice(0, i).replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, '').replace(/[\x00-\x1f]/g, '').trim();
       buf = buf.slice(i + 1);
+      if (!line) continue;
+      if (cut && !CONSOLE_RE.test(line) && !/^slm:/.test(line)) { cut.head += line; flushCut(); continue; }
+      flushCut();
+      const k = line.indexOf("slm: Component '");
+      if (k > 0 && CONSOLE_RE.test(line.slice(0, k))) {
+        cut = { head: line.slice(0, k), slm: line.slice(k) };
+        cutTimer = setTimeout(flushCut, 1000);
+        continue;
+      }
       if (!CONSOLE_RE.test(line) || / Mark active$/.test(line)) continue;
-      const entry = { t: Date.now(), line };
-      st.console.push(entry);
-      if (st.console.length > CONSOLE_KEEP) st.console.shift();
-      broadcast('console', entry);
+      pushConsole(line);
     }
   });
   // 'close' always follows 'error': reconnect from one place only, or every failure doubles the retries
