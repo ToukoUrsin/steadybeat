@@ -1,0 +1,31 @@
+QNX shell session on the Steadybeat image (image/vm/output, booted in local QEMU, 3 Dec 2026), run over the serial
+console with tools/qnxsh.py. Unedited command output; the marker echo lines qnxsh.py adds are removed.
+
+# uname -a
+QNX steadybeat 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+# pidin -F '%a %N %U' | grep -E 'ecgd|qrsd|beatnet|alarmd|faultd|gatewayd'
+   81933 faultd                      0
+   86034 ecgd                        0
+   90132 alarmd                      0
+   94230 beatnet                     0
+  110613 qrsd                        0
+  118808 qrsd                        0
+  118809 qrsd                        0
+  118810 qrsd                        0
+  184335 gatewayd                  101
+# ls /dev/ecg
+1  2  3  4
+# ls /dev/shmem | grep steadybeat
+steadybeat-alarm
+steadybeat-ecg
+steadybeat-rec-100
+steadybeat-rec-119
+steadybeat-rec-203
+steadybeat-rec-208
+# kill -s SEGV 110613; sleep 3; pidin -F '%a %N' | grep qrsd
+slm: Component 'sb-qrsd1' (pid 110613) terminated by uncaught signal 11
+qrsd bed 1: resumed from checkpoint at sample 4583
+  118808 qrsd
+  118809 qrsd
+  118810 qrsd
+  548876 qrsd

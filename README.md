@@ -72,7 +72,7 @@ Every number below is produced by scripts in this repo and collected in [web/num
 - Checkpoint and resume: [target/qrsd/qrsd.c](target/qrsd/qrsd.c) and `SB_MSG_RESUME` in alarmd.
 - SLM supervision and boot customisation: [image/snippets/](image/snippets/) (`slm.custom` with every component, `slm.builtin` trimmed for a 128 MB target, `ifs_start.~30.builtin` raising SLM's restart limit).
 - Least privilege: `setuid` + `procmgr_ability` in [target/gatewayd/gatewayd.c](target/gatewayd/gatewayd.c).
-- Output from the QNX target: [evidence/](evidence/) (detector run on QNX over all 48 records; fault-campaign console logs with SLM restart messages).
+- Output from the QNX target: [evidence/](evidence/) (detector run on QNX over all 48 records; fault-campaign console logs with SLM restart messages; [a shell session on the target](evidence/shell-session.txt) with `uname`, `pidin` and a detector killed by hand).
 
 ## Build and run
 
