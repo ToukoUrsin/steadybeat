@@ -58,10 +58,10 @@ Every number below is produced by scripts in this repo and collected in [web/num
 | Ventricular (V) beats, classifier trained on DS1, scored on DS2 | sensitivity 90.0%, positive predictivity 81.2% | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
 | Supraventricular (S) beats, same split | sensitivity 33.3%, positive predictivity 30.8% (weak; no alarm uses S) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
 | Fusion (F) beats, same split | sensitivity 27.6%, positive predictivity 6.7% (weak: most F labels are given to normal beats; no alarm uses F) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) `confusion` |
-| Fault campaign: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s | **884 faults; 20,474 of 20,474 beats identical** to an uninterrupted replay; 0 missing, 0 different, 0 ECG samples lost | [evidence/campaigns/](evidence/campaigns/) |
-| Faults by target | alarmd kill 66, alarmd segv 75, beatnet kill 61, beatnet segv 57, ecgd kill 82, ecgd segv 74, qrsd hang 143, qrsd kill 145, qrsd segv 181 | campaign.json `faults_by_kind` |
-| Alarm delay while being crashed | slowest of 44 alarms: 1,255 ms from the triggering beat to the alarm | campaign.json `alarm_latencies_ms` |
-| Least privilege (gatewayd, uid 101, abilities dropped) | SIGKILL to alarmd: EPERM; open /dev/ecg/1 for writing: EACCES | campaign.json `probe`, live on the page |
+| Fault campaign: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s | **886 faults; 20,426 of 20,426 beats identical** to an uninterrupted replay; 0 missing, 0 different, 0 ECG samples lost | [evidence/campaigns/](evidence/campaigns/) |
+| Faults by target | alarmd kill 64, alarmd segv 68, beatnet kill 79, beatnet segv 81, ecgd kill 60, ecgd segv 76, qrsd hang 156, qrsd kill 150, qrsd segv 152 | campaign.json `faults_by_kind` |
+| Alarm delay while being crashed | slowest of 46 alarms: 1,458 ms from the triggering beat to the alarm | campaign.json `alarm_latencies_ms` |
+| Least privilege (gatewayd, uid 101, abilities dropped) | SIGKILL to alarmd: EPERM; open /dev/ecg/1 for writing: EACCES; fork(): EPERM | campaign.json `probe`, live on the page |
 
 ## Where to see QNX doing the work (for reviewers)
 

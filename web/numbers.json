@@ -27,29 +27,33 @@
   "S": {
    "se": 0.3326075122482308,
    "ppv": 0.30843008581524484
+  },
+  "F": {
+   "se": 0.2757731958762887,
+   "ppv": 0.0670006261740764
   }
  },
  "campaign": {
   "runs": 2,
   "minutes": 60.0,
-  "faults": 884,
-  "beats": 20474,
-  "identical": 20474,
+  "faults": 886,
+  "beats": 20426,
+  "identical": 20426,
   "missing": 0,
   "different": 0,
-  "alarms": 44,
-  "max_latency_ms": 1255,
+  "alarms": 46,
+  "max_latency_ms": 1458,
   "lost_samples": 0,
   "kinds": {
-   "qrsd:segv": 181,
-   "qrsd:kill": 145,
-   "qrsd:hang": 143,
-   "alarmd:segv": 75,
-   "beatnet:segv": 57,
-   "ecgd:segv": 74,
-   "alarmd:kill": 66,
-   "beatnet:kill": 61,
-   "ecgd:kill": 82
+   "ecgd:segv": 76,
+   "qrsd:hang": 156,
+   "alarmd:kill": 64,
+   "beatnet:kill": 79,
+   "qrsd:kill": 150,
+   "qrsd:segv": 152,
+   "beatnet:segv": 81,
+   "ecgd:kill": 60,
+   "alarmd:segv": 68
   }
  },
  "probe": {
@@ -59,13 +63,16 @@
   "abilities_dropped": 1,
   "kill": {
    "target": "alarmd",
-   "pid": 94227,
+   "pid": 118801,
    "result": "EPERM"
   },
   "open": {
    "path": "/dev/ecg/1",
    "mode": "O_RDWR",
    "result": "EACCES"
+  },
+  "fork": {
+   "result": "EPERM"
   }
  },
  "evidence": [
@@ -79,11 +86,11 @@
   },
   {
    "value": "0",
-   "html": "beats lost or changed out of <strong>20,474</strong> while <strong>884</strong> random crashes, kills and hangs hit the pipeline in 2 runs of 30 minutes. Every beat matched an uninterrupted run. ECG samples lost: 0."
+   "html": "beats lost or changed out of <strong>20,426</strong> while <strong>886</strong> random crashes, kills and hangs hit the pipeline in 2 runs of 30 minutes. Every beat matched an uninterrupted run. ECG samples lost: 0."
   },
   {
-   "value": "1,255 ms",
-   "html": "slowest of 44 alarms during those faults, from the beat that triggered it to the alarm being raised. The alarm engine flags anything over 10 s as late."
+   "value": "1,458 ms",
+   "html": "slowest of 46 alarms during those faults, from the beat that triggered it to the alarm being raised. The alarm engine flags anything over 10 s as late."
   }
  ]
 }

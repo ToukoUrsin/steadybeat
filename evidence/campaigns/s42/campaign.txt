@@ -1,0 +1,1 @@
+{"beats": 10212, "identical": 10212, "missing": 0, "different": 0, "max_alarm_latency_ms": 1458} faults 443 {'beatnet:segv': 40, 'qrsd:kill': 72, 'beatnet:kill': 35, 'qrsd:segv': 81, 'alarmd:kill': 34, 'ecgd:segv': 37, 'alarmd:segv': 39, 'qrsd:hang': 80, 'ecgd:kill': 25}
