@@ -6,6 +6,8 @@ Live demo: https://hk-qnx.fly.dev (QNX SDP 8.0 x86_64 running in QEMU; press SIG
 
 Built by Touko Ursin with AI agents (Claude).
 
+Video (2 min): https://youtu.be/3_qOf7-0vBw
+
 ![The live station: four beds, the Break it buttons, the event feed](docs/screenshot.png)
 
 > Not a medical device. A research demo whose alarm rules are modelled on IEC 60601-2-27. It has not been tested or certified against that standard.
