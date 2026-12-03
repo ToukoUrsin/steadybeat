@@ -1,0 +1,7 @@
+    #~30.builtin (Steadybeat: SLM may restart a component up to 600 times a minute,
+    # instead of the default 2, so a fault-injection campaign cannot exhaust it)
+#if defined(OPT_SLM_yes)
+    START_P(slm_t) slm -Vv -R 600/min __IFS_PATH__/slm.cfg &
+#else
+    __IFS_PATH__/startup.sh
+#endif

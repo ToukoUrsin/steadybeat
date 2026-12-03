@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""
+Fault-injection campaign against a running Steadybeat QNX system.
+
+  campaign.py --port 7070 --minutes 20 --every 5 --out out/campaign.json --sbreplay build/host/sbreplay --ecg data/sbe
+
+Connects to gatewayd right after boot, records every beat each bed produces, and
+every N seconds asks faultd to crash a random component (SIGSEGV, SIGKILL, or a hang
+that only the alarmd watchdog can detect). At the end it replays the same recording
+through the same pipeline on the host *without* interruption (sbreplay) and compares
+the two beat streams beat by beat.
+"""
+import argparse, json, random, socket, subprocess, time, collections
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--port", type=int, default=7070)
+ap.add_argument("--minutes", type=float, default=20)
+ap.add_argument("--every", type=float, default=5)
+ap.add_argument("--seed", type=int, default=1)
+ap.add_argument("--out", required=True)
+ap.add_argument("--sbreplay", required=True)
+ap.add_argument("--ecg", required=True)
+a = ap.parse_args()
+rng = random.Random(a.seed)
+
+FAULTS = ([("qrsd", m) for m in ("segv", "kill", "hang")] * 2 +
+          [("ecgd", "segv"), ("ecgd", "kill"), ("alarmd", "segv"), ("alarmd", "kill"),
+           ("beatnet", "segv"), ("beatnet", "kill")])
+
+s = socket.create_connection(("127.0.0.1", a.port), timeout=10)
+s.settimeout(0.1)
+beats = collections.defaultdict(dict)        # bed -> id -> (r, cls)
+events = collections.defaultdict(dict)       # bed -> id -> event
+last_snap, info, status, probe = {}, {}, None, None
+det_starts = collections.defaultdict(list)
+faults, acks = [], {}
+buf = b""
+t0 = time.time()
+next_fault = t0 + 10            # let every bed learn first
+fid = 0
+end = t0 + a.minutes * 60
+
+def handle(m):
+    global status, probe
+    t = m["t"]
+    if t == "snap" and m.get("ok"):
+        b = m["b"]
+        for bid, r, cls, sb in m["beats"]:
+            if bid in beats[b] and beats[b][bid] != (r, cls):
+                print("CONFLICT", b, bid, beats[b][bid], (r, cls))
+            beats[b][bid] = (r, cls)
+        for e in m["events"]:
+            events[b][e["id"]] = e
+        if not det_starts[b] or det_starts[b][-1] != m["det_start"]:
+            det_starts[b].append(m["det_start"])
+        mm = dict(m); mm.pop("beats"); mm.pop("events"); last_snap[b] = mm
+    elif t == "info":
+        info[m["b"]] = m
+    elif t == "status":
+        status = m
+    elif t == "probe":
+        probe = m
+    elif t == "ack":
+        acks[m["id"]] = m["result"]
+
+while time.time() < end + 8:
+    now = time.time()
+    if now >= next_fault and now < end:
+        name, mode = rng.choice(FAULTS)
+        fid += 1
+        cmd = {"cmd": "crash", "name": name, "mode": mode, "id": fid}
+        if name == "qrsd":
+            cmd["bed"] = rng.randint(1, 4)
+        faults.append({"id": fid, "t": round(now - t0, 2), **{k: v for k, v in cmd.items() if k != "cmd"}})
+        s.sendall((json.dumps(cmd, separators=(",", ":")) + "\n").encode())
+        next_fault = now + a.every
+    try:
+        d = s.recv(1 << 16)
+        if not d:
+            break
+        buf += d
+    except socket.timeout:
+        continue
+    while b"\n" in buf:
+        line, buf = buf.split(b"\n", 1)
+        handle(json.loads(line))
+
+# reference: the same recording through the same pipeline, uninterrupted
+result = {"minutes": a.minutes, "every_s": a.every, "seed": a.seed, "faults": len(faults),
+          "faults_by_kind": collections.Counter(f"{f['name']}:{f['mode']}" for f in faults),
+          "acks_ok": sum(1 for f in faults if acks.get(f["id"]) == "OK"), "beds": {}, "probe": probe,
+          "status": status["comp"] if status else None}
+for b in sorted(beats):
+    rec = info[b]["record"]
+    got = beats[b]
+    ds = [d for d in det_starts[b] if d is not None and d >= 0]
+    first = ds[0]
+    last_id = max(got)
+    last_r = max(r for r, c in got.values())
+    out = subprocess.run([a.sbreplay, f"{a.ecg}/{rec}.sbe", str(first), str(info[b]["rec_start"]), str(last_r + 5 * 360)],
+                         capture_output=True, text=True, check=True).stdout
+    ref = {}
+    for line in out.split("\n"):
+        if line:
+            i, r, c, sb = line.split()
+            ref[int(i)] = (int(r), c)
+    ids = range(0, last_id + 1)
+    missing = [i for i in ids if i not in got]
+    same = sum(1 for i in ids if i in got and ref.get(i) == got[i])
+    diff = [(i, got[i], ref.get(i)) for i in ids if i in got and ref.get(i) != got[i]]
+    lat = [e["latency_ms"] for e in events[b].values() if e["on"] and e["latency_ms"] >= 0]
+    result["beds"][b] = {
+        "record": rec, "det_starts": ds, "beats_qnx": len(got), "beats_ref_in_range": sum(1 for i in ref if i <= last_id),
+        "identical": same, "missing": len(missing), "different": len(diff), "diff_examples": diff[:10],
+        "events": sorted(events[b].values(), key=lambda e: e["id"]), "alarm_latencies_ms": lat,
+        "snap": last_snap.get(b), "info": info.get(b),
+    }
+tot = lambda k: sum(v[k] for v in result["beds"].values())
+result["summary"] = {"beats": tot("beats_qnx"), "identical": tot("identical"), "missing": tot("missing"),
+                     "different": tot("different"),
+                     "max_alarm_latency_ms": max([x for v in result["beds"].values() for x in v["alarm_latencies_ms"]] or [None])}
+json.dump(result, open(a.out, "w"), indent=1, default=list)
+print(json.dumps(result["summary"]), "faults", len(faults), dict(result["faults_by_kind"]))

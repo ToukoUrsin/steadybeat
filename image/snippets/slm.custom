@@ -1,0 +1,93 @@
+<!-- Steadybeat components. Every one is restarted by SLM if it terminates abnormally.
+     Dependencies are "stateless": a restarted server does not take its clients down with it;
+     the clients reconnect and carry on. -->
+  <SLM:component name="sb-faultd">
+    <SLM:depend state="stateless">root-fs</SLM:depend>
+    <SLM:command>/system/bin/faultd</SLM:command>
+    <SLM:waitfor wait="pathname">/dev/name/local/steadybeat/fault</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>
+
+  <SLM:component name="sb-ecgd">
+    <SLM:depend state="stateless">sb-faultd</SLM:depend>
+    <SLM:command>/system/bin/ecgd</SLM:command>
+    <SLM:args>-1 208 -2 203 -3 119 -4 100</SLM:args>
+    <SLM:waitfor wait="pathname">/dev/ecg/4</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>
+
+  <SLM:component name="sb-alarmd">
+    <SLM:depend state="stateless">sb-faultd</SLM:depend>
+    <SLM:command>/system/bin/alarmd</SLM:command>
+    <SLM:waitfor wait="pathname">/dev/name/local/steadybeat/alarm</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>
+
+  <SLM:component name="sb-beatnet">
+    <SLM:depend state="stateless">sb-faultd</SLM:depend>
+    <SLM:command>/system/bin/beatnet</SLM:command>
+    <SLM:waitfor wait="pathname">/dev/name/local/steadybeat/beatnet</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>
+
+  <SLM:component name="sb-qrsd1">
+    <SLM:depend state="stateless">sb-ecgd</SLM:depend>
+    <SLM:depend state="stateless">sb-alarmd</SLM:depend>
+    <SLM:depend state="stateless">sb-beatnet</SLM:depend>
+    <SLM:command>/system/bin/qrsd</SLM:command>
+    <SLM:args>-b 1</SLM:args>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>
+
+  <SLM:component name="sb-qrsd2">
+    <SLM:depend state="stateless">sb-ecgd</SLM:depend>
+    <SLM:depend state="stateless">sb-alarmd</SLM:depend>
+    <SLM:depend state="stateless">sb-beatnet</SLM:depend>
+    <SLM:command>/system/bin/qrsd</SLM:command>
+    <SLM:args>-b 2</SLM:args>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>
+
+  <SLM:component name="sb-qrsd3">
+    <SLM:depend state="stateless">sb-ecgd</SLM:depend>
+    <SLM:depend state="stateless">sb-alarmd</SLM:depend>
+    <SLM:depend state="stateless">sb-beatnet</SLM:depend>
+    <SLM:command>/system/bin/qrsd</SLM:command>
+    <SLM:args>-b 3</SLM:args>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>
+
+  <SLM:component name="sb-qrsd4">
+    <SLM:depend state="stateless">sb-ecgd</SLM:depend>
+    <SLM:depend state="stateless">sb-alarmd</SLM:depend>
+    <SLM:depend state="stateless">sb-beatnet</SLM:depend>
+    <SLM:command>/system/bin/qrsd</SLM:command>
+    <SLM:args>-b 4</SLM:args>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>
+
+  <SLM:component name="sb-gatewayd">
+    <SLM:depend state="stateless">network-init</SLM:depend>
+    <SLM:depend state="stateless">sb-alarmd</SLM:depend>
+    <SLM:depend state="stateless">sb-ecgd</SLM:depend>
+    <SLM:command>/system/bin/gatewayd</SLM:command>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>

@@ -1,0 +1,149 @@
+/*
+ * faultd: component registry and fault injector.
+ *
+ * Every Steadybeat process says hello once a second; faultd notices when a
+ * component comes back with a new pid (it was restarted by SLM). It is also the one
+ * place that may signal other processes: gatewayd asks it to crash a component
+ * (SIGSEGV, SIGKILL, or a hang via SIGUSR1) and alarmd's watchdog asks it to kill a
+ * hung detector. Requests to change a bed's ECG source also go through faultd,
+ * because gatewayd itself may not open /dev/ecg for writing.
+ */
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/dispatch.h>
+#include <sys/neutrino.h>
+
+#include "steadybeat.h"
+
+static sb_comp_t g_comp[SB_MAX_COMPS];
+static int g_ncomp;
+
+static sb_comp_t *find(const char *name, int bed, int create) {
+    for (int i = 0; i < g_ncomp; i++)
+        if (g_comp[i].bed == bed && strncmp(g_comp[i].name, name, SB_COMP_NAME) == 0) return &g_comp[i];
+    if (!create || g_ncomp == SB_MAX_COMPS) return NULL;
+    sb_comp_t *c = &g_comp[g_ncomp++];
+    memset(c, 0, sizeof *c);
+    strncpy(c->name, name, SB_COMP_NAME - 1);
+    c->bed = bed;
+    return c;
+}
+
+static void hello(const char *name, int bed, int pid) {
+    sb_comp_t *c = find(name, bed, 1);
+    if (!c) return;
+    uint64_t now = sb_now_ns();
+    if (c->pid != pid) {
+        c->pid = pid;
+        c->starts++;
+        c->last_start_ns = now;
+    }
+    c->last_seen_ns = now;
+}
+
+static int crash(const sb_crash_t *m, int *pid_out) {
+    char name[SB_COMP_NAME + 1] = {0};
+    memcpy(name, m->name, SB_COMP_NAME);
+    static const char *allowed[] = {"ecgd", "qrsd", "beatnet", "alarmd"};
+    int ok = 0;
+    for (unsigned i = 0; i < sizeof allowed / sizeof *allowed; i++) ok |= strcmp(name, allowed[i]) == 0;
+    if (!ok) return EPERM;
+    if (m->mode == SB_CRASH_HANG && strcmp(name, "qrsd") != 0) return EINVAL;
+    sb_comp_t *c = find(name, m->h.bed, 0);
+    if (!c || c->pid <= 0) return ESRCH;
+    int sig = m->mode == SB_CRASH_SEGV ? SIGSEGV : m->mode == SB_CRASH_HANG ? SIGUSR1 : SIGKILL;
+    if (kill(c->pid, sig) < 0) return errno;
+    if (m->mode == SB_CRASH_WATCHDOG) c->watchdog++;
+    else c->crashes++;
+    c->last_crash_ns = sb_now_ns();
+    *pid_out = c->pid;
+    printf("faultd: %s %s%.0d pid %d\n", SB_CRASH_NAME[m->mode & 3], name, m->h.bed, c->pid);
+    fflush(stdout);
+    return EOK;
+}
+
+static int ecgctl(const sb_ecgctl_t *m) {
+    if (m->h.bed < 1 || m->h.bed > SB_NBEDS) return EINVAL;
+    char path[32];
+    snprintf(path, sizeof path, "/dev/ecg/%d", m->h.bed);
+    int fd = open(path, O_RDWR);
+    if (fd < 0) return errno;
+    int rc;
+    if (m->op == SB_ECG_NOISE) {
+        uint32_t v = m->noise;
+        rc = devctl(fd, SB_DCMD_NOISE, &v, sizeof v, NULL);
+    } else {
+        char rec[16];
+        memcpy(rec, m->record, 16);
+        rc = devctl(fd, SB_DCMD_SET_RECORD, rec, sizeof rec, NULL);
+    }
+    close(fd);
+    return rc;
+}
+
+int main(void) {
+    name_attach_t *att = name_attach(NULL, SB_NAME_FAULT, 0);
+    if (!att) { perror("name_attach"); return 1; }
+    signal(SIGPIPE, SIG_IGN);
+    hello("faultd", 0, getpid());
+    printf("faultd: serving %s\n", SB_NAME_FAULT);
+    fflush(stdout);
+    union {
+        struct _pulse pulse;
+        sb_hdr_t h;
+        struct _io_connect connect;
+        sb_hello_t hello;
+        sb_crash_t crash;
+        sb_ecgctl_t ecgctl;
+    } msg;
+    static sb_status_reply_t st;
+    for (;;) {
+        rcvid_t rcvid = MsgReceive(att->chid, &msg, sizeof msg, NULL);
+        if (rcvid == -1) continue;
+        if (rcvid == 0) {
+            if (msg.pulse.code == _PULSE_CODE_DISCONNECT) ConnectDetach(msg.pulse.scoid);
+            continue;
+        }
+        switch (msg.h.type) {
+        case _IO_CONNECT:
+            MsgReply(rcvid, EOK, NULL, 0);
+            break;
+        case SB_MSG_HELLO: {
+            char name[SB_COMP_NAME + 1] = {0};
+            memcpy(name, msg.hello.name, SB_COMP_NAME);
+            hello(name, msg.h.bed, msg.hello.pid);
+            MsgReply(rcvid, EOK, NULL, 0);
+            break;
+        }
+        case SB_MSG_CRASH: {
+            sb_crash_reply_t rep = {0};
+            int rc = crash(&msg.crash, &rep.pid);
+            rep.ok = rc == EOK;
+            if (rc == EOK) MsgReply(rcvid, EOK, &rep, sizeof rep);
+            else MsgError(rcvid, rc);
+            break;
+        }
+        case SB_MSG_STATUS:
+            hello("faultd", 0, getpid());
+            st.n = g_ncomp;
+            st.now_ns = sb_now_ns();
+            memcpy(st.comp, g_comp, sizeof g_comp);
+            MsgReply(rcvid, EOK, &st, sizeof st);
+            break;
+        case SB_MSG_ECGCTL: {
+            int rc = ecgctl(&msg.ecgctl);
+            if (rc == EOK) MsgReply(rcvid, EOK, NULL, 0);
+            else MsgError(rcvid, rc);
+            break;
+        }
+        default:
+            MsgError(rcvid, ENOSYS);
+        }
+    }
+}

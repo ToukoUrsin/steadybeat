@@ -1,0 +1,218 @@
+/*
+ * qrsd: per-bed beat detector.
+ *
+ *   qrsd -b <bed 1..4>
+ *
+ * Reads /dev/ecg/<bed> every 20 ms, runs the streaming QRS detector, classifies
+ * each beat with beatnet (message passing) once the next beat is known, and sends
+ * the beats to alarmd together with a checkpoint of its complete state.
+ *
+ * On start it asks alarmd for the last checkpoint of its bed. If there is one and
+ * the samples after it are still in ecgd's ring, it resumes exactly where the
+ * previous instance stopped: the beats it produces are identical to an
+ * uninterrupted run, so a crash loses no beats and duplicates none.
+ *
+ * SIGUSR1 makes it hang (fault injection): it stops reading and reporting, and the
+ * alarmd watchdog has to notice.
+ */
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <sched.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/neutrino.h>
+
+#include "pipeline.h"
+
+#define TICK_NS  20000000
+#define FLAT_MIN SB_FS                /* 1 s without signal = lead off */
+
+static int g_bed;
+static volatile sig_atomic_t g_hang;
+static pipeline_t pl;
+static sb_update_t out;              /* outbox: beats not yet delivered to alarmd */
+static int g_alarm = -1, g_beatnet = -1;
+static uint64_t g_t0;
+static int64_t g_flat_since = -1;
+static int16_t g_flat_lo, g_flat_hi;
+static uint32_t g_starts, g_resumed;
+
+static void on_usr1(int sig) { (void)sig; g_hang = 1; }
+
+static int classify(void *ctx, const float *feat) {
+    (void)ctx;
+    sb_classify_t m;
+    m.h.type = SB_MSG_CLASSIFY;
+    m.h.bed = g_bed;
+    memcpy(m.feat, feat, sizeof m.feat);
+    sb_classify_reply_t rep;
+    if (sb_send(SB_NAME_BEATNET, &g_beatnet, &m, sizeof m, &rep, sizeof rep) < 0) return -1;
+    return rep.cls;
+}
+
+static void emit(void *ctx, const sb_beat_t *b) {
+    (void)ctx;
+    if (out.nbeats == SB_UPDATE_BEATS) {
+        /* alarmd has been unreachable for a long time: keep the newest beats */
+        memmove(&out.beats[0], &out.beats[1], sizeof(sb_beat_t) * (SB_UPDATE_BEATS - 1));
+        out.nbeats--;
+    }
+    out.beats[out.nbeats++] = *b;
+}
+
+static void track_flat(const int16_t *s, int n, int64_t idx) {
+    /* lead-off: signal stuck within a few ADU for a second */
+    for (int i = 0; i < n; i++, idx++) {
+        if (g_flat_since >= 0 && s[i] >= g_flat_lo - 2 && s[i] <= g_flat_hi + 2) {
+            if (s[i] < g_flat_lo) g_flat_lo = s[i];
+            if (s[i] > g_flat_hi) g_flat_hi = s[i];
+            if (g_flat_hi - g_flat_lo <= 4) continue;
+        }
+        g_flat_since = idx;
+        g_flat_lo = g_flat_hi = s[i];
+    }
+}
+
+static void send_update(void) {
+    out.h.type = SB_MSG_UPDATE;
+    out.h.bed = g_bed;
+    out.pid = getpid();
+    out.classifier_ok = pl.classifier_ok;
+    out.t0_ns = g_t0;
+    out.n = pl.ck.q.n;
+    out.last_qrs = pl.ck.q.last_qrs;
+    out.flat_since = (g_flat_since >= 0 && pl.ck.q.n - g_flat_since >= FLAT_MIN) ? g_flat_since : -1;
+    out.qrsd_starts = g_starts;
+    out.resumed = g_resumed;
+    pl.ck.valid = 1;
+    out.ck = pl.ck;
+    if (sb_send(SB_NAME_ALARM, &g_alarm, &out, sizeof out, NULL, 0) >= 0) out.nbeats = 0;
+}
+
+static int open_ecg(const char *path) {
+    int fd = -1;
+    for (int i = 0; i < 200 && (fd = open(path, O_RDONLY)) < 0; i++) usleep(50000);
+    return fd;
+}
+
+static int resume(int fd, const sb_ecg_info_t *info) {
+    sb_resume_t m = {.h = {.type = SB_MSG_RESUME, .bed = g_bed}};
+    static sb_resume_reply_t rep;
+    int ok = 0;
+    for (int tries = 0; tries < 50; tries++) {   /* alarmd may be starting too */
+        if (sb_send(SB_NAME_ALARM, &g_alarm, &m, sizeof m, &rep, sizeof rep) >= 0) { ok = 1; break; }
+        usleep(100000);
+    }
+    if (!ok) return 0;
+    g_starts = rep.qrsd_starts;
+    g_resumed = rep.resumed;
+    if (!rep.ok || !rep.ck.valid || rep.ck.gen != info->gen) return 0;
+    /* we need the raw samples of the pending beats (classification windows) again */
+    int64_t from = rep.ck.npending ? rep.ck.pending_r[0] : rep.ck.q.n;
+    from -= BF_PRE + 8;
+    if (from < 0) from = 0;
+    if (from < info->oldest || rep.ck.q.n > info->head || rep.ck.q.n - from > PL_RAW_N) return 0;
+    if (devctl(fd, SB_DCMD_SEEK, &from, sizeof from, NULL) != EOK) return 0;
+    int64_t idx = from;
+    while (idx < rep.ck.q.n) {
+        int16_t buf[1024];
+        int64_t want = rep.ck.q.n - idx;
+        if (want > 1024) want = 1024;
+        ssize_t got = read(fd, buf, want * 2);
+        if (got <= 0) return 0;
+        for (int i = 0; i < got / 2; i++, idx++) pl_store_raw(&pl, idx, buf[i]);
+    }
+    pl.ck = rep.ck;
+    g_resumed++;
+    return 1;
+}
+
+int main(int argc, char **argv) {
+    int opt, prio = 25;
+    while ((opt = getopt(argc, argv, "b:p:")) != -1) {
+        if (opt == 'b') g_bed = atoi(optarg);
+        else if (opt == 'p') prio = atoi(optarg);
+    }
+    if (g_bed < 1 || g_bed > SB_NBEDS) {
+        fprintf(stderr, "usage: qrsd -b <1..%d> [-p prio]\n", SB_NBEDS);
+        return 1;
+    }
+    struct sched_param sp = {.sched_priority = prio};
+    pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+    signal(SIGUSR1, on_usr1);
+
+    char path[32];
+    snprintf(path, sizeof path, "/dev/ecg/%d", g_bed);
+    int fd = open_ecg(path);
+    if (fd < 0) { perror(path); return 1; }
+    sb_ecg_info_t info;
+    if (devctl(fd, SB_DCMD_INFO, &info, sizeof info, NULL) != EOK) { perror("SB_DCMD_INFO"); return 1; }
+    g_t0 = info.t0_ns;
+
+    pl.classify = classify;
+    pl.emit = emit;
+    pl.gain = info.gain;
+    pl.classifier_ok = 1;
+    int resumed = resume(fd, &info);
+    if (!resumed) {
+        pl_init(&pl, info.head, info.gen);
+        int64_t at = info.head;
+        devctl(fd, SB_DCMD_SEEK, &at, sizeof at, NULL);
+    }
+    g_starts++;
+    printf("qrsd bed %d: %s at sample %lld\n", g_bed,
+           resumed ? "resumed from checkpoint" : "fresh start", (long long)pl.ck.q.n);
+    fflush(stdout);
+
+    struct timespec next;
+    clock_gettime(CLOCK_MONOTONIC, &next);
+    uint64_t last_update = 0;
+    for (;;) {
+        if (g_hang) for (;;) pause();   /* injected hang: alive but silent */
+
+        /* a record change on this bed starts a new generation: start over */
+        sb_ecg_info_t ni;
+        if (fd >= 0 && devctl(fd, SB_DCMD_INFO, &ni, sizeof ni, NULL) != EOK) {
+            /* ecgd went away (crash): reconnect to the restarted driver */
+            close(fd);
+            fd = -1;
+        }
+        if (fd < 0 && (fd = open(path, O_RDONLY)) >= 0) {
+            int64_t at = pl.ck.q.n;
+            devctl(fd, SB_DCMD_SEEK, &at, sizeof at, NULL);
+            if (devctl(fd, SB_DCMD_INFO, &ni, sizeof ni, NULL) != EOK) { close(fd); fd = -1; }
+        }
+        if (fd >= 0 && ni.gen != pl.ck.gen) {
+            int64_t id = pl.ck.next_beat_id;
+            pl_init(&pl, ni.head, ni.gen);
+            pl.ck.next_beat_id = id;
+            pl.gain = ni.gain;
+            int64_t at = ni.head;
+            devctl(fd, SB_DCMD_SEEK, &at, sizeof at, NULL);
+        }
+
+        int16_t buf[2048];
+        ssize_t got;
+        while (fd >= 0 && (got = read(fd, buf, sizeof buf)) > 0) {
+            track_flat(buf, (int)(got / 2), pl.ck.q.n);
+            pl_feed(&pl, buf, (int)(got / 2));
+        }
+        pl_classify_pending(&pl, 0);   /* retries beats waiting for beatnet */
+
+        uint64_t t = sb_now_ns();
+        if (out.nbeats > 0 || t - last_update > 250000000ull) {
+            send_update();
+            last_update = t;
+        }
+        sb_hello("qrsd", g_bed);
+
+        next.tv_nsec += TICK_NS;
+        if (next.tv_nsec >= 1000000000) { next.tv_nsec -= 1000000000; next.tv_sec++; }
+        clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
+    }
+}

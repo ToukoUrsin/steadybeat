@@ -1,0 +1,143 @@
+<!-- Steadybeat: the stock mkqnximage SLM configuration without dumper (no core files
+     from the fault-injection campaign), sshd and qconn (not needed). -->
+  <SLM:component name="slog2">
+    <SLM:command>__IFS_PATH__/slogger2</SLM:command>
+    <SLM:args>DROPROOT_N(__SLOGGER_ID__)</SLM:args>
+    <SLM:waitfor wait="pathname">/dev/slog</SLM:waitfor>
+    SLMTYPE_P(slogger2_t)SLMUSER_P(__SLOGGER_ID__)
+  </SLM:component>
+
+#if defined(__HAS_PCI__)
+  <SLM:component name="pci-server">
+    <SLM:depend>slog2</SLM:depend>
+    <SLM:command>pci-server</SLM:command>
+    <SLM:args>--aspace-enable --config=__IFS_PATH__/pci_server.cfg</SLM:args>
+    <SLM:waitfor wait="pathname">/dev/pci</SLM:waitfor>
+    SLMTYPE_P(pci_server_t)SLMUSER_P(__PCI_SERVER_ID__)
+  </SLM:component>
+
+  <SLM:component name="pci-server-patchup">
+    <SLM:depend>pci-server</SLM:depend>
+    <SLM:command>pci_patchup</SLM:command>
+    <SLM:waitfor wait="exit" />
+    SLMTYPE_P(slm_t)
+  </SLM:component>
+
+#endif
+
+  <SLM:component name="devb">
+#if defined(OPT_TCG_yes) || defined(OPT_TCG_cmdline)
+    <SLM:depend>tabrm</SLM:depend>
+#elif defined(__HAS_PCI__)
+    <SLM:depend>pci-server-patchup</SLM:depend>
+#else
+    <SLM:depend>slog2</SLM:depend>
+#endif
+    <SLM:command>__DEVB_NAME__</SLM:command>
+    <SLM:args>cam SUBST_NP(cam user=__DEVB_ID__:__DEVB_ID__) blk cache=4M,auto=partition,vnode=2000,ncache=2000,commit=low __DEVB_OPTS__</SLM:args>
+    <SLM:waitfor wait="pathname">/dev/hd0</SLM:waitfor>
+    SLMTYPE_P(devb_t)
+  </SLM:component>
+
+  /* <!-- Anything that isn't in __IFS_PATH__ should depend on this --> */
+  <SLM:component name="root-fs">
+    <SLM:depend>devb</SLM:depend>
+    <SLM:command>mount_fs.sh</SLM:command>
+    <SLM:waitfor wait="exit" />
+    SLMTYPE_P(slm_t)
+  </SLM:component>
+
+  <SLM:component name="random">
+    <SLM:depend state="stateless">root-fs</SLM:depend>
+    <SLM:command>random</SLM:command>
+    <SLM:args>DROPROOT_NP(__RANDOM_ID__)  -s /data/var/random/rnd-seed __RANDOM_INTERUPT_ENTROPY__ __RANDOM_OTHER_ENTROPY__</SLM:args>
+    SLMTYPE_P(random_t)
+    <SLM:waitfor wait="pathname">/dev/random</SLM:waitfor>
+  </SLM:component>
+
+  <SLM:component name="fsevmgr">
+    <SLM:depend>random</SLM:depend>
+    <SLM:command>fsevmgr</SLM:command>
+    SLMTYPE_P(fsevmgr_t)SLMUSER_P(__FSEVMGR_ID__)
+  </SLM:component>
+
+#if ! defined(OPT_BOOT_MODE_uefi)
+ <SLM:component name="devc">
+    <SLM:depend state="stateless">root-fs</SLM:depend>
+    <SLM:command>__DEVC_NAME__</SLM:command>
+    <SLM:args>-e __DEVC_OPTS__</SLM:args>
+    <SLM:waitfor wait="pathname">__DEVC_PATH__</SLM:waitfor>
+    SLMTYPE_P(devc_con_t)SLMUSER_P(__DEVC_ID__)
+  </SLM:component>
+#endif
+
+  <SLM:component name="pipe">
+    <SLM:depend state="stateless">root-fs</SLM:depend>
+    <SLM:command>pipe</SLM:command>
+    <SLM:args>DROPROOT_NP(__PIPE_ID__)</SLM:args>
+    <SLM:waitfor wait="pathname">/dev/pipe</SLM:waitfor>
+    SLMTYPE_P(pipe_t)
+  </SLM:component>
+
+  <SLM:component name="devc-pty">
+    <SLM:depend state="stateless">root-fs</SLM:depend>
+    <SLM:command>devc-pty</SLM:command>
+    SLMTYPE_P(devc_pty_t)SLMUSER_P(__DEVC_PTY_ID__)
+  </SLM:component>
+
+#if defined(OPT_IO_SOCK_DIAG_yes)
+#define __IO_SOCK__ io-sock-diag
+#else
+#define __IO_SOCK__ io-sock
+#endif
+  <SLM:component name="io-sock">
+    <SLM:depend state="stateless">root-fs</SLM:depend>
+    <SLM:command>__IO_SOCK__</SLM:command>
+#if defined(OPT_USB_yes)
+    <SLM:args>-m phy -m pci -m usb __NETDRIVER__ __WIFIDRIVER__ __IOSOCK_OPTIONS__ </SLM:args>
+#else
+    <SLM:args>-m phy -m pci __NETDRIVER__ __WIFIDRIVER__ __IOSOCK_OPTIONS__ </SLM:args>
+#endif
+    <SLM:waitfor wait="pathname">/dev/socket</SLM:waitfor>
+    SLMTYPE_P(io_sock_t)SLMUSER_P(__IO_SOCK_ID__)
+  </SLM:component>
+
+  <SLM:component name="network-init">
+    <SLM:depend>io-sock</SLM:depend>
+    <SLM:command>start_net.sh</SLM:command>
+    <SLM:waitfor wait="exit" />
+    SLMTYPE_P(slm_t)
+  </SLM:component>
+
+#if defined(__HAS_GDBSERVER__)
+  <SLM:component name="gdbserver">
+    <SLM:depend>network-init</SLM:depend>
+    <SLM:command>gdbserver</SLM:command>
+    <SLM:args>--multi 127.0.0.1:9000</SLM:args>
+    SLMTYPE_P(gdbserver_t)SLMUSER_P(__GDBSERVER_ID__)
+  </SLM:component>
+#endif
+
+#if ! defined(OPT_BOOT_MODE_uefi)
+  <SLM:component name="console">
+    <SLM:depend>devc</SLM:depend>
+    <SLM:command launch="session">__IFS_PATH__/ksh</SLM:command>
+    <SLM:args>-l</SLM:args>
+    <SLM:tty>__DEVC_PATH__</SLM:tty>
+    SLMTYPE_P(console_t)
+  </SLM:component>
+#endif
+
+  <SLM:component name="mqueue">
+    <SLM:depend state="stateless">root-fs</SLM:depend>
+    <SLM:command>mqueue</SLM:command>
+    <SLM:waitfor wait="pathname">/dev/mqueue</SLM:waitfor>
+    SLMTYPE_P(mqueue_t)SLMUSER_P(__MQUEUE_ID__)
+  </SLM:component>
+
+  <SLM:component name="post_start">
+    <SLM:depend state="stateless">root-fs</SLM:depend>
+    <SLM:command>/system/etc/startup/post_startup.sh</SLM:command>
+    <SLM:waitfor wait="exit" />
+    SLMTYPE_P(slm_t)
+  </SLM:component>

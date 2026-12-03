@@ -1,0 +1,335 @@
+/*
+ * alarmd: alarm manager for the four beds.
+ *
+ *  - receives beats + detector checkpoints from each qrsd (SB_MSG_UPDATE) and keeps
+ *    the latest checkpoint so a restarted qrsd can resume (SB_MSG_RESUME)
+ *  - evaluates the alarm rules in signal time (rules modelled on IEC 60601-2-27;
+ *    this is a demonstration, not a medical device)
+ *  - watchdog: if a detector stops reporting for 1.5 s it raises DETECTOR DOWN and
+ *    asks faultd to kill it so SLM restarts it
+ *  - serves snapshots to gatewayd (SB_MSG_SNAPSHOT)
+ *
+ * All of its state lives in shared memory, so alarmd itself can crash and be
+ * restarted by SLM without forgetting active alarms, beat history or checkpoints.
+ */
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <sched.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/dispatch.h>
+#include <sys/mman.h>
+#include <sys/neutrino.h>
+#include <sys/stat.h>
+
+#include "steadybeat.h"
+
+#define SHM_NAME    "/steadybeat-alarm"
+#define SHM_MAGIC   0x53424131u
+#define BEAT_RING   1024
+#define EV_RING     256
+#define TICK_NS     100000000          /* 100 ms rule / watchdog tick */
+#define ON_TIME_MS  10000              /* time-to-alarm limit used for "on time" */
+#define ASYSTOLE_S  4
+#define WATCHDOG_NS 1500000000ull
+#define SIGNAL_DOWN_NS 1000000000ull
+
+typedef struct {
+    uint32_t ck_seq;                   /* checkpoint double buffer: slot[ck_seq & 1] is valid */
+    uint32_t qrsd_starts, resumed;
+    int32_t  pid, classifier_ok;
+    uint64_t t0_ns, last_update_ns, n_change_ns, last_kick_ns;
+    int64_t  n, last_qrs, flat_since;
+    int64_t  beats_total, v_total, unclassified, id_gaps, id_dups, last_beat_id;
+    int32_t  rr[8];
+    int32_t  rr_n;
+    int32_t  hr;
+    /* rule state */
+    uint32_t active;
+    int32_t  vrun, nonv;
+    int64_t  vrun_r[4];
+    int64_t  asys_qrs;
+    /* events */
+    int64_t  events_total, alarms_raised, alarms_on_time;
+    int32_t  max_latency_ms;
+    int32_t  pad;
+    sb_beat_t  beats[BEAT_RING];
+    sb_event_t events[EV_RING];
+    sb_checkpoint_t slot[2];
+} bed_t;
+
+typedef struct {
+    uint32_t magic;
+    uint32_t alarmd_starts;
+    bed_t    bed[SB_NBEDS];
+} shm_t;
+
+static shm_t *g;
+static int g_fault = -1;
+
+static void event(bed_t *b, int type, int on, int64_t trigger, int value) {
+    uint64_t now = sb_now_ns();
+    sb_event_t *e = &b->events[b->events_total % EV_RING];
+    e->id = b->events_total;
+    e->type = type;
+    e->on = on;
+    e->trigger = trigger;
+    e->wall_ns = now;
+    e->value = value;
+    e->latency_ms = -1;
+    if (on && trigger >= 0 && b->t0_ns) {
+        /* time from the acquisition of the sample that completed the condition */
+        uint64_t acq = b->t0_ns + (uint64_t)trigger * 1000000000ull / SB_FS;
+        int64_t lat = (int64_t)(now - acq) / 1000000;
+        e->latency_ms = (int32_t)lat;
+        b->alarms_raised++;
+        if (lat <= ON_TIME_MS) b->alarms_on_time++;
+        if (lat > b->max_latency_ms) b->max_latency_ms = (int32_t)lat;
+    }
+    if (on) b->active |= 1u << type;
+    else b->active &= ~(1u << type);
+    __atomic_store_n(&b->events_total, b->events_total + 1, __ATOMIC_RELEASE);
+    printf("alarmd: bed %d %s %s (trigger %lld, latency %d ms)\n", (int)(b - g->bed) + 1,
+           SB_ALARM_NAME[type], on ? "ON" : "off", (long long)trigger, e->latency_ms);
+    fflush(stdout);
+}
+
+static inline int is_on(const bed_t *b, int type) { return (b->active >> type) & 1; }
+
+static void raise_if(bed_t *b, int type, int cond, int64_t trigger, int value) {
+    if (cond && !is_on(b, type)) event(b, type, 1, trigger, value);
+}
+static void clear_if(bed_t *b, int type, int cond, int value) {
+    if (cond && is_on(b, type)) event(b, type, 0, -1, value);
+}
+
+static void beat_rules(bed_t *b, const sb_beat_t *bt) {
+    if (bt->rr > 0) {
+        b->rr[b->rr_n % 8] = bt->rr;
+        b->rr_n++;
+    }
+    if (b->rr_n >= 8) {
+        int64_t s = 0;
+        for (int i = 0; i < 8; i++) s += b->rr[i];
+        b->hr = (int32_t)(60 * SB_FS * 8 / s);
+        raise_if(b, SB_AL_BRADY, b->hr < 40, bt->r, b->hr);
+        clear_if(b, SB_AL_BRADY, b->hr >= 45, b->hr);
+        raise_if(b, SB_AL_TACHY, b->hr > 140, bt->r, b->hr);
+        clear_if(b, SB_AL_TACHY, b->hr <= 130, b->hr);
+    }
+    if (bt->cls == 'V') {
+        b->vrun_r[b->vrun % 4] = bt->r;
+        b->vrun++;
+        b->nonv = 0;
+        if (b->vrun >= 4) {
+            int64_t first = b->vrun_r[(b->vrun - 4) % 4];
+            int rate = (int)(60 * SB_FS * 3 / (bt->r - first > 0 ? bt->r - first : 1));
+            raise_if(b, SB_AL_VTACH, rate > 100, bt->r, rate);
+        }
+    } else if (bt->cls != '?') {
+        b->vrun = 0;
+        b->nonv++;
+        clear_if(b, SB_AL_VTACH, b->nonv >= 8, b->hr);
+    }
+}
+
+static void on_update(int bedno, const sb_update_t *u) {
+    bed_t *b = &g->bed[bedno];
+    uint64_t now = sb_now_ns();
+    /* checkpoint first, into the slot that is not current */
+    uint32_t seq = b->ck_seq;
+    b->slot[(seq + 1) & 1] = u->ck;
+    __atomic_store_n(&b->ck_seq, seq + 1, __ATOMIC_RELEASE);
+
+    b->pid = u->pid;
+    b->classifier_ok = u->classifier_ok;
+    b->t0_ns = u->t0_ns;
+    b->qrsd_starts = u->qrsd_starts;
+    b->resumed = u->resumed;
+    if (u->n != b->n) b->n_change_ns = now;
+    b->n = u->n;
+    b->last_update_ns = now;
+    clear_if(b, SB_AL_DETECTOR_DOWN, 1, 0);
+    clear_if(b, SB_AL_SIGNAL_DOWN, b->n_change_ns == now, 0);
+
+    for (int i = 0; i < u->nbeats && i < SB_UPDATE_BEATS; i++) {
+        const sb_beat_t *bt = &u->beats[i];
+        if (bt->id <= b->last_beat_id) { b->id_dups++; continue; }
+        if (bt->id > b->last_beat_id + 1) b->id_gaps += bt->id - b->last_beat_id - 1;
+        b->beats[bt->id % BEAT_RING] = *bt;
+        b->last_beat_id = bt->id;
+        b->beats_total++;
+        if (bt->cls == 'V') b->v_total++;
+        if (bt->cls == '?') b->unclassified++;
+        beat_rules(b, bt);
+    }
+
+    /* lead off: technical alarm, and no asystole while there is no signal */
+    b->flat_since = u->flat_since;
+    raise_if(b, SB_AL_LEADOFF, u->flat_since >= 0, u->flat_since >= 0 ? u->flat_since + SB_FS : -1, 0);
+    clear_if(b, SB_AL_LEADOFF, u->flat_since < 0, 0);
+    raise_if(b, SB_AL_CLASSIFIER_DOWN, !u->classifier_ok, -1, 0);
+    clear_if(b, SB_AL_CLASSIFIER_DOWN, u->classifier_ok, 0);
+
+    b->last_qrs = u->last_qrs;
+    if (u->last_qrs >= 0 && u->flat_since < 0 && u->n - u->last_qrs >= ASYSTOLE_S * SB_FS && !is_on(b, SB_AL_ASYSTOLE)) {
+        b->asys_qrs = u->last_qrs;
+        event(b, SB_AL_ASYSTOLE, 1, u->last_qrs + ASYSTOLE_S * SB_FS, 0);
+    }
+    clear_if(b, SB_AL_ASYSTOLE, u->last_qrs != b->asys_qrs || u->flat_since >= 0, b->hr);
+}
+
+static void tick(void) {
+    uint64_t now = sb_now_ns();
+    for (int i = 0; i < SB_NBEDS; i++) {
+        bed_t *b = &g->bed[i];
+        if (!b->last_update_ns) continue;
+        if (now - b->last_update_ns > WATCHDOG_NS) {
+            raise_if(b, SB_AL_DETECTOR_DOWN, 1, -1, 0);
+            if (now - b->last_kick_ns > 3000000000ull) {
+                /* the detector is alive but silent: have faultd kill it so SLM restarts it */
+                b->last_kick_ns = now;
+                sb_crash_t m;
+                memset(&m, 0, sizeof m);
+                m.h.type = SB_MSG_CRASH;
+                m.h.bed = i + 1;
+                strcpy(m.name, "qrsd");
+                m.mode = SB_CRASH_WATCHDOG;
+                sb_crash_reply_t rep;
+                sb_send(SB_NAME_FAULT, &g_fault, &m, sizeof m, &rep, sizeof rep);
+            }
+        } else if (now - b->last_update_ns < 500000000ull && now - b->n_change_ns > SIGNAL_DOWN_NS) {
+            /* the detector reports, but no new samples reach it */
+            raise_if(b, SB_AL_SIGNAL_DOWN, 1, -1, 0);
+        }
+    }
+    sb_hello("alarmd", 0);
+}
+
+static void snapshot(int bedno, const sb_snapshot_t *s, sb_snapshot_reply_t *r) {
+    bed_t *b = &g->bed[bedno];
+    memset(r, 0, sizeof *r);
+    r->hr = b->hr;
+    r->active = b->active;
+    r->beats_total = b->beats_total;
+    r->v_total = b->v_total;
+    r->last_beat_id = b->last_beat_id;
+    r->detector_n = b->n;
+    r->alarms_raised = b->alarms_raised;
+    r->alarms_on_time = b->alarms_on_time;
+    r->beats_unclassified = b->unclassified;
+    r->id_gaps = b->id_gaps;
+    r->id_dups = b->id_dups;
+    r->alarmd_starts = g->alarmd_starts;
+    r->qrsd_starts = b->qrsd_starts;
+    r->resumed = b->resumed;
+    r->max_latency_ms = b->max_latency_ms;
+    r->t0_ns = b->t0_ns;
+    r->det_start = b->ck_seq ? b->slot[b->ck_seq & 1].q.start : -1;
+    int64_t from = s->since_beat + 1;
+    if (from < b->last_beat_id + 1 - SB_SNAP_BEATS) from = b->last_beat_id + 1 - SB_SNAP_BEATS;
+    if (from < 0) from = 0;
+    for (int64_t id = from; id <= b->last_beat_id; id++) r->beats[r->nbeats++] = b->beats[id % BEAT_RING];
+    int64_t ef = s->since_event + 1;
+    if (ef < b->events_total - SB_SNAP_EVENTS) ef = b->events_total - SB_SNAP_EVENTS;
+    if (ef < 0) ef = 0;
+    for (int64_t id = ef; id < b->events_total; id++) r->events[r->nevents++] = b->events[id % EV_RING];
+}
+
+static void map_shm(void) {
+    int fd = shm_open(SHM_NAME, O_RDWR | O_CREAT, 0600);
+    if (fd < 0) { perror("shm_open"); exit(1); }
+    struct stat st;
+    fstat(fd, &st);
+    int fresh = st.st_size < (off_t)sizeof(shm_t);
+    if (fresh && ftruncate(fd, sizeof(shm_t)) < 0) { perror("ftruncate"); exit(1); }
+    g = mmap(NULL, sizeof(shm_t), PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+    if (g == MAP_FAILED) { perror("mmap"); exit(1); }
+    close(fd);
+    if (fresh || g->magic != SHM_MAGIC) {
+        memset(g, 0, sizeof *g);
+        for (int i = 0; i < SB_NBEDS; i++) {
+            g->bed[i].last_beat_id = -1;
+            g->bed[i].last_qrs = -1;
+            g->bed[i].asys_qrs = -1;
+        }
+        g->magic = SHM_MAGIC;
+    }
+    g->alarmd_starts++;
+}
+
+int main(int argc, char **argv) {
+    int prio = 28, opt;
+    while ((opt = getopt(argc, argv, "p:")) != -1)
+        if (opt == 'p') prio = atoi(optarg);
+    map_shm();
+    name_attach_t *att = name_attach(NULL, SB_NAME_ALARM, 0);
+    if (!att) { perror("name_attach"); return 1; }
+    struct sched_param sp = {.sched_priority = prio};
+    pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+
+    /* restarted while detectors were running: give them a fresh watchdog window */
+    uint64_t now = sb_now_ns();
+    for (int i = 0; i < SB_NBEDS; i++)
+        if (g->bed[i].last_update_ns) g->bed[i].last_update_ns = g->bed[i].n_change_ns = now;
+
+    int self = ConnectAttach(0, 0, att->chid, _NTO_SIDE_CHANNEL, 0);
+    struct sigevent ev;
+    SIGEV_PULSE_INIT(&ev, self, prio, _PULSE_CODE_MINAVAIL, 0);
+    timer_t tid;
+    timer_create(CLOCK_MONOTONIC, &ev, &tid);
+    struct itimerspec its = {.it_value = {0, TICK_NS}, .it_interval = {0, TICK_NS}};
+    timer_settime(tid, 0, &its, NULL);
+    printf("alarmd: start #%u, serving %s\n", g->alarmd_starts, SB_NAME_ALARM);
+    fflush(stdout);
+
+    static union {
+        struct _pulse pulse;
+        sb_hdr_t h;
+        struct _io_connect connect;
+        sb_update_t update;
+        sb_resume_t resume;
+        sb_snapshot_t snap;
+    } msg;
+    static sb_snapshot_reply_t snap;
+    static sb_resume_reply_t rr;
+    for (;;) {
+        rcvid_t rcvid = MsgReceive(att->chid, &msg, sizeof msg, NULL);
+        if (rcvid == -1) continue;
+        if (rcvid == 0) {
+            if (msg.pulse.code == _PULSE_CODE_DISCONNECT) ConnectDetach(msg.pulse.scoid);
+            else if (msg.pulse.code == _PULSE_CODE_MINAVAIL) tick();
+            continue;
+        }
+        if (msg.h.type == _IO_CONNECT) { MsgReply(rcvid, EOK, NULL, 0); continue; }
+        int bed = msg.h.bed - 1;
+        if (bed < 0 || bed >= SB_NBEDS) { MsgError(rcvid, EINVAL); continue; }
+        switch (msg.h.type) {
+        case SB_MSG_UPDATE:
+            MsgReply(rcvid, EOK, NULL, 0);     /* reply first: qrsd must not wait on rule evaluation */
+            on_update(bed, &msg.update);
+            break;
+        case SB_MSG_RESUME: {
+            bed_t *b = &g->bed[bed];
+            memset(&rr, 0, sizeof rr);
+            rr.qrsd_starts = b->qrsd_starts;
+            rr.resumed = b->resumed;
+            if (b->ck_seq) {
+                rr.ck = b->slot[b->ck_seq & 1];
+                rr.ok = rr.ck.valid;
+            }
+            MsgReply(rcvid, EOK, &rr, sizeof rr);
+            break;
+        }
+        case SB_MSG_SNAPSHOT:
+            snapshot(bed, &msg.snap, &snap);
+            MsgReply(rcvid, EOK, &snap, sizeof snap);
+            break;
+        default:
+            MsgError(rcvid, ENOSYS);
+        }
+    }
+}
