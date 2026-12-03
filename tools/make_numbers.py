@@ -8,14 +8,16 @@ q2 = json.load(open(f"{ev}/qrs-ds2.json"))["total"]
 cl = json.load(open(f"{ev}/class-ds2.json"))["classes"]
 ds2_records = len(json.load(open(f"{ev}/qrs-ds2.json"))["records"])
 
-c = dict(runs=0, minutes=0.0, faults=0, beats=0, identical=0, missing=0, different=0, alarms=0, max_latency_ms=0, kinds={})
+c = dict(runs=0, minutes=0.0, faults=0, beats=0, identical=0, missing=0, different=0, alarms=0, max_latency_ms=0, lost_samples=0, kinds={})
 for p in camps:
     j = json.load(open(p))
     s = j["summary"]
     c["runs"] += 1; c["minutes"] += j["minutes"]; c["faults"] += j["faults"]
     for k in ("beats", "identical", "missing", "different"): c[k] += s[k]
     c["max_latency_ms"] = max(c["max_latency_ms"], s["max_alarm_latency_ms"])
-    for b in j["beds"].values(): c["alarms"] += len(b["alarm_latencies_ms"])
+    for b in j["beds"].values():
+        c["alarms"] += len(b["alarm_latencies_ms"])
+        c["lost_samples"] += b.get("lost_samples", 0)
     for k, v in j["faults_by_kind"].items(): c["kinds"][k] = c["kinds"].get(k, 0) + v
 probe = json.load(open(camps[-1])).get("probe") if camps else None
 
@@ -35,16 +37,16 @@ n = {
 }
 n["evidence"] = [
     {"value": pct(qa["se"]),
-     "html": f"of the <strong>{beats:,}</strong> annotated beats in all {qa['records']} MIT-BIH records were found by the detector running on QNX. {pct(qa['ppv'])} of its detections were real beats."},
+     "html": f"of the <strong>{beats:,}</strong> annotated beats in all {qa['records']} MIT&#8209;BIH records were found by the detector running on QNX. {pct(qa['ppv'])} of its detections were real beats."},
     {"value": pct1(cl["V"]["se"]),
      "html": f"of ventricular beats were labelled V by beatnet on the {ds2_records} DS2 records held out from its training; {pct1(cl['V']['ppv'])} of its V labels were right. It is weak on supraventricular beats, which drive no alarm here."},
 ]
 if c["runs"]:
     n["evidence"] += [
-        {"value": f"{c['identical']:,}/{c['beats']:,}",
-         "html": f"beats came out identical to an uninterrupted run while <strong>{c['faults']}</strong> random crashes, kills and hangs hit the pipeline over {c['minutes']:.0f} minutes. Missing: {c['missing']}."},
+        {"value": f"{c['beats'] - c['identical']}",
+         "html": f"beats lost or changed out of <strong>{c['beats']:,}</strong> while <strong>{c['faults']}</strong> random crashes, kills and hangs hit the pipeline in {c['runs']} run{'s' if c['runs'] != 1 else ''} of {c['minutes'] / c['runs']:.0f} minutes. Every beat matched an uninterrupted run. ECG samples lost: {c['lost_samples']}."},
         {"value": f"{c['max_latency_ms']:,} ms",
-         "html": f"slowest of {c['alarms']} alarms during those faults, from the beat that triggered it to the alarm being raised. alarmd counts anything over 10 s as late."},
+         "html": f"slowest of {c['alarms']} alarms during those faults, from the beat that triggered it to the alarm being raised. The alarm engine flags anything over 10 s as late."},
     ]
 json.dump(n, open(out, "w"), indent=1)
 print(json.dumps({k: n[k] for k in ("detector", "classifier", "campaign")}, indent=1))

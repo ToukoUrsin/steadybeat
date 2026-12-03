@@ -104,13 +104,17 @@ function handleGw(m) {
 function connectGw() {
   const s = net.connect(GW_PORT, '127.0.0.1');
   let buf = '';
-  s.on('connect', () => { gw = s; setLive(true); });
+  // QEMU's port forward accepts the TCP connection before QNX is up: go live on gatewayd's first message
+  s.on('connect', () => { gw = s; });
   s.on('data', (d) => {
     buf += d.toString();
     let i;
     while ((i = buf.indexOf('\n')) >= 0) {
       const line = buf.slice(0, i); buf = buf.slice(i + 1);
-      try { handleGw(JSON.parse(line)); } catch (e) { console.log('bad line', line.slice(0, 120)); }
+      let m;
+      try { m = JSON.parse(line); } catch (e) { console.log('bad line', line.slice(0, 120)); continue; }
+      setLive(true);
+      handleGw(m);
     }
   });
   const retry = () => { if (gw === s) gw = null; setLive(false); setTimeout(connectGw, 500); };
@@ -130,7 +134,7 @@ const MODES = new Set(['segv', 'kill', 'hang']);
 let lastCmd = 0, cmdId = 0;
 const perIp = new Map();
 function command(body, ip) {
-  if (!gw) return { ok: false, error: 'QNX is still booting' };
+  if (!gw || !st.live) return { ok: false, error: 'QNX is still booting' };
   const now = Date.now();
   if (now - (perIp.get(ip) || 0) < 700 || now - lastCmd < 250) return { ok: false, error: 'one at a time' };
   let cmd;

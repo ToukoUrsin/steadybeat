@@ -22,7 +22,7 @@ let fsrv = FS;
 const beds = {};
 function newBed(b) {
   return { b, ring: new Int16Array(RING), have: new Int32Array(RING).fill(-1), latest: -1, gain: 200,
-    beats: [], lastBeatId: -1, clockI: null, clockT: 0, info: null, snap: null, el: null };
+    beats: [], lastBeatId: -1, clockI: null, clockT: 0, info: null, snap: null, el: null, lo: undefined, hi: undefined };
 }
 let procs = {};                  // key name:bed -> comp
 let downSince = {};              // key -> time it was seen dying
@@ -259,12 +259,16 @@ function draw() {
     for (let y = h / 2 % 18; y < h; y += 18) { c.moveTo(0, Math.round(y) + 0.5); c.lineTo(w, Math.round(y) + 0.5); }
     c.stroke();
     if (o.clockI === null) continue;
-    // baseline = median-ish: mean of visible samples
-    let sum = 0, cnt = 0;
-    for (let i = (Math.ceil(left) >> 1) << 1; i <= right; i += 2) { const sl = (i >> 1) % RING; if (o.have[sl] === i) { sum += o.ring[sl]; cnt++; } }
+    // vertical range: grows at once to fit the visible signal, shrinks slowly (no clipped peaks, no jumpy rescaling)
+    let cnt = 0, lo = Infinity, hi = -Infinity;
+    for (let i = (Math.ceil(left) >> 1) << 1; i <= right; i += 2) { const sl = (i >> 1) % RING; if (o.have[sl] === i) { const v = o.ring[sl]; if (v < lo) lo = v; if (v > hi) hi = v; cnt++; } }
     if (!cnt) { const note = $('.trace-note', o.el); note.textContent = 'no signal'; continue; }
-    const base = sum / cnt, mvPx = h * 0.34, top = 22;
-    const yOf = (v) => Math.max(top - 10, Math.min(h - 2, top + (h - top) * 0.62 - ((v - base) / o.gain) * mvPx));
+    const minSpan = 1.2 * o.gain, mid = (lo + hi) / 2;
+    if (hi - lo < minSpan) { lo = mid - minSpan / 2; hi = mid + minSpan / 2; }
+    o.lo = o.lo === undefined || lo < o.lo ? lo : o.lo + (lo - o.lo) * 0.02;
+    o.hi = o.hi === undefined || hi > o.hi ? hi : o.hi + (hi - o.hi) * 0.02;
+    const top = 24, bot = h - 6;
+    const yOf = (v) => top + (bot - top) * (o.hi - v) / (o.hi - o.lo);
     c.strokeStyle = '#17181a'; c.lineWidth = 1.4; c.lineJoin = 'round'; c.beginPath();
     let pen = false, tail = 0;
     for (let i = (Math.ceil(left) >> 1) << 1; i <= right; i += 2) {
@@ -276,10 +280,12 @@ function draw() {
     }
     c.stroke();
     $('.trace-note', o.el).textContent = tail > 90 ? 'no signal' : '';
+    const fade = c.createLinearGradient(0, 0, 16, 0); fade.addColorStop(0, '#f4f1ea'); fade.addColorStop(1, '#f4f1ea00');
+    c.fillStyle = fade; c.fillRect(0, top - 2, 16, h - top + 2);
     // beat labels
     c.font = '500 11px "IBM Plex Mono", monospace'; c.textAlign = 'center';
     for (const bt of o.beats) {
-      if (bt.r < left || bt.r > right) continue;
+      if (bt.r < left || bt.r > right || o.have[(bt.r >> 1) % RING] !== bt.r - (bt.r & 1)) continue;
       const x = (bt.r - left) * px;
       c.fillStyle = CLS_COLOR[bt.cls] || '#5d5c58';
       c.fillText(bt.cls, x, 11);

@@ -30,23 +30,26 @@
   }
  },
  "campaign": {
-  "runs": 1,
-  "minutes": 1.0,
-  "faults": 13,
-  "beats": 398,
-  "identical": 398,
+  "runs": 2,
+  "minutes": 60.0,
+  "faults": 884,
+  "beats": 20474,
+  "identical": 20474,
   "missing": 0,
   "different": 0,
-  "alarms": 3,
-  "max_latency_ms": 874,
+  "alarms": 44,
+  "max_latency_ms": 1255,
+  "lost_samples": 0,
   "kinds": {
-   "qrsd:hang": 1,
-   "ecgd:segv": 3,
-   "beatnet:segv": 1,
-   "qrsd:segv": 3,
-   "alarmd:segv": 1,
-   "qrsd:kill": 3,
-   "alarmd:kill": 1
+   "qrsd:segv": 181,
+   "qrsd:kill": 145,
+   "qrsd:hang": 143,
+   "alarmd:segv": 75,
+   "beatnet:segv": 57,
+   "ecgd:segv": 74,
+   "alarmd:kill": 66,
+   "beatnet:kill": 61,
+   "ecgd:kill": 82
   }
  },
  "probe": {
@@ -56,7 +59,7 @@
   "abilities_dropped": 1,
   "kill": {
    "target": "alarmd",
-   "pid": 98319,
+   "pid": 94227,
    "result": "EPERM"
   },
   "open": {
@@ -68,19 +71,19 @@
  "evidence": [
   {
    "value": "99.77%",
-   "html": "of the <strong>109,494</strong> annotated beats in all 48 MIT-BIH records were found by the detector running on QNX. 99.74% of its detections were real beats."
+   "html": "of the <strong>109,494</strong> annotated beats in all 48 MIT&#8209;BIH records were found by the detector running on QNX. 99.74% of its detections were real beats."
   },
   {
    "value": "90.0%",
    "html": "of ventricular beats were labelled V by beatnet on the 22 DS2 records held out from its training; 81.2% of its V labels were right. It is weak on supraventricular beats, which drive no alarm here."
   },
   {
-   "value": "398/398",
-   "html": "beats came out identical to an uninterrupted run while <strong>13</strong> random crashes, kills and hangs hit the pipeline over 1 minutes. Missing: 0."
+   "value": "0",
+   "html": "beats lost or changed out of <strong>20,474</strong> while <strong>884</strong> random crashes, kills and hangs hit the pipeline in 2 runs of 30 minutes. Every beat matched an uninterrupted run. ECG samples lost: 0."
   },
   {
-   "value": "874 ms",
-   "html": "slowest of 3 alarms during those faults, from the beat that triggered it to the alarm being raised. alarmd counts anything over 10 s as late."
+   "value": "1,255 ms",
+   "html": "slowest of 44 alarms during those faults, from the beat that triggered it to the alarm being raised. The alarm engine flags anything over 10 s as late."
   }
  ]
 }

@@ -45,7 +45,16 @@ All of them are started and supervised by QNX's System Launch and Monitor (SLM, 
 
 Every number below is produced by scripts in this repo and collected in [web/numbers.json](web/numbers.json). Logs are in [evidence/](evidence/). All of them measure our own software; none of them is a performance measurement of QNX.
 
-NUMBERS_TABLE
+| What | Result | Source |
+|---|---|---|
+| Beat detection on QNX, all 48 MIT-BIH records (109,494 annotated beats, 150 ms match window) | sensitivity 99.77%, positive predictivity 99.74% | [evidence/qnx-detector/qrs-all.json](evidence/qnx-detector/qrs-all.json) |
+| Same, the 22 DS2 records only | sensitivity 99.78%, positive predictivity 99.75% | [qrs-ds2.json](evidence/qnx-detector/qrs-ds2.json) |
+| Ventricular (V) beats, classifier trained on DS1, scored on DS2 | sensitivity 90.0%, positive predictivity 81.2% | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
+| Supraventricular (S) beats, same split | sensitivity 33.3%, positive predictivity 30.8% (weak; no alarm uses S) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
+| Fault campaign: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s | **884 faults; 20,474 of 20,474 beats identical** to an uninterrupted replay; 0 missing, 0 different, 0 ECG samples lost | [evidence/campaigns/](evidence/campaigns/) |
+| Faults by target | alarmd kill 66, alarmd segv 75, beatnet kill 61, beatnet segv 57, ecgd kill 82, ecgd segv 74, qrsd hang 143, qrsd kill 145, qrsd segv 181 | campaign.json `faults_by_kind` |
+| Alarm delay while being crashed | slowest of 44 alarms: 1,255 ms from the triggering beat to the alarm | campaign.json `alarm_latencies_ms` |
+| Least privilege (gatewayd, uid 101, abilities dropped) | SIGKILL to alarmd: EPERM; open /dev/ecg/1 for writing: EACCES | campaign.json `probe`, live on the page |
 
 ## Where to see QNX doing the work (for reviewers)
 
