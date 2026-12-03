@@ -46,7 +46,7 @@
         <thead><tr><th>Process</th><th>pid</th><th title="Times restarted since boot">Restarts</th><th><span class="sr">Actions</span></th></tr></thead>
         <tbody id="procs"></tbody>
       </table>
-      <p class="hint">faultd and gatewayd are not targets. Hang freezes a detector without killing it. After 1.5 s of silence the alarm engine's watchdog raises DETECTOR DOWN; faultd asks the QNX kernel whether the detector is stuck or only waiting for CPU, and kills it only if it is stuck.</p>
+      <p class="hint">faultd and gatewayd are not targets. Hang freezes a process without killing it. A hung detector: after 1.5 s of silence the alarm engine's watchdog raises DETECTOR DOWN, and faultd asks the QNX kernel whether it is stuck or only waiting for CPU, and kills it only if it is stuck. A hung alarm engine: faultd's own watchdog misses its heartbeat for 3 s and does the same.</p>
     </section>
     <section class="log-sec" aria-labelledby="log-h">
       <h2 id="log-h">What happened</h2>

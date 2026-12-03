@@ -13,6 +13,7 @@
  * restarted by SLM without forgetting active alarms, beat history or checkpoints.
  */
 #include <errno.h>
+#include <signal.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <sched.h>
@@ -113,6 +114,9 @@ static void raise_if(bed_t *b, int type, int cond, int64_t trigger, int value) {
 static void clear_if(bed_t *b, int type, int cond, int value) {
     if (cond && is_on(b, type)) event(b, type, 0, -1, value);
 }
+
+static volatile sig_atomic_t g_hang;
+static void on_usr1(int sig) { (void)sig; g_hang = 1; }
 
 static void beat_rules(bed_t *b, const sb_beat_t *bt) {
     if (bt->rr > 0 && b->flat_last > 0 && bt->r - bt->rr <= b->flat_last) {
@@ -295,6 +299,7 @@ int main(int argc, char **argv) {
     int prio = 28, opt;
     while ((opt = getopt(argc, argv, "p:")) != -1)
         if (opt == 'p') prio = atoi(optarg);
+    signal(SIGUSR1, on_usr1);
     map_shm();
     name_attach_t *att = name_attach(NULL, SB_NAME_ALARM, 0);
     if (!att) { perror("name_attach"); return 1; }
@@ -328,6 +333,7 @@ int main(int argc, char **argv) {
     static sb_resume_reply_t rr;
     for (;;) {
         rcvid_t rcvid = MsgReceive(att->chid, &msg, sizeof msg, NULL);
+        if (g_hang) for (;;) pause();   /* injected hang: alive, but answers no one (faultd's watchdog catches it) */
         if (rcvid == -1) continue;
         if (rcvid == 0) {
             if (msg.pulse.code == _PULSE_CODE_DISCONNECT) ConnectDetach(msg.pulse.scoid);

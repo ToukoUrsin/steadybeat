@@ -52,7 +52,7 @@ for (const [name, bed, desc] of PROCS) {
   if (TARGETS.has(name)) {
     acts = '<button class="kill" data-mode="segv" title="Send SIGSEGV: a crash">SIGSEGV</button>' +
       '<button class="kill" data-mode="kill" title="Send SIGKILL">SIGKILL</button>' +
-      (name === 'qrsd' ? '<button class="kill" data-mode="hang" title="Freeze it without killing it">Hang</button>' : '');
+      (name === 'qrsd' || name === 'alarmd' ? '<button class="kill" data-mode="hang" title="Freeze it without killing it">Hang</button>' : '');
   }
   tr.innerHTML = '<td><span class="pn">' + label + '</span><span class="pd">' + desc + '</span></td>' +
     '<td class="n pid">-</td><td class="n rs">-</td><td><div class="acts">' + acts + '</div></td>';
@@ -155,6 +155,8 @@ function feedFromConsole(e) {
     if (!e.old) { downSince[key] = Date.now(); markDown(key, true); }
   } else if ((m = L.match(/^faultd: watchdog spares qrsd(\d) pid \d+: silent (\d+) ms(?:.*kernel: ([^)]*))?/))) {
     log('Watchdog: qrsd ' + m[1] + ' silent for ' + m[2] + ' ms, but the QNX kernel reports ' + (m[3] || 'it runnable') + ': waiting, not stuck. Left running.', '', t);
+  } else if ((m = L.match(/^faultd: watchdog (alarmd|ecgd) pid (\d+) silent (\d+) ms, kernel: (.*)/))) {
+    log('Watchdog: ' + m[1] + ' silent for ' + (m[3] / 1000).toFixed(1) + ' s. The QNX kernel reports ' + m[4] + ': stuck, so faultd killed it.', 'bad', t);
   } else if ((m = L.match(/^faultd: watchdog qrsd(\d) pid (\d+)(?:, kernel: (.*))?/))) {
     log('Watchdog: qrsd ' + m[1] + ' silent for 1.5 s. ' + (m[3] ? 'The QNX kernel reports ' + m[3] + ': stuck' : 'Stuck') + ', so faultd killed it.', 'bad', t);
   } else if ((m = L.match(/^qrsd bed (\d): resumed from checkpoint at sample (\d+)/))) {

@@ -197,7 +197,7 @@ function command(body, ip) {
   let cmd;
   if (body.cmd === 'crash') {
     if (!COMPONENTS.has(body.name) || !MODES.has(body.mode)) return { ok: false, error: 'bad request' };
-    if (body.mode === 'hang' && body.name !== 'qrsd') return { ok: false, error: 'bad request' };
+    if (body.mode === 'hang' && body.name !== 'qrsd' && body.name !== 'alarmd') return { ok: false, error: 'bad request' };
     const bed = body.name === 'qrsd' ? Math.trunc(+body.bed) : 0;
     if (body.name === 'qrsd' && !(bed >= 1 && bed <= 4)) return { ok: false, error: 'bad request' };
     cmd = { cmd: 'crash', name: body.name, mode: body.mode, bed };

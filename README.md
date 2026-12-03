@@ -32,7 +32,7 @@ Four beds each play back a real ECG recording from the MIT-BIH Arrhythmia Databa
 | `qrsd` x4 | one beat detector per bed (streaming Pan-Tompkins-style QRS detector) | reads `/dev/ecg/N`, `MsgSend` to beatnet and alarmd, checkpoint and resume |
 | `beatnet` | beat classifier (small neural network, AAMI classes N/S/V/F/Q) | `name_attach` server, `MsgReceive`/`MsgReply` |
 | `alarmd` | alarm engine: heart rate, BRADY, TACHY, V-TACH, ASYSTOLE, technical alarms, watchdog | `name_attach` server, state in shared memory, 200 ms timer |
-| `faultd` | fault injector and process registry (the demo's "break it" buttons) | sends real signals; tracks pids that SLM restarts |
+| `faultd` | fault injector, process registry, watchdog for alarmd and ecgd | sends real signals; tracks pids that SLM restarts; timer pulse; thread states from `/proc` |
 | `gatewayd` | the only process on the network: streams JSON to the web page | runs as uid 101 with every `procmgr_ability` denied and locked |
 
 All of them are started and supervised by QNX's System Launch and Monitor (SLM, [image/snippets/slm.custom](image/snippets/slm.custom)). When one dies, SLM starts a new one.
@@ -58,6 +58,7 @@ Simplified from the alarm categories of IEC 60601-2-27; the thresholds are commo
 - **beatnet** is stateless. While it is down, qrsd holds each beat for up to 3 s and retries; after that the beat is reported as unclassified ('?') rather than lost.
 - **alarmd** keeps active alarms, beat history and checkpoints in shared memory and picks them up again on restart.
 - **A hung detector** is caught by alarmd's watchdog: no update for 1.5 s raises DETECTOR DOWN and asks faultd to SIGKILL it, so SLM restarts it. Before killing, faultd asks the QNX kernel for the state of every thread of that process (`DCMD_PROC_TIDSTATUS` on `/proc/PID/as`). A detector that is only waiting for CPU or blocked on a server that is itself restarting (READY, RUNNING, SEND or REPLY) is spared for up to 10 s; only a really stuck one is killed. On a slow machine this is the difference between one restart and a cascade of needless ones.
+- **A hung alarmd or ecgd** is caught by faultd's own watchdog: both say hello to faultd once a second, and after 3 s of silence faultd applies the same kernel check and kills it. The page has a Hang button for alarmd: the detectors wait on it, SLM starts a new one about 3 s later, and the new one picks up the shared-memory state with no beat missing.
 
 ### The internet-facing process cannot hurt a patient
 

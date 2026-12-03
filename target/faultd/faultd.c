@@ -20,6 +20,7 @@
 #include <sys/neutrino.h>
 #include <sys/procfs.h>
 #include <sys/states.h>
+#include <time.h>
 
 #include "steadybeat.h"
 
@@ -94,7 +95,7 @@ static int crash(const sb_crash_t *m, int *pid_out) {
     int ok = 0;
     for (unsigned i = 0; i < sizeof allowed / sizeof *allowed; i++) ok |= strcmp(name, allowed[i]) == 0;
     if (!ok) return EPERM;
-    if (m->mode == SB_CRASH_HANG && strcmp(name, "qrsd") != 0) return EINVAL;
+    if (m->mode == SB_CRASH_HANG && strcmp(name, "qrsd") != 0 && strcmp(name, "alarmd") != 0) return EINVAL;
     sb_comp_t *c = find(name, m->h.bed, 0);
     if (!c || c->pid <= 0) return ESRCH;
     /* the watchdog fires on silence; a detector that crashed is silent too, and is
@@ -133,6 +134,30 @@ static int crash(const sb_crash_t *m, int *pid_out) {
     c->last_crash_ns = sb_now_ns();
     *pid_out = c->pid;
     return EOK;
+}
+
+/* faultd's own watchdog, for the two servers everything else waits on. alarmd watches the
+   detectors; faultd watches alarmd and ecgd through their once-a-second hello. Same rule as
+   for a detector: silent and not runnable is hung; runnable is spared for up to 10 s. */
+#define SERVER_SILENT_NS 3000000000ull
+static void watch_servers(void) {
+    static const char *watched[] = {"alarmd", "ecgd"};
+    static pid_t handled[2];
+    uint64_t now = sb_now_ns();
+    for (int i = 0; i < 2; i++) {
+        sb_comp_t *c = find(watched[i], 0, 0);
+        if (!c || c->pid <= 0 || c->pid == handled[i]) continue;
+        uint64_t silent = now - c->last_seen_ns;
+        if (silent < SERVER_SILENT_NS) continue;
+        if (kill(c->pid, 0) < 0) continue;              /* already dead: SLM is restarting it */
+        int run = runnable(c->pid);
+        if (run == 1 && silent < 10000000000ull) continue;
+        printf("faultd: watchdog %s pid %d silent %d ms, kernel: %s\n", watched[i], c->pid,
+               (int)(silent / 1000000ull), run >= 0 ? g_states : "unknown");
+        fflush(stdout);
+        handled[i] = c->pid;
+        if (kill(c->pid, SIGKILL) == 0) { c->watchdog++; c->last_crash_ns = now; }
+    }
 }
 
 static int ecgctl(const sb_ecgctl_t *m) {
@@ -175,6 +200,13 @@ int main(void) {
     if (!att) { perror("name_attach"); return 1; }
     signal(SIGPIPE, SIG_IGN);
     hello("faultd", 0, getpid());
+    int self = ConnectAttach(0, 0, att->chid, _NTO_SIDE_CHANNEL, 0);
+    struct sigevent ev;
+    SIGEV_PULSE_INIT(&ev, self, SIGEV_PULSE_PRIO_INHERIT, _PULSE_CODE_MINAVAIL, 0);
+    timer_t tid;
+    timer_create(CLOCK_MONOTONIC, &ev, &tid);
+    struct itimerspec its = {.it_value = {0, 500000000}, .it_interval = {0, 500000000}};
+    timer_settime(tid, 0, &its, NULL);
     printf("faultd: serving %s\n", SB_NAME_FAULT);
     fflush(stdout);
     union {
@@ -191,6 +223,7 @@ int main(void) {
         if (rcvid == -1) continue;
         if (rcvid == 0) {
             if (msg.pulse.code == _PULSE_CODE_DISCONNECT) ConnectDetach(msg.pulse.scoid);
+            else if (msg.pulse.code == _PULSE_CODE_MINAVAIL) watch_servers();
             continue;
         }
         switch (msg.h.type) {
