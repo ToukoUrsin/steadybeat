@@ -1,0 +1,5171 @@
+{
+ "minutes": 30.0,
+ "every_s": 4.0,
+ "seed": 41,
+ "faults": 443,
+ "faults_by_kind": {
+  "ecgd:segv": 39,
+  "qrsd:hang": 76,
+  "alarmd:kill": 30,
+  "beatnet:kill": 44,
+  "qrsd:kill": 78,
+  "qrsd:segv": 71,
+  "beatnet:segv": 41,
+  "ecgd:kill": 35,
+  "alarmd:segv": 29
+ },
+ "acks_ok": 443,
+ "beds": {
+  "1": {
+   "record": "208",
+   "det_starts": [
+    619,
+    26327,
+    27924,
+    37282,
+    38041,
+    51687,
+    58562,
+    70158,
+    75236,
+    77471,
+    121232,
+    126223,
+    142423,
+    150423,
+    167988,
+    176667,
+    186896,
+    194238,
+    207748,
+    215941,
+    225206,
+    230596,
+    249436,
+    257207,
+    258179,
+    266977,
+    296210,
+    320972,
+    322458,
+    334057,
+    341396,
+    344355,
+    352986,
+    355226,
+    382235,
+    393794,
+    395272,
+    400968,
+    428751,
+    441934,
+    459323,
+    467143,
+    492017,
+    513244,
+    516148,
+    530699,
+    533697,
+    539537,
+    544533,
+    558295,
+    567625,
+    572879,
+    574784,
+    577306,
+    580733,
+    594773,
+    607881,
+    613712,
+    635603
+   ],
+   "beats_qnx": 2790,
+   "beats_ref_in_range": 2790,
+   "identical": 124,
+   "missing": 0,
+   "different": 2666,
+   "diff_examples": [
+    [
+     124,
+     [
+      26549,
+      "N"
+     ],
+     [
+      26137,
+      "N"
+     ]
+    ],
+    [
+     125,
+     [
+      26740,
+      "V"
+     ],
+     [
+      26337,
+      "N"
+     ]
+    ],
+    [
+     126,
+     [
+      26933,
+      "F"
+     ],
+     [
+      26549,
+      "V"
+     ]
+    ],
+    [
+     127,
+     [
+      27167,
+      "V"
+     ],
+     [
+      26740,
+      "V"
+     ]
+    ],
+    [
+     128,
+     [
+      27947,
+      "N"
+     ],
+     [
+      26933,
+      "V"
+     ]
+    ],
+    [
+     129,
+     [
+      28061,
+      "V"
+     ],
+     [
+      27167,
+      "V"
+     ]
+    ],
+    [
+     130,
+     [
+      28331,
+      "F"
+     ],
+     [
+      27414,
+      "N"
+     ]
+    ],
+    [
+     131,
+     [
+      28553,
+      "V"
+     ],
+     [
+      27649,
+      "N"
+     ]
+    ],
+    [
+     132,
+     [
+      28690,
+      "V"
+     ],
+     [
+      27891,
+      "V"
+     ]
+    ],
+    [
+     133,
+     [
+      28979,
+      "F"
+     ],
+     [
+      28032,
+      "V"
+     ]
+    ]
+   ],
+   "events": [
+    {
+     "id": 0,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 1,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 2,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 3,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 4,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 5,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 6,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 7,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 8,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 9,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 10,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 11,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 12,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 13,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 14,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 15,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 16,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 17,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 18,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 19,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 20,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 21,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 22,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 23,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 24,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 25,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 26,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 27,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 28,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 29,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 30,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 31,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 32,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 130444,
+     "latency_ms": 970,
+     "value": 116
+    },
+    {
+     "id": 33,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 34,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 35,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 112
+    },
+    {
+     "id": 36,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 37,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 38,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 39,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 40,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 41,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 42,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 43,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 44,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 45,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 46,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 47,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 48,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 49,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 50,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 51,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 52,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 53,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 54,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 55,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 56,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 57,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 58,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 59,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 60,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 61,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 62,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 63,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 64,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 65,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 66,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 67,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 68,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 69,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 70,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 71,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 72,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 73,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 74,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 75,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 76,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 77,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 78,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 79,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 80,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 81,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 82,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 83,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 84,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 85,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 86,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 87,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 88,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 89,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 90,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 91,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 92,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 93,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 94,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 461129,
+     "latency_ms": 807,
+     "value": 109
+    },
+    {
+     "id": 95,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 101
+    },
+    {
+     "id": 96,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 97,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 98,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 99,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 100,
+     "type": "SIGNAL DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 101,
+     "type": "SIGNAL DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 102,
+     "type": "ASYSTOLE",
+     "on": 1,
+     "trigger": 499464,
+     "latency_ms": 329,
+     "value": 0
+    },
+    {
+     "id": 103,
+     "type": "ASYSTOLE",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 90
+    },
+    {
+     "id": 104,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 105,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 106,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 107,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 108,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 109,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 110,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 111,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 112,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 113,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 114,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 115,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 116,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 117,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 118,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 119,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 120,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 121,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 122,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 123,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 124,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 125,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 126,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 127,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    }
+   ],
+   "alarm_latencies_ms": [
+    970,
+    807,
+    329
+   ],
+   "snap": {
+    "t": "snap",
+    "b": 1,
+    "ok": 1,
+    "hr": 101,
+    "active": 0,
+    "beats_total": 2790,
+    "v_total": 909,
+    "n": 651733,
+    "raised": 3,
+    "on_time": 3,
+    "max_latency_ms": 970,
+    "unclassified": 0,
+    "gaps": 0,
+    "dups": 0,
+    "alarmd_starts": 60,
+    "qrsd_starts": 59,
+    "resumed": 0,
+    "det_start": 635603
+   },
+   "info": {
+    "t": "info",
+    "b": 1,
+    "record": "208",
+    "head": 651566,
+    "rec_start": 0,
+    "rec_len": 650000,
+    "lost": 0,
+    "noise": 0,
+    "driver_starts": 75,
+    "gen": 1
+   },
+   "lost_ranges": [],
+   "lost_samples": 0
+  },
+  "2": {
+   "record": "203",
+   "det_starts": [
+    637,
+    8102,
+    17669,
+    22466,
+    25402,
+    30683,
+    40119,
+    43046,
+    45284,
+    60002,
+    73649,
+    90571,
+    103679,
+    112424,
+    116143,
+    116894,
+    122690,
+    143506,
+    146667,
+    158235,
+    204359,
+    214461,
+    228122,
+    248646,
+    253070,
+    262648,
+    284939,
+    288898,
+    300492,
+    325338,
+    366139,
+    370603,
+    377886,
+    380761,
+    385801,
+    387243,
+    388000,
+    397327,
+    398223,
+    404130,
+    406966,
+    411338,
+    427345,
+    439783,
+    446268,
+    448424,
+    471035,
+    484120,
+    486148,
+    500221,
+    508951,
+    514683,
+    559769,
+    564082,
+    571908,
+    584553,
+    592472,
+    607022,
+    627363,
+    633157,
+    638529,
+    639968,
+    647353
+   ],
+   "beats_qnx": 2784,
+   "beats_ref_in_range": 2784,
+   "identical": 33,
+   "missing": 0,
+   "different": 2751,
+   "diff_examples": [
+    [
+     33,
+     [
+      8170,
+      "N"
+     ],
+     [
+      6960,
+      "N"
+     ]
+    ],
+    [
+     34,
+     [
+      8328,
+      "N"
+     ],
+     [
+      7295,
+      "N"
+     ]
+    ],
+    [
+     35,
+     [
+      8557,
+      "N"
+     ],
+     [
+      7603,
+      "N"
+     ]
+    ],
+    [
+     36,
+     [
+      8892,
+      "N"
+     ],
+     [
+      7767,
+      "N"
+     ]
+    ],
+    [
+     37,
+     [
+      9130,
+      "N"
+     ],
+     [
+      7898,
+      "N"
+     ]
+    ],
+    [
+     38,
+     [
+      9310,
+      "N"
+     ],
+     [
+      8170,
+      "N"
+     ]
+    ],
+    [
+     39,
+     [
+      9449,
+      "N"
+     ],
+     [
+      8328,
+      "N"
+     ]
+    ],
+    [
+     40,
+     [
+      9688,
+      "N"
+     ],
+     [
+      8557,
+      "N"
+     ]
+    ],
+    [
+     41,
+     [
+      9968,
+      "N"
+     ],
+     [
+      8892,
+      "N"
+     ]
+    ],
+    [
+     42,
+     [
+      10184,
+      "N"
+     ],
+     [
+      9130,
+      "N"
+     ]
+    ]
+   ],
+   "events": [
+    {
+     "id": 0,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 2949,
+     "latency_ms": 781,
+     "value": 142
+    },
+    {
+     "id": 1,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 128
+    },
+    {
+     "id": 2,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 3,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 4,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 5,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 6,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 17087,
+     "latency_ms": 1144,
+     "value": 198
+    },
+    {
+     "id": 7,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 99
+    },
+    {
+     "id": 8,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 21295,
+     "latency_ms": 749,
+     "value": 146
+    },
+    {
+     "id": 9,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 10,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 11,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 12,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 13,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 125
+    },
+    {
+     "id": 14,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 15,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 16,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 17,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 18,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 19,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 20,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 21,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 22,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 23,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 24,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 25,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 26,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 27,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 28,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 29,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 30,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 31,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 32,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 33,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 34,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 35,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 36,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 109795,
+     "latency_ms": 654,
+     "value": 161
+    },
+    {
+     "id": 37,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 110185,
+     "latency_ms": 784,
+     "value": 144
+    },
+    {
+     "id": 38,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 39,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 40,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 130
+    },
+    {
+     "id": 41,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 42,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 43,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 95
+    },
+    {
+     "id": 44,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 45,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 46,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 47,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 48,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 49,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 50,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 51,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 52,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 53,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 54,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 55,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 56,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 57,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 58,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 59,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 60,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 61,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 62,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 63,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 64,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 65,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 66,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 67,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 68,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 231265,
+     "latency_ms": 1025,
+     "value": 143
+    },
+    {
+     "id": 69,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 231265,
+     "latency_ms": 1036,
+     "value": 175
+    },
+    {
+     "id": 70,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 128
+    },
+    {
+     "id": 71,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 102
+    },
+    {
+     "id": 72,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 73,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 74,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 75,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 76,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 77,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 78,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 79,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 80,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 267255,
+     "latency_ms": 1310,
+     "value": 214
+    },
+    {
+     "id": 81,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 267759,
+     "latency_ms": 838,
+     "value": 144
+    },
+    {
+     "id": 82,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 127
+    },
+    {
+     "id": 83,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 108
+    },
+    {
+     "id": 84,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 85,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 86,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 285771,
+     "latency_ms": 894,
+     "value": 148
+    },
+    {
+     "id": 87,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 122
+    },
+    {
+     "id": 88,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 89,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 90,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 91,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 92,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 93,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 94,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 95,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 96,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 330116,
+     "latency_ms": 1423,
+     "value": 145
+    },
+    {
+     "id": 97,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 123
+    },
+    {
+     "id": 98,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 99,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 100,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 101,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 102,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 103,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 104,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 105,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 106,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 363986,
+     "latency_ms": 1161,
+     "value": 144
+    },
+    {
+     "id": 107,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 128
+    },
+    {
+     "id": 108,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 109,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 110,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 111,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 112,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 113,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 114,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 115,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 116,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 117,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 118,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 119,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 120,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 121,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 122,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 410082,
+     "latency_ms": 650,
+     "value": 146
+    },
+    {
+     "id": 123,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 130
+    },
+    {
+     "id": 124,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 415463,
+     "latency_ms": 1345,
+     "value": 177
+    },
+    {
+     "id": 125,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 97
+    },
+    {
+     "id": 126,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 437777,
+     "latency_ms": 628,
+     "value": 149
+    },
+    {
+     "id": 127,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 130
+    },
+    {
+     "id": 128,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 129,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 130,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 131,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 132,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 133,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 134,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 135,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 136,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 137,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 138,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 139,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 140,
+     "type": "SIGNAL DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 141,
+     "type": "SIGNAL DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 142,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 538244,
+     "latency_ms": 1177,
+     "value": 142
+    },
+    {
+     "id": 143,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 117
+    },
+    {
+     "id": 144,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 145,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 146,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 147,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 148,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 149,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 150,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 151,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 152,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 153,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 154,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 578365,
+     "latency_ms": 906,
+     "value": 186
+    },
+    {
+     "id": 155,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 578489,
+     "latency_ms": 566,
+     "value": 146
+    },
+    {
+     "id": 156,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 146
+    },
+    {
+     "id": 157,
+     "type": "TACHY",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 127
+    },
+    {
+     "id": 158,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 159,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 160,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 161,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 162,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 163,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 164,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 611033,
+     "latency_ms": 1115,
+     "value": 185
+    },
+    {
+     "id": 165,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 75
+    },
+    {
+     "id": 166,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 167,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 168,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 169,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 170,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 171,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 172,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 173,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 174,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 175,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 176,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 177,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 178,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 179,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    }
+   ],
+   "alarm_latencies_ms": [
+    781,
+    1144,
+    749,
+    654,
+    784,
+    1025,
+    1036,
+    1310,
+    838,
+    894,
+    1423,
+    1161,
+    650,
+    1345,
+    628,
+    1177,
+    906,
+    566,
+    1115
+   ],
+   "snap": {
+    "t": "snap",
+    "b": 2,
+    "ok": 1,
+    "hr": 84,
+    "active": 0,
+    "beats_total": 2784,
+    "v_total": 441,
+    "n": 651688,
+    "raised": 19,
+    "on_time": 19,
+    "max_latency_ms": 1423,
+    "unclassified": 0,
+    "gaps": 0,
+    "dups": 0,
+    "alarmd_starts": 60,
+    "qrsd_starts": 63,
+    "resumed": 0,
+    "det_start": 647353
+   },
+   "info": {
+    "t": "info",
+    "b": 2,
+    "record": "203",
+    "head": 651568,
+    "rec_start": 0,
+    "rec_len": 650000,
+    "lost": 0,
+    "noise": 0,
+    "driver_starts": 75,
+    "gen": 1
+   },
+   "lost_ranges": [],
+   "lost_samples": 0
+  },
+  "3": {
+   "record": "119",
+   "det_starts": [
+    651,
+    11782,
+    32286,
+    40917,
+    48236,
+    100795,
+    140658,
+    162039,
+    163861,
+    200749,
+    232077,
+    234203,
+    237805,
+    239319,
+    242157,
+    255807,
+    260274,
+    261568,
+    269167,
+    271294,
+    280037,
+    285825,
+    292169,
+    293215,
+    294699,
+    297604,
+    307730,
+    310718,
+    323861,
+    361747,
+    372442,
+    383596,
+    390127,
+    399777,
+    403086,
+    414257,
+    415663,
+    432361,
+    440501,
+    444859,
+    478317,
+    517642,
+    524917,
+    528405,
+    529773,
+    583148,
+    586627,
+    624483,
+    645816
+   ],
+   "beats_qnx": 1898,
+   "beats_ref_in_range": 1898,
+   "identical": 33,
+   "missing": 0,
+   "different": 1865,
+   "diff_examples": [
+    [
+     33,
+     [
+      11879,
+      "N"
+     ],
+     [
+      11561,
+      "N"
+     ]
+    ],
+    [
+     34,
+     [
+      12203,
+      "N"
+     ],
+     [
+      11879,
+      "N"
+     ]
+    ],
+    [
+     35,
+     [
+      12518,
+      "N"
+     ],
+     [
+      12203,
+      "N"
+     ]
+    ],
+    [
+     36,
+     [
+      12821,
+      "N"
+     ],
+     [
+      12518,
+      "N"
+     ]
+    ],
+    [
+     37,
+     [
+      13043,
+      "V"
+     ],
+     [
+      12821,
+      "N"
+     ]
+    ],
+    [
+     38,
+     [
+      13479,
+      "N"
+     ],
+     [
+      13043,
+      "V"
+     ]
+    ],
+    [
+     39,
+     [
+      13700,
+      "V"
+     ],
+     [
+      13479,
+      "N"
+     ]
+    ],
+    [
+     40,
+     [
+      14137,
+      "N"
+     ],
+     [
+      13700,
+      "V"
+     ]
+    ],
+    [
+     41,
+     [
+      14369,
+      "V"
+     ],
+     [
+      14137,
+      "N"
+     ]
+    ],
+    [
+     42,
+     [
+      14805,
+      "N"
+     ],
+     [
+      14369,
+      "V"
+     ]
+    ]
+   ],
+   "events": [
+    {
+     "id": 0,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 1,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 2,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 3,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 4,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 5,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 6,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 7,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 8,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 9,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 10,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 11,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 12,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 13,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 14,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 15,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 16,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 17,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 18,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 19,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 20,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 21,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 22,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 23,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 24,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 25,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 26,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 27,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 28,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 29,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 30,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 31,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 32,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 33,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 34,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 35,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 36,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 37,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 38,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 39,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 40,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 41,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 42,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 43,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 44,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 45,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 46,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 47,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 48,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 49,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 50,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 51,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 52,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 53,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 54,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 55,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 56,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 57,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 58,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 59,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 60,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 61,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 62,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 63,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 64,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 65,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 66,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 67,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 68,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 69,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 70,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 71,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 72,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 73,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 74,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 75,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 76,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 77,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 78,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 79,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 80,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 81,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 82,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 83,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 84,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 85,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 86,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 87,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 88,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 89,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 90,
+     "type": "SIGNAL DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 91,
+     "type": "SIGNAL DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 92,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 93,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 94,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 95,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 96,
+     "type": "SIGNAL DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 97,
+     "type": "SIGNAL DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 98,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 99,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 100,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 101,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 102,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 103,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 104,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 105,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 106,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 107,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    }
+   ],
+   "alarm_latencies_ms": [],
+   "snap": {
+    "t": "snap",
+    "b": 3,
+    "ok": 1,
+    "hr": 68,
+    "active": 0,
+    "beats_total": 1898,
+    "v_total": 432,
+    "n": 651793,
+    "raised": 0,
+    "on_time": 0,
+    "max_latency_ms": 0,
+    "unclassified": 0,
+    "gaps": 0,
+    "dups": 0,
+    "alarmd_starts": 60,
+    "qrsd_starts": 49,
+    "resumed": 0,
+    "det_start": 645816
+   },
+   "info": {
+    "t": "info",
+    "b": 3,
+    "record": "119",
+    "head": 651569,
+    "rec_start": 0,
+    "rec_len": 650000,
+    "lost": 0,
+    "noise": 0,
+    "driver_starts": 75,
+    "gen": 1
+   },
+   "lost_ranges": [],
+   "lost_samples": 0
+  },
+  "4": {
+   "record": "100",
+   "det_starts": [
+    658,
+    8112,
+    20503,
+    54095,
+    55612,
+    61416,
+    71635,
+    82441,
+    87647,
+    92047,
+    93966,
+    105147,
+    108582,
+    109513,
+    119021,
+    127085,
+    131437,
+    137344,
+    170875,
+    172278,
+    183901,
+    186138,
+    188245,
+    197038,
+    203596,
+    206453,
+    221815,
+    236367,
+    251489,
+    264082,
+    273454,
+    331077,
+    348719,
+    360957,
+    373448,
+    392395,
+    412742,
+    422179,
+    425131,
+    438014,
+    449182,
+    457934,
+    464238,
+    467946,
+    474722,
+    475437,
+    481234,
+    493455,
+    495806,
+    497262,
+    506528,
+    535029,
+    554653,
+    588904,
+    593293,
+    596220,
+    644356,
+    648754
+   ],
+   "beats_qnx": 2137,
+   "beats_ref_in_range": 2137,
+   "identical": 22,
+   "missing": 0,
+   "different": 2115,
+   "diff_examples": [
+    [
+     22,
+     [
+      8262,
+      "N"
+     ],
+     [
+      7122,
+      "N"
+     ]
+    ],
+    [
+     23,
+     [
+      8555,
+      "N"
+     ],
+     [
+      7408,
+      "N"
+     ]
+    ],
+    [
+     24,
+     [
+      8854,
+      "N"
+     ],
+     [
+      7686,
+      "N"
+     ]
+    ],
+    [
+     25,
+     [
+      9158,
+      "N"
+     ],
+     [
+      7969,
+      "N"
+     ]
+    ],
+    [
+     26,
+     [
+      9448,
+      "N"
+     ],
+     [
+      8262,
+      "N"
+     ]
+    ],
+    [
+     27,
+     [
+      9727,
+      "N"
+     ],
+     [
+      8555,
+      "N"
+     ]
+    ],
+    [
+     28,
+     [
+      10015,
+      "N"
+     ],
+     [
+      8854,
+      "N"
+     ]
+    ],
+    [
+     29,
+     [
+      10299,
+      "N"
+     ],
+     [
+      9158,
+      "N"
+     ]
+    ],
+    [
+     30,
+     [
+      10608,
+      "N"
+     ],
+     [
+      9448,
+      "N"
+     ]
+    ],
+    [
+     31,
+     [
+      10911,
+      "N"
+     ],
+     [
+      9727,
+      "N"
+     ]
+    ]
+   ],
+   "events": [
+    {
+     "id": 0,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 1,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 2,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 3,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 4,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 5,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 6,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 7,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 8,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 9,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 10,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 11,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 12,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 13,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 14,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 15,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 16,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 17,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 18,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 19,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 20,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 21,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 22,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 23,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 24,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 25,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 26,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 27,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 28,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 29,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 30,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 31,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 32,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 33,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 34,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 35,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 36,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 37,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 38,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 39,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 40,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 41,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 42,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 43,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 44,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 45,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 46,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 47,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 48,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 49,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 50,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 51,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 52,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 53,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 54,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 55,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 56,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 57,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 58,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 59,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 60,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 61,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 62,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 63,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 64,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 65,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 66,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 67,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 68,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 69,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 70,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 71,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 72,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 73,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 74,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 75,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 76,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 77,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 78,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 79,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 80,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 81,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 82,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 83,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 84,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 85,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 86,
+     "type": "SIGNAL DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 87,
+     "type": "SIGNAL DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 88,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 89,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 90,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 91,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 92,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 93,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 94,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 95,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 96,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 97,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 98,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 99,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 100,
+     "type": "CLASSIFIER DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 101,
+     "type": "CLASSIFIER DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    }
+   ],
+   "alarm_latencies_ms": [],
+   "snap": {
+    "t": "snap",
+    "b": 4,
+    "ok": 1,
+    "hr": 86,
+    "active": 0,
+    "beats_total": 2137,
+    "v_total": 3,
+    "n": 651779,
+    "raised": 0,
+    "on_time": 0,
+    "max_latency_ms": 0,
+    "unclassified": 0,
+    "gaps": 0,
+    "dups": 0,
+    "alarmd_starts": 60,
+    "qrsd_starts": 58,
+    "resumed": 0,
+    "det_start": 648754
+   },
+   "info": {
+    "t": "info",
+    "b": 4,
+    "record": "100",
+    "head": 651570,
+    "rec_start": 0,
+    "rec_len": 650000,
+    "lost": 0,
+    "noise": 0,
+    "driver_starts": 75,
+    "gen": 1
+   },
+   "lost_ranges": [],
+   "lost_samples": 0
+  }
+ },
+ "probe": {
+  "t": "probe",
+  "uid": 101,
+  "setuid": 1,
+  "abilities_dropped": 1,
+  "kill": {
+   "target": "alarmd",
+   "pid": 135187,
+   "result": "EPERM"
+  },
+  "open": {
+   "path": "/dev/ecg/1",
+   "mode": "O_RDWR",
+   "result": "EACCES"
+  },
+  "fork": {
+   "result": "EPERM"
+  }
+ },
+ "status": [
+  {
+   "name": "faultd",
+   "bed": 0,
+   "pid": 81933,
+   "starts": 1,
+   "crashes": 0,
+   "watchdog": 0,
+   "seen_ms": 0,
+   "start_ms": 1810031
+  },
+  {
+   "name": "beatnet",
+   "bed": 0,
+   "pid": 2527254,
+   "starts": 86,
+   "crashes": 85,
+   "watchdog": 0,
+   "seen_ms": 123,
+   "start_ms": 24090
+  },
+  {
+   "name": "alarmd",
+   "bed": 0,
+   "pid": 2478101,
+   "starts": 60,
+   "crashes": 59,
+   "watchdog": 0,
+   "seen_ms": 402,
+   "start_ms": 72599
+  },
+  {
+   "name": "ecgd",
+   "bed": 0,
+   "pid": 2502668,
+   "starts": 75,
+   "crashes": 74,
+   "watchdog": 0,
+   "seen_ms": 882,
+   "start_ms": 47883
+  },
+  {
+   "name": "qrsd",
+   "bed": 1,
+   "pid": 2506767,
+   "starts": 59,
+   "crashes": 58,
+   "watchdog": 15,
+   "seen_ms": 302,
+   "start_ms": 44314
+  },
+  {
+   "name": "qrsd",
+   "bed": 2,
+   "pid": 2539539,
+   "starts": 63,
+   "crashes": 62,
+   "watchdog": 25,
+   "seen_ms": 267,
+   "start_ms": 11675
+  },
+  {
+   "name": "qrsd",
+   "bed": 3,
+   "pid": 2535444,
+   "starts": 49,
+   "crashes": 48,
+   "watchdog": 17,
+   "seen_ms": 324,
+   "start_ms": 15943
+  },
+  {
+   "name": "qrsd",
+   "bed": 4,
+   "pid": 2543639,
+   "starts": 58,
+   "crashes": 57,
+   "watchdog": 19,
+   "seen_ms": 169,
+   "start_ms": 7782
+  },
+  {
+   "name": "gatewayd",
+   "bed": 0,
+   "pid": 188432,
+   "starts": 1,
+   "crashes": 0,
+   "watchdog": 0,
+   "seen_ms": 384,
+   "start_ms": 1806864
+  }
+ ],
+ "summary": {
+  "beats": 9609,
+  "identical": 212,
+  "missing": 0,
+  "different": 9397,
+  "max_alarm_latency_ms": 1423
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "evidence/campaigns/cf41/resume": {
+  "beds": [
+   {
+    "bed": 1,
+    "ref_beats": 2947,
+    "found": 2947,
+    "missed": 0,
+    "extra": 0,
+    "same_label": 2947
+   },
+   {
+    "bed": 2,
+    "ref_beats": 3001,
+    "found": 3001,
+    "missed": 0,
+    "extra": 0,
+    "same_label": 3001
+   },
+   {
+    "bed": 3,
+    "ref_beats": 1994,
+    "found": 1994,
+    "missed": 0,
+    "extra": 0,
+    "same_label": 1994
+   },
+   {
+    "bed": 4,
+    "ref_beats": 2276,
+    "found": 2276,
+    "missed": 0,
+    "extra": 0,
+    "same_label": 2276
+   }
+  ],
+  "total": {
+   "ref_beats": 10218,
+   "found": 10218,
+   "missed": 0,
+   "extra": 0,
+   "same_label": 10218
+  }
+ },
+ "evidence/campaigns/cf41/no-resume": {
+  "beds": [
+   {
+    "bed": 1,
+    "ref_beats": 2948,
+    "found": 2784,
+    "missed": 164,
+    "extra": 6,
+    "same_label": 2280
+   },
+   {
+    "bed": 2,
+    "ref_beats": 3001,
+    "found": 2780,
+    "missed": 221,
+    "extra": 4,
+    "same_label": 2661
+   },
+   {
+    "bed": 3,
+    "ref_beats": 1994,
+    "found": 1885,
+    "missed": 109,
+    "extra": 13,
+    "same_label": 1768
+   },
+   {
+    "bed": 4,
+    "ref_beats": 2276,
+    "found": 2136,
+    "missed": 140,
+    "extra": 1,
+    "same_label": 2126
+   }
+  ],
+  "total": {
+   "ref_beats": 10219,
+   "found": 9585,
+   "missed": 634,
+   "extra": 24,
+   "same_label": 8835
+  }
+ }
+}

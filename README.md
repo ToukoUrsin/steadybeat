@@ -76,6 +76,7 @@ Every number below is produced by scripts in this repo and collected in [web/num
 | Supraventricular (S) beats, same split | sensitivity 33.3%, positive predictivity 30.8% (weak; no alarm uses S) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
 | Fusion (F) beats, same split | sensitivity 27.6%, positive predictivity 6.7% (weak: most F labels are given to normal beats; no alarm uses F) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) `confusion` |
 | Fault campaign: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s | **886 faults; 20,426 of 20,426 beats identical** to an uninterrupted replay (4 beds, the same 4 recordings in both runs); 0 missing, 0 different, 0 ECG samples lost. Faults are external signals one at a time, not memory corruption; the replayed front-end keeps a 30 s ring, so a driver back within that loses no samples by design | [evidence/campaigns/](evidence/campaigns/) |
+| Counterfactual: the same 443 faults (seed 41) on a build whose detectors restart fresh (`qrsd -n`) instead of resuming | **634 of 10,219 beats missed** and 750 labelled differently; the same campaign with resume: 0 missed, 0 different | [evidence/campaigns/cf41/](evidence/campaigns/cf41/) |
 | Faults by target | alarmd kill 64, alarmd segv 68, beatnet kill 79, beatnet segv 81, ecgd kill 60, ecgd segv 76, qrsd hang 156, qrsd kill 150, qrsd segv 152 | campaign.json `faults_by_kind` |
 | Alarm delay while being crashed | slowest of 46 alarms: 1,458 ms from the triggering beat to the alarm | campaign.json `alarm_latencies_ms` |
 | Least privilege (gatewayd, uid 101, abilities dropped) | SIGKILL to alarmd: EPERM; open /dev/ecg/1 for writing: EACCES; fork(): EPERM | campaign.json `probe`, live on the page |
@@ -116,7 +117,11 @@ Reproduce the numbers:
 ```sh
 tools/run_campaign.sh out/s1 30 4 1 data/sbe        # 30 min, a random fault every 4 s
 python3 tools/eval_qrs.py ...                       # see the script headers for arguments
-python3 tools/make_numbers.py EVAL_DIR web/numbers.json out/*/campaign.json
+python3 tools/make_numbers.py EVAL_DIR web/numbers.json [--counterfactual CMP.json] out/*/campaign.json
+
+# the counterfactual: same seed, detectors without checkpoint resume
+NO_RESUME=1 QNX_SDP=... ECG_DIR=... image/build.sh && tools/run_campaign.sh out/nr41 30 4 41 data/sbe
+python3 tools/compare_pos.py --json out/cmp.json out/r41 out/nr41
 ```
 
 The live site runs the same image in QEMU (TCG, no KVM) on a single shared-CPU Fly.io machine with 512 MB: see [Dockerfile](Dockerfile) and [fly.toml](fly.toml). While QNX boots, the page plays a recording of an earlier session and says so.

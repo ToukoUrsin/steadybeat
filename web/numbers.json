@@ -91,6 +91,28 @@
   {
    "value": "1,458 ms",
    "html": "slowest of 46 alarms during those faults, from the beat that triggered it to the alarm being raised. The alarm engine flags anything over 10 s as late."
+  },
+  {
+   "value": "634",
+   "html": "beats missed, and 750 labelled differently, out of 10,219 when the same 443 faults hit a build whose detectors restart fresh instead of resuming from their checkpoint. With resume, in the same campaign: 0 missed, 0 different."
   }
- ]
+ ],
+ "counterfactual": {
+  "resume": {
+   "ref_beats": 10218,
+   "found": 10218,
+   "missed": 0,
+   "extra": 0,
+   "same_label": 10218
+  },
+  "no_resume": {
+   "ref_beats": 10219,
+   "found": 9585,
+   "missed": 634,
+   "extra": 24,
+   "same_label": 8835
+  },
+  "faults": 443,
+  "minutes": 30
+ }
 }

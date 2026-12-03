@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Build web/numbers.json: the only source of every number shown on the page, README and video.
-   make_numbers.py EVAL_DIR OUT.json CAMPAIGN.json [CAMPAIGN.json ...]"""
+   make_numbers.py EVAL_DIR OUT.json [--counterfactual COMPARE.json] CAMPAIGN.json [CAMPAIGN.json ...]"""
 import json, sys, datetime
 ev, out, camps = sys.argv[1], sys.argv[2], sys.argv[3:]
+cfp = None
+if camps[:1] == ["--counterfactual"]:
+    cfp, camps = camps[1], camps[2:]
 qa = json.load(open(f"{ev}/qrs-all.json"))["total"]
 q2 = json.load(open(f"{ev}/qrs-ds2.json"))["total"]
 cl = json.load(open(f"{ev}/class-ds2.json"))["classes"]
@@ -51,5 +54,13 @@ if c["runs"]:
         {"value": f"{c['max_latency_ms']:,} ms",
          "html": f"slowest of {c['alarms']} alarms during those faults, from the beat that triggered it to the alarm being raised. The alarm engine flags anything over 10 s as late."},
     ]
+if cfp:
+    cfj = json.load(open(cfp))
+    res = next(v["total"] for k, v in cfj.items() if not k.rstrip("/").endswith("no-resume"))
+    nor = next(v["total"] for k, v in cfj.items() if k.rstrip("/").endswith("no-resume"))
+    n["counterfactual"] = {"resume": res, "no_resume": nor, "faults": 443, "minutes": 30}
+    n["evidence"].append(
+        {"value": f"{nor['missed']}",
+         "html": f"beats missed, and {nor['found'] - nor['same_label']} labelled differently, out of {nor['ref_beats']:,} when the same 443 faults hit a build whose detectors restart fresh instead of resuming from their checkpoint. With resume, in the same campaign: {res['missed']} missed, {res['found'] - res['same_label']} different."})
 json.dump(n, open(out, "w"), indent=1)
 print(json.dumps({k: n[k] for k in ("detector", "classifier", "campaign")}, indent=1))
