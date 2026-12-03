@@ -252,7 +252,9 @@ function onCmd(m) {
 }
 function onAck(m) {
   if (m.result === 'OK' || m.result === 'EOK') return;
-  log(m.result === 'ESRCH' ? 'Nothing to signal: that process is already dead and SLM is restarting it.'
+  if ((m.cmd === 'record' || m.cmd === 'noise') && (m.result === 'ENOENT' || m.result === 'ESRCH'))
+    log('Not changed: the ECG driver is restarting right now. Try again in a second.', 'bad');
+  else log(m.result === 'ESRCH' ? 'Nothing to signal: that process is already dead and SLM is restarting it.'
     : 'faultd answered ' + m.result + ' to command ' + m.id + '.', 'bad');
 }
 function handle(type, m) {

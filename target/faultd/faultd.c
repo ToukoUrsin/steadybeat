@@ -122,7 +122,11 @@ static int ecgctl(const sb_ecgctl_t *m) {
     char path[32];
     snprintf(path, sizeof path, "/dev/ecg/%d", m->h.bed);
     int fd = open(path, O_RDWR);
-    if (fd < 0) return errno;
+    if (fd < 0) {
+        int e = errno;
+        printf("faultd: open %s for writing failed: %s\n", path, strerror(e));
+        return e;
+    }
     int rc;
     if (m->op == SB_ECG_NOISE) {
         uint32_t v = m->noise;
@@ -133,7 +137,18 @@ static int ecgctl(const sb_ecgctl_t *m) {
         rc = devctl(fd, SB_DCMD_SET_RECORD, rec, sizeof rec, NULL);
     }
     close(fd);
+    if (rc != EOK) printf("faultd: devctl on %s failed: %s\n", path, strerror(rc));
     return rc;
+}
+
+typedef struct { int rcvid; sb_ecgctl_t m; } ecgjob_t;
+static void *ecgctl_worker(void *arg) {
+    ecgjob_t *j = arg;
+    int rc = ecgctl(&j->m);
+    if (rc == EOK) MsgReply(j->rcvid, EOK, NULL, 0);
+    else MsgError(j->rcvid, rc);
+    free(j);
+    return NULL;
 }
 
 int main(void) {
@@ -189,9 +204,19 @@ int main(void) {
             MsgReply(rcvid, EOK, &st, sizeof st);
             break;
         case SB_MSG_ECGCTL: {
-            int rc = ecgctl(&msg.ecgctl);
-            if (rc == EOK) MsgReply(rcvid, EOK, NULL, 0);
-            else MsgError(rcvid, rc);
+            /* ecgctl() sends to ecgd, and ecgd sends its heartbeat to us: doing it on this
+               thread could leave each blocked on the other. A worker thread does it and
+               replies, so this thread keeps receiving. */
+            ecgjob_t *j = malloc(sizeof *j);
+            pthread_attr_t pa;
+            pthread_attr_init(&pa);
+            pthread_attr_setdetachstate(&pa, PTHREAD_CREATE_DETACHED);
+            if (j) { j->rcvid = rcvid; j->m = msg.ecgctl; }
+            if (!j || pthread_create(NULL, &pa, ecgctl_worker, j) != EOK) {
+                free(j);
+                MsgError(rcvid, EAGAIN);
+            }
+            pthread_attr_destroy(&pa);
             break;
         }
         default:
