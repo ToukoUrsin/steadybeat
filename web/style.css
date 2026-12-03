@@ -36,6 +36,7 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
 .station{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"beds side" "lower side" "con side";grid-template-rows:auto auto 1fr;gap:0 48px;padding:24px 0 28px}
 .beds{grid-area:beds}.side{grid-area:side}.lower{grid-area:lower}.console-sec{grid-area:con;padding-top:32px;min-width:0}
 .beds{display:flex;flex-direction:column}
+.legend{grid-column:1/-1;margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--dim)}.legend b{font:600 12px var(--mono,monospace);color:var(--ink,inherit)}
 .bed{display:grid;grid-template-columns:168px minmax(0,1fr) 132px;gap:20px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .bed:first-of-type{padding-top:0}
 .bed-name{font-weight:600;font-size:14px}
@@ -134,7 +135,7 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
   .trace{grid-area:trace;height:58px}
   .counts{gap:1px}.counts div{font-size:12px}.counts dd{font-size:12px}
   .counts div:nth-child(2){display:none}
-  .jump{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;font-weight:600;color:var(--gold-ink)}
+  .jump{display:flex;width:max-content;align-items:center;min-height:44px;margin-top:2px;font-weight:600;color:var(--gold-ink)}
   .alarms li{font-size:10px;padding:4px 5px}
   .counts{grid-area:counts;align-self:start}
   .hr-v{font-size:28px}

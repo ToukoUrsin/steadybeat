@@ -170,7 +170,7 @@ const LEAD_OFF_MS = 8000;           // a pulled lead goes back on by itself
 const leadTimers = {};
 let lastCmd = 0, cmdId = 0;
 function sendCmd(cmd, extra = {}) {
-  cmd.id = ++cmdId;
+  if (!cmd.id) cmd.id = ++cmdId;
   gw.write(JSON.stringify(cmd) + '\n');
   const entry = { ...cmd, ...extra, at: Date.now() };
   st.cmds.push(entry);
@@ -178,7 +178,19 @@ function sendCmd(cmd, extra = {}) {
   broadcast('cmd', entry);
   return cmd.id;
 }
-const perIp = new Map();
+// commands go to QNX one at a time, at most one every CMD_GAP_MS; a burst waits in a short queue
+const CMD_GAP_MS = 200, QUEUE_PER_IP = 8, QUEUE_MAX = 24;
+const queue = [];
+let pumpTimer = null;
+function pump() {
+  if (pumpTimer || !queue.length) return;
+  pumpTimer = setTimeout(() => {
+    pumpTimer = null;
+    const q = queue.shift();
+    if (q && gw && st.live) { sendCmd(q.cmd); lastCmd = Date.now(); }
+    pump();
+  }, Math.max(0, lastCmd + CMD_GAP_MS - Date.now()));
+}
 function command(body, ip) {
   if (!gw || !st.live) return { ok: false, status: 503, error: 'QNX is still booting' };
   const now = Date.now();
@@ -198,14 +210,19 @@ function command(body, ip) {
       if (!RECORDS.has(String(body.name))) return { ok: false, error: 'bad request' };
       cmd = { cmd: 'record', bed, name: String(body.name) };
     } else {
+      if (leadTimers[bed]) return { ok: false, status: 409, error: 'that lead is already off; it goes back on by itself' };
       cmd = { cmd: 'noise', bed, mode: 2 };   // lead off
-      clearTimeout(leadTimers[bed]);
-      leadTimers[bed] = setTimeout(() => { if (gw && st.live) sendCmd({ cmd: 'noise', bed, mode: 0 }, { auto: true }); }, LEAD_OFF_MS);
     }
   } else return { ok: false, error: 'bad request' };
-  if (now - (perIp.get(ip) || 0) < 400 || now - lastCmd < 100) return { ok: false, status: 429, error: 'one at a time' };
-  perIp.set(ip, now); lastCmd = now;
-  return { ok: true, id: sendCmd(cmd) };
+  if (queue.length >= QUEUE_MAX || queue.filter((q) => q.ip === ip).length >= QUEUE_PER_IP) return { ok: false, status: 429, error: 'busy' };
+  if (cmd.cmd === 'noise') {
+    const bed = cmd.bed;
+    leadTimers[bed] = setTimeout(() => { leadTimers[bed] = null; if (gw && st.live) sendCmd({ cmd: 'noise', bed, mode: 0 }, { auto: true }); }, LEAD_OFF_MS);
+  }
+  cmd.id = ++cmdId;
+  queue.push({ cmd, ip });
+  pump();
+  return { ok: true, id: cmd.id, queued: queue.length - (pumpTimer ? 1 : 0) };
 }
 
 // ---------- http ----------
@@ -219,11 +236,12 @@ const server = http.createServer((req, res) => {
       live: st.live, liveSince: st.liveSince, bootStartedAt: st.bootStartedAt, now: Date.now(),
       hello: st.hello, status: st.status, info: st.info, snap: st.snap, probe: st.probe,
       ecg: st.ecg, beats: st.beats, events: st.events, console: st.console, cmds: st.cmds,
-      replay: st.live ? null : replay,
+      replay: st.live ? null : replay, viewers: clients.size + 1,
     });
     clients.add(res);
+    broadcast('viewers', { n: clients.size });
     const ka = setInterval(() => res.write(': ka\n\n'), 15000);
-    req.on('close', () => { clearInterval(ka); clients.delete(res); });
+    req.on('close', () => { clearInterval(ka); clients.delete(res); broadcast('viewers', { n: clients.size }); });
     return;
   }
   if (url.pathname === '/api/cmd' && req.method === 'POST') {

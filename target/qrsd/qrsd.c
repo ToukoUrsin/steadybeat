@@ -41,6 +41,8 @@ static uint64_t g_t0;
 static int64_t g_flat_since = -1;
 static int16_t g_flat_lo, g_flat_hi;
 static uint32_t g_starts, g_resumed;
+static int g_noresume;               /* -n: never resume (the counterfactual for the fault campaign) */
+static int64_t g_next_id;             /* with -n: keep numbering beats where the last detector stopped */
 
 static void on_usr1(int sig) { (void)sig; g_hang = 1; }
 
@@ -112,6 +114,7 @@ static int resume(int fd, const sb_ecg_info_t *info) {
     g_starts = rep.qrsd_starts;
     g_resumed = rep.resumed;
     if (!rep.ok || !rep.ck.valid || rep.ck.gen != info->gen) return 0;
+    if (g_noresume) { g_next_id = rep.ck.next_beat_id; return 0; }
     /* we need the raw samples of the pending beats (classification windows) again */
     int64_t from = rep.ck.npending ? rep.ck.pending_r[0] : rep.ck.q.n;
     from -= BF_PRE + 8;
@@ -135,7 +138,8 @@ static int resume(int fd, const sb_ecg_info_t *info) {
 int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IOLBF, 1024);  /* one write per line: the console is shared with SLM */
     int opt, prio = 25;
-    while ((opt = getopt(argc, argv, "b:p:")) != -1) {
+    while ((opt = getopt(argc, argv, "b:p:n")) != -1) {
+        if (opt == 'n') g_noresume = 1;
         if (opt == 'b') g_bed = atoi(optarg);
         else if (opt == 'p') prio = atoi(optarg);
     }
@@ -162,6 +166,7 @@ int main(int argc, char **argv) {
     int resumed = resume(fd, &info);
     if (!resumed) {
         pl_init(&pl, info.head, info.gen);
+        pl.ck.next_beat_id = g_next_id;
         int64_t at = info.head;
         devctl(fd, SB_DCMD_SEEK, &at, sizeof at, NULL);
     }

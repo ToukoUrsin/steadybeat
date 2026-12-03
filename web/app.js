@@ -33,7 +33,7 @@ for (let b = 1; b <= 4; b++) {
   beds[b] = newBed(b);
   const el = tpl.content.firstElementChild.cloneNode(true);
   $('.bed-n', el).textContent = 'Bed ' + b;
-  $('.beds').appendChild(el);
+  $('.beds').insertBefore(el, $('.beds .legend'));
   beds[b].el = el;
   beds[b].cv = $('canvas', el);
 }
@@ -74,7 +74,7 @@ fetch('/records.json').then((r) => r.json()).then((list) => {
     const sel = $('select', tr);
     for (const r of list) sel.add(new Option(r.name + ' · ' + r.desc, r.name));
     sel.addEventListener('change', () => post({ cmd: 'record', bed: b, name: sel.value }, sel));
-    $('.lead', tr).addEventListener('click', (e) => post({ cmd: 'lead', bed: b }, e.currentTarget));
+    $('.lead', tr).addEventListener('click', (e) => { if (!e.currentTarget.classList.contains('on')) post({ cmd: 'lead', bed: b }, e.currentTarget); });
     pats.appendChild(tr);
     if (beds[b].info) syncRec(b);
   }
@@ -103,7 +103,7 @@ async function post(body, btn, retry = 2) {
     const j = await r.json();
     // someone else's command got in first: try again shortly instead of dropping the click
     if (!j.ok && j.error === 'one at a time' && retry > 0) { setTimeout(() => post(body, null, retry - 1), 450); return; }
-    if (!j.ok) log(j.error === 'one at a time' ? 'Too fast: one command at a time, please.' : 'Not sent: ' + j.error, 'bad');
+    if (!j.ok) log(j.error === 'busy' ? 'Busy: many commands are waiting for QNX. Try again in a second.' : 'Not sent: ' + j.error + '.', 'bad');
   } catch { log('Not sent: the server did not answer.', 'bad'); }
 }
 $('#probe-btn').addEventListener('click', (e) => post({ cmd: 'probe' }, e.currentTarget));
@@ -213,8 +213,9 @@ function onEvent(b, e, t) {
   if (alarmT[k] && Math.abs(alarmT[k] - t) < 10000) t = alarmT[k];
   delete alarmT[k];
   if (e.on) {
-    const extra = e.latency_ms >= 0 ? ', ' + e.latency_ms + ' ms after the beat that triggered it' : '';
-    const val = /TACH|BRADY/.test(e.type) && e.value > 0 ? ' (' + e.value + ' bpm)' : '';
+    const rhythm = /TACH|BRADY|ASYSTOLE/.test(e.type);
+    const extra = rhythm && e.latency_ms >= 0 ? ', ' + e.latency_ms + ' ms after the beat that triggered it' : '';
+    const val = e.value > 0 ? (e.type === 'V-TACH' ? ' (a run of V beats at ' + e.value + ' bpm)' : /TACH|BRADY/.test(e.type) ? ' (' + e.value + ' bpm)' : '') : '';
     log('Bed ' + b + ': ' + e.type + val + ' raised' + extra + '.', 'bad', t);
   } else log('Bed ' + b + ': ' + e.type + ' cleared.', 'good', t);
 }
@@ -272,7 +273,7 @@ function onAck(m) {
   if (m.result === 'OK' || m.result === 'EOK') return;
   if ((m.cmd === 'record' || m.cmd === 'noise') && (m.result === 'ENOENT' || m.result === 'ESRCH'))
     log('Not changed: the ECG driver is restarting right now. Try again in a second.', 'bad');
-  else log(m.result === 'ESRCH' ? 'Nothing to signal: that process is already dead and SLM is restarting it.'
+  else log(m.result === 'ESRCH' ? 'Nothing to signal yet: SLM has just restarted it and the new one has not checked in with faultd. Try again in a second.'
     : 'faultd answered ' + m.result + ' to command ' + m.id + '.', 'bad');
 }
 function handle(type, m) {
@@ -420,10 +421,15 @@ function startReplay(lines) {
 function stopReplay() { if (replayTimer) clearInterval(replayTimer); replayTimer = null; }
 
 // ---------- server events ----------
+function viewers(n) {
+  const el = $('#viewers'); if (!el || !(n > 0)) return;
+  el.textContent = n === 1 ? 'Only you are watching right now.' : 'You and ' + (n - 1) + (n === 2 ? ' other person are' : ' others are') + ' watching, and anyone can press the buttons.';
+}
 function connect() {
   const es = new EventSource('/events');
   es.addEventListener('init', (ev) => {
     const d = JSON.parse(ev.data);
+    viewers(d.viewers);
     resetBeds();
     if (d.live) {
       stopReplay();
@@ -444,6 +450,7 @@ function connect() {
     else { setMode('booting', 'QNX is restarting'); }
   });
   es.addEventListener('boot', () => { conEl.innerHTML = ''; });
+  es.addEventListener('viewers', (ev) => viewers(JSON.parse(ev.data).n));
   for (const t of ['ecg', 'snap', 'info', 'status', 'probe', 'hello', 'cmd', 'ack', 'console']) {
     es.addEventListener(t, (ev) => { if (mode === 'live' || t === 'console') handle(t, JSON.parse(ev.data)); });
   }

@@ -37,6 +37,20 @@ Four beds each play back a real ECG recording from the MIT-BIH Arrhythmia Databa
 
 All of them are started and supervised by QNX's System Launch and Monitor (SLM, [image/snippets/slm.custom](image/snippets/slm.custom)). When one dies, SLM starts a new one.
 
+### Alarm rules
+
+Simplified from the alarm categories of IEC 60601-2-27; the thresholds are common monitor defaults, not a certified implementation ([target/alarmd/alarmd.c](target/alarmd/alarmd.c), `beat_rules()` and `on_update()`).
+
+| Alarm | Raised when | Cleared when |
+|---|---|---|
+| ASYSTOLE | no QRS for 4 s while the lead is on | a new QRS, or the lead comes off |
+| V-TACH | 4 V beats in a row faster than 100 bpm (the alarm shows the run's rate) | 8 non-V beats in a row, or 10 s without such a run |
+| BRADY | heart rate (mean of the last 8 RR intervals) below 50 bpm | 55 bpm or more |
+| TACHY | heart rate above 140 bpm | 130 bpm or less |
+| LEAD OFF (technical) | the signal has been flat for 1 s | the signal moves again, measured over at least 1 s of the current detector |
+| DETECTOR DOWN (technical) | a detector has not reported for 1.5 s | it reports again (faultd has killed it and SLM restarted it) |
+| SIGNAL DOWN (technical) | the detector reports, but no new samples have reached it for 2 s | new samples arrive |
+
 ### Why a restart loses nothing
 
 - **ecgd** keeps its sample ring and sample clock in a shared memory object, not in the process. A new ecgd maps the same ring and back-fills the gap from the simulated front-end's 30 s DMA ring. Samples older than that are really gone: ecgd counts them, zeroes them and logs the range (`ecgd: bed N lost samples A-B`); the page shows the count per bed as "Samples lost". The recordings themselves are also kept in shared memory objects (`/steadybeat-rec-NAME`), so a restarted ecgd does not reread them from disk.
@@ -47,7 +61,7 @@ All of them are started and supervised by QNX's System Launch and Monitor (SLM, 
 
 ### The internet-facing process cannot hurt a patient
 
-`gatewayd` drops to uid 101 and calls `procmgr_ability()` to deny and lock every ability before it touches the network. On every client connection it then tries, on purpose, to SIGKILL alarmd, to open `/dev/ecg/1` for writing and to `fork()`. All three are refused (EPERM, EACCES, EPERM), and the result is shown live on the page. The first two would fail for any ordinary user; `fork()` is allowed to every user and fails only because gatewayd locked away its spawn ability ([target/gatewayd/gatewayd.c](target/gatewayd/gatewayd.c), `probe()`).
+`gatewayd` drops to uid 101 and calls `procmgr_ability()` to deny and lock every ability before it touches the network. On every client connection it then tries, on purpose, to SIGKILL alarmd, to open `/dev/ecg/1` for writing and to `fork()`. All three are refused (EPERM, EACCES, EPERM), and the result is shown live on the page. The first two would fail for any ordinary user; `fork()` is allowed to every user and fails only because gatewayd locked away its spawn ability ([target/gatewayd/gatewayd.c](target/gatewayd/gatewayd.c), `probe()`). What the page can still do, it asks `faultd` for, and `faultd` accepts only the demo's faults and patient controls. A product image would leave `faultd` out, and with it the only path from the network to a signal.
 
 ## Measured, not claimed
 

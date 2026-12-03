@@ -35,6 +35,7 @@
         </dl>
       </article>
     </template>
+    <p class="legend">Marks above each trace: <b>N</b> normal, <b>V</b> ventricular, <b>S</b> supraventricular, <b>F</b> fusion, <b>Q</b> unclassified beat. Everyone on this page shares one QNX system. <span id="viewers"></span></p>
   </section>
 
   <aside class="side">
@@ -60,7 +61,7 @@
 
   <div class="lower">
   <section class="probe" aria-labelledby="probe-h">
-    <h2 id="probe-h">The internet-facing process has no power of its own</h2>
+    <h2 id="probe-h">The internet-facing process can only ask</h2>
     <p class="lede">gatewayd is the only process that talks to this page. At start it drops to uid 101 and locks away every QNX ability (procmgr_ability). It then tries three harmful things on purpose. The first two would fail for any ordinary user; fork() is allowed to every user and fails only because the ability is gone. Everything this page can change, it asks faultd for, and faultd allows only the demo's faults and patient controls.</p>
     <dl class="probe-res">
       <div><dt>Kill the alarm engine</dt><dd id="probe-kill">…</dd></div>
