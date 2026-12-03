@@ -75,10 +75,11 @@ Every number below is produced by scripts in this repo and collected in [web/num
 | Ventricular (V) beats, classifier trained on DS1, scored on DS2 | sensitivity 90.0%, positive predictivity 81.2% | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
 | Supraventricular (S) beats, same split | sensitivity 33.3%, positive predictivity 30.8% (weak; no alarm uses S) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
 | Fusion (F) beats, same split | sensitivity 27.6%, positive predictivity 6.7% (weak: most F labels are given to normal beats; no alarm uses F) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) `confusion` |
-| Fault campaign: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s | **886 faults; 20,426 of 20,426 beats identical** to an uninterrupted replay (4 beds, the same 4 recordings in both runs); 0 missing, 0 different, 0 ECG samples lost. Faults are external signals one at a time, not memory corruption; the replayed front-end keeps a 30 s ring, so a driver back within that loses no samples by design | [evidence/campaigns/](evidence/campaigns/) |
-| Counterfactual: the same 443 faults (seed 41) on a build whose detectors restart fresh (`qrsd -n`) instead of resuming | **634 of 10,219 beats missed** and 750 labelled differently; the same campaign with resume: 0 missed, 0 different | [evidence/campaigns/cf41/](evidence/campaigns/cf41/) |
-| Faults by target | alarmd kill 64, alarmd segv 68, beatnet kill 79, beatnet segv 81, ecgd kill 60, ecgd segv 76, qrsd hang 156, qrsd kill 150, qrsd segv 152 | campaign.json `faults_by_kind` |
-| Alarm delay while being crashed | slowest of 46 alarms: 1,458 ms from the triggering beat to the alarm | campaign.json `alarm_latencies_ms` |
+| Fault campaign on the final build: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s, and a quarter of them joined 0.3 s later by a second fault on another process | **1,109 faults (223 paired); 20,436 of 20,436 beats identical** to an uninterrupted replay (4 beds, the same 4 recordings in both runs); 0 missing, 0 different, 0 ECG samples lost. Faults are external signals, not memory corruption; the replayed front-end keeps a 30 s ring, so a driver back within that loses no samples by design | [evidence/campaigns/s51](evidence/campaigns/s51/), [s52](evidence/campaigns/s52/) |
+| Counterfactual: 443 faults (seed 41, one at a time, an earlier build) on detectors that restart fresh (`qrsd -n`) instead of resuming | **634 of 10,219 beats missed** and 750 labelled differently; the same 443 faults with resume: 0 missed, 0 different | [evidence/campaigns/cf41/](evidence/campaigns/cf41/) |
+| Faults by target | alarmd hang 98, alarmd kill 70, alarmd segv 91, beatnet kill 90, beatnet segv 81, ecgd kill 82, ecgd segv 77, qrsd hang 166, qrsd kill 186, qrsd segv 168 | campaign.json `faults_by_kind` |
+| Alarm delay while being crashed | slowest of 48 alarms: 2,835 ms from the triggering beat to the alarm (alarms wait while alarmd itself is hung, until faultd's watchdog replaces it) | campaign.json `alarm_latencies_ms` |
+| Earlier runs (single faults, before the alarmd watchdog) | 886 faults; 20,426 of 20,426 beats identical | [evidence/campaigns/s41](evidence/campaigns/s41/), [s42](evidence/campaigns/s42/) |
 | Least privilege (gatewayd, uid 101, abilities dropped) | SIGKILL to alarmd: EPERM; open /dev/ecg/1 for writing: EACCES; fork(): EPERM | campaign.json `probe`, live on the page |
 
 ## Where to see QNX doing the work (for reviewers)
@@ -115,7 +116,7 @@ Host-side tools (no QNX needed): `make host` builds `sbdetect` (the same detecto
 Reproduce the numbers:
 
 ```sh
-tools/run_campaign.sh out/s1 30 4 1 data/sbe        # 30 min, a random fault every 4 s
+tools/run_campaign.sh out/s1 30 4 1 data/sbe 0.25   # 30 min, a random fault every 4 s, 25% paired
 python3 tools/eval_qrs.py ...                       # see the script headers for arguments
 python3 tools/make_numbers.py EVAL_DIR web/numbers.json [--counterfactual CMP.json] out/*/campaign.json
 

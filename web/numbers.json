@@ -36,24 +36,26 @@
  "campaign": {
   "runs": 2,
   "minutes": 60.0,
-  "faults": 886,
-  "beats": 20426,
-  "identical": 20426,
+  "faults": 1109,
+  "paired": 223,
+  "beats": 20436,
+  "identical": 20436,
   "missing": 0,
   "different": 0,
-  "alarms": 46,
-  "max_latency_ms": 1458,
+  "alarms": 48,
+  "max_latency_ms": 2835,
   "lost_samples": 0,
   "kinds": {
-   "ecgd:segv": 76,
-   "qrsd:hang": 156,
-   "alarmd:kill": 64,
-   "beatnet:kill": 79,
-   "qrsd:kill": 150,
-   "qrsd:segv": 152,
+   "qrsd:segv": 168,
+   "ecgd:segv": 77,
+   "ecgd:kill": 82,
+   "alarmd:segv": 91,
+   "qrsd:hang": 166,
+   "qrsd:kill": 186,
    "beatnet:segv": 81,
-   "ecgd:kill": 60,
-   "alarmd:segv": 68
+   "alarmd:hang": 98,
+   "alarmd:kill": 70,
+   "beatnet:kill": 90
   }
  },
  "probe": {
@@ -86,15 +88,15 @@
   },
   {
    "value": "0",
-   "html": "beats lost or changed out of <strong>20,426</strong> while <strong>886</strong> random crashes, kills and hangs hit the pipeline in 2 runs of 30 minutes. Every beat matched an uninterrupted run. ECG samples lost: 0."
+   "html": "beats lost or changed out of <strong>20,436</strong> while <strong>1,109</strong> random crashes, kills and hangs hit the pipeline in 2 runs of 30 minutes, 223 of them landing 0.3 s after another fault. Every beat matched an uninterrupted run. ECG samples lost: 0."
   },
   {
-   "value": "1,458 ms",
-   "html": "slowest of 46 alarms during those faults, from the beat that triggered it to the alarm being raised. The alarm engine flags anything over 10 s as late."
+   "value": "2,835 ms",
+   "html": "slowest of 48 alarms during those faults, from the beat that triggered it to the alarm being raised. While the alarm engine itself is hung, alarms wait until faultd's watchdog has replaced it. The alarm engine flags anything over 10 s as late."
   },
   {
    "value": "634",
-   "html": "beats missed, and 750 labelled differently, out of 10,219 when the same 443 faults hit a build whose detectors restart fresh instead of resuming from their checkpoint. With resume, in the same campaign: 0 missed, 0 different."
+   "html": "beats missed, and 750 labelled differently, out of 10,219, when a 30-minute run of 443 faults hit a build whose detectors restart fresh instead of resuming from their checkpoint. The same 443 faults with resume: 0 missed, 0 different."
   }
  ],
  "counterfactual": {

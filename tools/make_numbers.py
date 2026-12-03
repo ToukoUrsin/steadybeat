@@ -14,11 +14,11 @@ f_tp = cf["F"]["F"]; f_fn = sum(cf["F"].values()) - f_tp; f_fp = sum(cf[t]["F"] 
 fclass = {"se": f_tp / (f_tp + f_fn), "ppv": f_tp / (f_tp + f_fp)}
 ds2_records = len(json.load(open(f"{ev}/qrs-ds2.json"))["records"])
 
-c = dict(runs=0, minutes=0.0, faults=0, beats=0, identical=0, missing=0, different=0, alarms=0, max_latency_ms=0, lost_samples=0, kinds={})
+c = dict(runs=0, minutes=0.0, faults=0, paired=0, beats=0, identical=0, missing=0, different=0, alarms=0, max_latency_ms=0, lost_samples=0, kinds={})
 for p in camps:
     j = json.load(open(p))
     s = j["summary"]
-    c["runs"] += 1; c["minutes"] += j["minutes"]; c["faults"] += j["faults"]
+    c["runs"] += 1; c["minutes"] += j["minutes"]; c["faults"] += j["faults"]; c["paired"] += j.get("paired_faults", 0)
     for k in ("beats", "identical", "missing", "different"): c[k] += s[k]
     c["max_latency_ms"] = max(c["max_latency_ms"], s["max_alarm_latency_ms"])
     for b in j["beds"].values():
@@ -50,9 +50,9 @@ n["evidence"] = [
 if c["runs"]:
     n["evidence"] += [
         {"value": f"{c['beats'] - c['identical']}",
-         "html": f"beats lost or changed out of <strong>{c['beats']:,}</strong> while <strong>{c['faults']}</strong> random crashes, kills and hangs hit the pipeline in {c['runs']} run{'s' if c['runs'] != 1 else ''} of {c['minutes'] / c['runs']:.0f} minutes. Every beat matched an uninterrupted run. ECG samples lost: {c['lost_samples']}."},
+         "html": f"beats lost or changed out of <strong>{c['beats']:,}</strong> while <strong>{c['faults']:,}</strong> random crashes, kills and hangs hit the pipeline in {c['runs']} run{'s' if c['runs'] != 1 else ''} of {c['minutes'] / c['runs']:.0f} minutes{f', {c["paired"]} of them landing 0.3 s after another fault' if c['paired'] else ''}. Every beat matched an uninterrupted run. ECG samples lost: {c['lost_samples']}."},
         {"value": f"{c['max_latency_ms']:,} ms",
-         "html": f"slowest of {c['alarms']} alarms during those faults, from the beat that triggered it to the alarm being raised. The alarm engine flags anything over 10 s as late."},
+         "html": f"slowest of {c['alarms']} alarms during those faults, from the beat that triggered it to the alarm being raised. While the alarm engine itself is hung, alarms wait until faultd's watchdog has replaced it. The alarm engine flags anything over 10 s as late."},
     ]
 if cfp:
     cfj = json.load(open(cfp))
@@ -61,6 +61,6 @@ if cfp:
     n["counterfactual"] = {"resume": res, "no_resume": nor, "faults": 443, "minutes": 30}
     n["evidence"].append(
         {"value": f"{nor['missed']}",
-         "html": f"beats missed, and {nor['found'] - nor['same_label']} labelled differently, out of {nor['ref_beats']:,} when the same 443 faults hit a build whose detectors restart fresh instead of resuming from their checkpoint. With resume, in the same campaign: {res['missed']} missed, {res['found'] - res['same_label']} different."})
+         "html": f"beats missed, and {nor['found'] - nor['same_label']} labelled differently, out of {nor['ref_beats']:,}, when a 30-minute run of 443 faults hit a build whose detectors restart fresh instead of resuming from their checkpoint. The same 443 faults with resume: {res['missed']} missed, {res['found'] - res['same_label']} different."})
 json.dump(n, open(out, "w"), indent=1)
 print(json.dumps({k: n[k] for k in ("detector", "classifier", "campaign")}, indent=1))
