@@ -1,0 +1,8 @@
+build/
+*.o
+/data/
+__pycache__/
+.venv/
+node_modules/
+/image/vm/
+/eval/out/
