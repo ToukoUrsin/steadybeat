@@ -3,7 +3,7 @@
  *
  *   qrsd -b <bed 1..4>
  *
- * Reads /dev/ecg/<bed> every 20 ms, runs the streaming QRS detector, classifies
+ * Reads /dev/ecg/<bed> every 100 ms, runs the streaming QRS detector, classifies
  * each beat with beatnet (message passing) once the next beat is known, and sends
  * the beats to alarmd together with a checkpoint of its complete state.
  *
@@ -29,7 +29,7 @@
 
 #include "pipeline.h"
 
-#define TICK_NS  20000000
+#define TICK_NS  100000000
 #define FLAT_MIN SB_FS                /* 1 s without signal = lead off */
 
 static int g_bed;

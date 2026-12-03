@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steadybeat · an ECG central station on QNX you can crash</title>
+<meta name="description" content="Four ECG beds monitored by six QNX processes. Crash any of them from your browser: SLM restarts it and not one beat is lost.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23F5B841'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/InterTight-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">steadybeat<i>.</i></div>
+  <p class="pitch">Four ECG beds watched by six QNX processes. Crash any of them from here: QNX restarts it and not one beat is lost.</p>
+  <div id="chip" class="chip" data-state="connecting" role="status" aria-live="polite"><span class="dot"></span><span id="chip-text">Connecting</span></div>
+</header>
+
+<main class="station">
+  <section class="beds" aria-label="Patients">
+    <template id="bed-tpl">
+      <article class="bed">
+        <div class="bed-head">
+          <div class="bed-name"><span class="bed-n"></span> <span class="rec"></span></div>
+          <div class="hr"><b class="hr-v">--</b><span class="hr-u">bpm</span></div>
+          <ul class="alarms" aria-live="polite"></ul>
+        </div>
+        <div class="trace"><canvas aria-hidden="true"></canvas><span class="trace-note"></span></div>
+        <dl class="counts">
+          <div><dt>Beats</dt><dd class="c-beats">0</dd></div>
+          <div><dt>V beats</dt><dd class="c-v">0</dd></div>
+          <div><dt>Detector restarts</dt><dd class="c-res">0</dd></div>
+          <div title="Beat numbers missing from the alarm engine's record"><dt>Lost</dt><dd class="c-lost">0</dd></div>
+        </dl>
+      </article>
+    </template>
+  </section>
+
+  <aside class="side">
+    <section class="break" aria-labelledby="break-h">
+      <h2 id="break-h">Break it</h2>
+      <p class="lede">Each button sends a real signal to a real QNX process. QNX's System Launch and Monitor (SLM) starts a new one, which picks up from the last checkpoint.</p>
+      <table class="procs">
+        <thead><tr><th>Process</th><th>pid</th><th title="Times restarted since boot">Restarts</th><th><span class="sr">Actions</span></th></tr></thead>
+        <tbody id="procs"></tbody>
+      </table>
+      <p class="hint">faultd and gatewayd are not targets. Hang freezes a detector without killing it. After 1.5 s of silence the alarm engine's watchdog raises DETECTOR DOWN and has it killed.</p>
+    </section>
+    <section class="log-sec" aria-labelledby="log-h">
+      <h2 id="log-h">What happened</h2>
+      <ol id="log" class="log" aria-live="polite"></ol>
+    </section>
+    <section class="console-sec" aria-labelledby="con-h">
+      <h2 id="con-h">QNX console</h2>
+      <pre id="console" class="console" tabindex="0" aria-label="QNX serial console, read only"></pre>
+    </section>
+  </aside>
+
+  <div class="lower">
+  <section class="probe" aria-labelledby="probe-h">
+    <h2 id="probe-h">The internet-facing process can't hurt a patient</h2>
+    <p class="lede">gatewayd is the only process that talks to this page. At start it drops to uid 101 and gives up every QNX ability. It then tries two harmful things on purpose:</p>
+    <dl class="probe-res">
+      <div><dt>Kill the alarm engine</dt><dd id="probe-kill">…</dd></div>
+      <div><dt>Open bed 1's ECG for writing</dt><dd id="probe-open">…</dd></div>
+    </dl>
+    <button id="probe-btn" class="btn">Run the probe again</button>
+  </section>
+  <section class="evidence" aria-labelledby="ev-h">
+    <h2 id="ev-h">Measured, not claimed</h2>
+    <ul class="ev" id="evidence"></ul>
+  </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <p><strong>Not a medical device.</strong> A research demo whose alarm rules are modelled on IEC 60601-2-27. ECG: MIT-BIH Arrhythmia Database (Moody &amp; Mark 2001; Goldberger et al. 2000, PhysioNet), ODC-By 1.0, played back in real time.</p>
+  <p>Runs QNX SDP 8.0 (x86-64) in QEMU. Built by Touko Ursin with AI agents (Claude). <a href="https://github.com/ToukoUrsin/steadybeat">Source</a></p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

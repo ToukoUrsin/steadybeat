@@ -1,0 +1,113 @@
+# Steadybeat
+
+**A four-bed ECG central station on QNX 8.0 that you can crash from a web page, and it keeps counting every beat.**
+
+Live demo: https://hk-qnx.fly.dev (QNX SDP 8.0 x86_64 running in QEMU; press SIGSEGV, SIGKILL or Hang on any process and watch it come back)
+
+Built by Touko Ursin with AI agents (Claude).
+
+> Not a medical device. A research demo whose alarm rules are modelled on IEC 60601-2-27. It has not been tested or certified against that standard.
+
+## The problem
+
+A bedside or central-station ECG monitor is software that must not stop. If the beat detector crashes, a patient on the ward can go into ventricular tachycardia with nobody alerted. In a monolithic monitor one bad pointer in any part (the display, the network stack, the classifier) can take the whole thing down. This is the case a microkernel was made for: put every part in its own address space, let the OS restart the part that failed, and design the parts so that a restart loses nothing.
+
+Steadybeat is that design, built on QNX 8.0 and tested by crashing it hundreds of times.
+
+## What it does
+
+Four beds each play back a real ECG recording from the MIT-BIH Arrhythmia Database in real time, at 360 Hz. Six QNX processes turn the signal into beats, beat labels and alarms:
+
+| Process | Job | QNX features it uses |
+|---|---|---|
+| `ecgd` | ECG "driver": publishes `/dev/ecg/1`..`/dev/ecg/4` | resource manager (`resmgr_attach`, `io_read`, `io_devctl`), timer pulses, `SCHED_FIFO`, sample ring in POSIX shared memory |
+| `qrsd` x4 | one beat detector per bed (streaming Pan-Tompkins-style QRS detector) | reads `/dev/ecg/N`, `MsgSend` to beatnet and alarmd, checkpoint and resume |
+| `beatnet` | beat classifier (small neural network, AAMI classes N/S/V/F/Q) | `name_attach` server, `MsgReceive`/`MsgReply` |
+| `alarmd` | alarm engine: heart rate, BRADY, TACHY, V-TACH, ASYSTOLE, technical alarms, watchdog | `name_attach` server, state in shared memory, 100 ms timer |
+| `faultd` | fault injector and process registry (the demo's "break it" buttons) | sends real signals; tracks pids that SLM restarts |
+| `gatewayd` | the only process on the network: streams JSON to the web page | runs as uid 101 with every `procmgr_ability` denied and locked |
+
+All of them are started and supervised by QNX's System Launch and Monitor (SLM, [image/snippets/slm.custom](image/snippets/slm.custom)). When one dies, SLM starts a new one.
+
+### Why a restart loses nothing
+
+- **ecgd** keeps its sample ring and sample clock in a shared memory object, not in the process. A new ecgd maps the same ring and back-fills the gap from the simulated front-end's 2 s FIFO. Samples older than the FIFO are really gone: ecgd counts them, zeroes them and logs the range (`ecgd: bed N lost samples A-B`).
+- **qrsd** sends alarmd a checkpoint of its complete detector state with every update. A restarted qrsd asks alarmd for the last checkpoint (`SB_MSG_RESUME`), seeks `/dev/ecg/N` back to that sample (`SB_DCMD_SEEK`) and re-reads the samples it missed. The beats it then produces are the same beats, with the same numbers, as an uninterrupted run.
+- **beatnet** is stateless. While it is down, qrsd holds each beat for up to 3 s and retries; after that the beat is reported as unclassified ('?') rather than lost.
+- **alarmd** keeps active alarms, beat history and checkpoints in shared memory and picks them up again on restart.
+- **A hung detector** is caught by alarmd's watchdog: no update for 1.5 s raises DETECTOR DOWN and asks faultd to SIGKILL it, so SLM restarts it.
+
+### The internet-facing process cannot hurt a patient
+
+`gatewayd` drops to uid 101 and calls `procmgr_ability()` to deny and lock every ability before it touches the network. On every client connection it then tries, on purpose, to SIGKILL alarmd and to open `/dev/ecg/1` for writing. Both are refused (EPERM, EACCES), and the result is shown live on the page ([target/gatewayd/gatewayd.c](target/gatewayd/gatewayd.c), `probe()`).
+
+## Measured, not claimed
+
+Every number below is produced by scripts in this repo and collected in [web/numbers.json](web/numbers.json). Logs are in [evidence/](evidence/). All of them measure our own software; none of them is a performance measurement of QNX.
+
+NUMBERS_TABLE
+
+## Where to see QNX doing the work (for reviewers)
+
+- Resource manager: [target/ecgd/ecgd.c](target/ecgd/ecgd.c): `resmgr_attach` for each `/dev/ecg/N`, `io_read` (the file offset is the absolute sample index), `io_devctl` (INFO, SEEK, SET_RECORD, NOISE), `pulse_attach` + `timer_create` acquisition tick.
+- Message passing: [target/common/sbclient.c](target/common/sbclient.c) (`name_open` + `MsgSend` with reconnect after a server restart), servers in [target/beatnet/beatnet_server.c](target/beatnet/beatnet_server.c), [target/alarmd/alarmd.c](target/alarmd/alarmd.c), [target/faultd/faultd.c](target/faultd/faultd.c). The message contract is [target/common/steadybeat.h](target/common/steadybeat.h).
+- Checkpoint and resume: [target/qrsd/qrsd.c](target/qrsd/qrsd.c) and `SB_MSG_RESUME` in alarmd.
+- SLM supervision and boot customisation: [image/snippets/](image/snippets/) (`slm.custom` with every component, `slm.builtin` trimmed for a 128 MB target, `ifs_start.~30.builtin` raising SLM's restart limit).
+- Least privilege: `setuid` + `procmgr_ability` in [target/gatewayd/gatewayd.c](target/gatewayd/gatewayd.c).
+- Output from the QNX target: [evidence/](evidence/) (detector run on QNX over all 48 records; fault-campaign console logs with SLM restart messages).
+
+## Build and run
+
+Tested with **QNX SDP 8.0** (QNX Everywhere, non-commercial licence), target **x86_64 in QEMU** (`mkqnximage --type=qemu`), toolchain **qcc** (`-Vgcc_ntox86_64`, GCC 12 from SDP 8.0), host Ubuntu 24.04.
+
+```sh
+# 1. ECG data: MIT-BIH Arrhythmia Database from PhysioNet, converted to .sbe files
+pip install wfdb numpy
+python3 tools/mitdb_convert.py data/sbe            # downloads mitdb 1.0.0 and writes data/sbe/*.sbe
+
+# 2. QNX image (runs make qnx, stages binaries and records, calls mkqnximage)
+source ~/qnx800/qnxsdp-env.sh
+QNX_SDP=~/qnx800 ECG_DIR=data/sbe image/build.sh
+
+# 3. Boot it. The console is on the socket; gatewayd is forwarded to localhost:7070
+image/run-qemu.sh /tmp/steadybeat.sock 7070
+
+# 4. Web station (Node 18+, no dependencies). It starts QEMU itself:
+node server/server.js                               # http://localhost:8080
+```
+
+Host-side tools (no QNX needed): `make host` builds `sbdetect` (the same detector and classifier as on the target, for scoring) and `sbreplay` (the uninterrupted reference used by the fault campaign).
+
+Reproduce the numbers:
+
+```sh
+tools/run_campaign.sh out/s1 30 4 1 data/sbe        # 30 min, a random fault every 4 s
+python3 tools/eval_qrs.py ...                       # see the script headers for arguments
+python3 tools/make_numbers.py EVAL_DIR web/numbers.json out/*/campaign.json
+```
+
+The live site runs the same image in QEMU (TCG, no KVM) on a single shared-CPU Fly.io machine with 512 MB: see [Dockerfile](Dockerfile) and [fly.toml](fly.toml). While QNX boots, the page plays a recording of an earlier session and says so.
+
+## Data and honesty notes
+
+- ECG: MIT-BIH Arrhythmia Database (Moody GB, Mark RG. The impact of the MIT-BIH Arrhythmia Database. IEEE Eng in Med and Biol 20(3):45-50, 2001; Goldberger AL et al. PhysioBank, PhysioToolkit, and PhysioNet. Circulation 101(23):e215-e220, 2000), Open Data Commons Attribution License v1.0.
+- There is no ECG hardware here: each bed is a simulated front-end replaying a recording. The `/dev/ecg/N` interface is the one a real front-end driver would publish.
+- The classifier is trained on the DS1 records only (de Chazal et al., 2004) and scored on DS2. The feature set was revised once after looking at DS2 errors, so DS2 is not a pristine hold-out. It is weak on supraventricular (S) beats, and no alarm here depends on S beats.
+- The beats on the page are 1.5 s behind real time so the trace can be drawn smoothly; alarms are raised by alarmd in signal time.
+
+## Layout
+
+```
+target/      QNX programs (C): ecgd, qrsd, beatnet, alarmd, faultd, gatewayd; host tools sbdetect, sbreplay
+image/       mkqnximage build script, SLM and startup snippets, QEMU launcher
+server/      Node web server: boots QEMU, bridges gatewayd and the console to browsers
+web/         the station page, numbers.json, a recorded session for boot time
+tools/       data conversion, scoring, fault campaign, numbers
+train/       classifier training (numpy), exports target/common/beatnet_weights.h
+evidence/    logs and results from runs on the QNX target
+docs/        CODELAB.md: build a crash-proof QNX device driver and client
+```
+
+## Licence
+
+Apache License 2.0, see [LICENSE](LICENSE). QNX SDP itself is not included and is licensed separately by BlackBerry QNX.

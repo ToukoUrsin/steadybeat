@@ -1,0 +1,150 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+slog2_api: cannot connect to slogger2 server...errno=No such file or directory
+slm: [COMMAND] startup 'all'
+qh: slogger2 does not appear to be running.  Registration will be attempted when it is running.
+qh: Waiting for /dev/slog2
+slm: Component 'slog2': Mark active
+slm: Component 'pci-server': Mark active
+slm: Component 'pci-server-patchup': Mark active
+slm: Component 'devb': Mark active
+slm: Component 'root-fs': Mark active
+slm: Component 'random': Mark active
+slm: Component 'fsevmgr': Mark active
+slm: Component 'devc': Mark active
+slm: Component 'pipe': Mark active
+slm: Component 'devc-pty': Mark active
+slm: Component 'io-sock': Mark active
+slm: Component 'network-init': Mark active
+slm: Component 'console': Mark active
+slm: Component 'mqueue': Mark active
+slm: Component 'post_start': Mark active
+slm: Component 'sb-faultd': Mark active
+slm: Component 'sb-ecgd': Mark active
+slm: Component 'sb-alarmd': Mark active
+slm: Component 'sb-beatnet': Mark active
+slm: Component 'sb-qrsd1': Mark active
+slm: Component 'sb-qrsd2': Mark active
+slm: Component 'sb-qrsd3': Mark active
+slm: Component 'sb-qrsd4': Mark active
+slm: Component 'sb-gatewayd': Mark active
+slm: Component 'iousb': Mark active
+slm: [START] Component 'slog2'
+slm: [WAITFOR] Component 'slog2'
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+Startup complete
+QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+faultd: serving steadybeat/fault
+# 
+To exit QEMU, type <ctrl>a x
+
+[?7hecgd: started, 4 beds, driver start #1
+alarmd: start #1, serving steadybeat/alarm
+beatnet: 3717 parameters, serving steadybeat/beatnet
+qrsd bed 1: fresh start at sample 229
+qrsd bed 2: fresh start at sample 249
+qrsd bed 3: fresh start at sample 282
+qrsd bed 4: fresh start at sample 326
+Process count:24
+gatewayd: listening on 7070, uid 101, abilities dropped
+echo B948b0179E; uname -a; ls /data/steadybeat/ecg | wc -l; ls /proc/boot | grep -i slm; df -h /data /tmp; echo E948b0179E
+B948b0179E
+QNX steadybeat 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+slm
+slm.cfg
+slmctl
+/dev/hd0t179                184M       68M      116M      37%  /data/          
+/dev/hd0t179                184M       68M      116M      37%  /data/          
+E948b0179E
+# echo Bccc99bd0E; slmctl 2>&1 | head -30; use slmctl 2>&1 | head -30; echo Eccc99bd0E
+Bccc99bd0E
+alarmd: bed 2 TACHY ON (trigger 2949, latency 746 ms)
+alarmd: bed 2 TACHY off (trigger -1, latency -1 ms)
+
+
+# echo Bd3df1da4E; slmctl "stop sb-faultd"; sleep 2; pidin -f a | grep -c -E "qrsd|ecgd|alarmd"; echo Ed3df1da4E
+Bd3df1da4E
+Ed3df1da4E
+# echo Bf25bb41bE; cd /data/steadybeat/ecg && time /system/bin/sbdetect *.sbe > /data/sbd.txt; wc -l /data/sbd.txt; uname -a; echo Ef25bb41bE
+Bf25bb41bE
+alarmd: bed 2 V-TACH ON (trigger 17087, latency 754 ms)
+alarmd: bed 2 V-TACH off (trigger -1, latency -1 ms)
+alarmd: bed 2 TACHY ON (trigger 21295, latency 565 ms)
+alarmd: bed 2 TACHY off (trigger -1, latency -1 ms)
+   47.32s real    40.03s user     0.00s system
+QNX steadybeat 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+Ef25bb41bE
+# echo B026f77a8E; cat /data/sbd.txt; echo E026f77a8E
+B026f77a8E
+END 100 2272 650000 897976
+END 101 1868 650000 858416
+END 102 2187 650000 917945
+END 103 2083 650000 886155
+END 104 2233 650000 884360
+END 105 2615 650000 934624
+END 106 2026 650000 877699
+END 107 2134 650000 888543
+END 108 1841 650000 853364
+END 109 2526 650000 943829
+END 111 2123 650000 928072
+END 112 2540 650000 965481
+END 113 1794 650000 888466
+END 114 1878 650000 885235
+END 115 1952 650000 891162
+END 116 2394 650000 916867
+END 117 1535 650000 877148
+END 118 2278 650000 1034891
+END 119 1990 650000 952579
+END 121 1862 650000 853353
+END 122 2476 650000 919287
+END 123 1515 650000 855274
+END 124 1616 650000 919133
+END 200 2598 650000 955140
+END 201 1927 650000 921866
+END 202 2132 650000 875018
+END 203 2997 650000 981978
+END 205 2653 650000 969185
+END 207 2242 650000 923350
+END 208 2943 650000 1000122
+END 209 3006 650000 1080458
+END 210 2628 650000 952773
+END 212 2747 650000 960249
+END 213 3248 650000 984804
+END 214 2259 650000 928037
+END 215 3362 650000 1043787
+END 217 2207 650000 935043
+END 219 2154 650000 993051
+END 220 2048 650000 939868
+alarmd: bed 2 TACHY ON (trigger 40050, latency 788 ms)
+END 221 2426 650000 951114
+END 222 2499 650000 964974
+END 223 2598 650000 1124727
+END 228 2055 650000 930526
+END 230 2256 650000 916964
+END 231 1571 650000 842804
+END 232 1785 650000 854107
+
+END 233 3075 650000 969311
+
+
+
+
+
+END 234 2752 650000 915946
+E026f77a8E
+# echo B0d87dbf5E; slmctl "stop sb-gatewayd"; slmctl "stop sb-qrsd1"; slmctl "stop sb-qrsd2"; slmctl "stop sb-qrsd3"; slmctl "stop sb-qrsd4"; slmctl "stop sb-beatnet"; slmctl "stop sb-alarmd"; slmctl "stop sb-ecgd"; slmctl "stop sb-faultd"; sleep 2; pidin -f a | grep -E "qrsd|ecgd|alarmd|beatnet|faultd|gatewayd" | wc -l; echo E0d87dbf5E
+B0d87dbf5E
+E0d87dbf5E
+# echo B647989f1E; cd /data/steadybeat/ecg && /system/bin/sbdetect *.sbe > /data/sbd.txt; wc -l /data/sbd.txt; echo E647989f1E
+B647989f1E
+E647989f1E
+# echo B59a912e8E; cat /data/sbd.txt; echo E59a912e8E
+B59a912e8E
+END 100 2272 650000 946849

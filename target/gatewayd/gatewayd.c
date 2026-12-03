@@ -38,6 +38,7 @@
 static int g_client = -1;
 static int g_alarm = -1, g_fault = -1;
 static int g_ecg[SB_NBEDS] = {-1, -1, -1, -1};
+static int g_gain[SB_NBEDS];
 static int64_t g_ecg_next[SB_NBEDS];
 static int64_t g_since_beat[SB_NBEDS], g_since_event[SB_NBEDS];
 static char g_out[65536];
@@ -123,10 +124,6 @@ static void send_ecg(void) {
         char path[32];
         snprintf(path, sizeof path, "/dev/ecg/%d", b + 1);
         sb_ecg_info_t info;
-        if (g_ecg[b] >= 0 && devctl(g_ecg[b], SB_DCMD_INFO, &info, sizeof info, NULL) != EOK) {
-            close(g_ecg[b]);
-            g_ecg[b] = -1;
-        }
         if (g_ecg[b] < 0) {
             if ((g_ecg[b] = open(path, O_RDONLY)) < 0) continue;
             if (devctl(g_ecg[b], SB_DCMD_INFO, &info, sizeof info, NULL) != EOK) { close(g_ecg[b]); g_ecg[b] = -1; continue; }
@@ -134,16 +131,18 @@ static void send_ecg(void) {
             if (g_ecg_next[b] < 0) g_ecg_next[b] = 0;
             int64_t at = g_ecg_next[b];
             devctl(g_ecg[b], SB_DCMD_SEEK, &at, sizeof at, NULL);
+            g_gain[b] = info.gain;
         }
         int16_t buf[4096];
         ssize_t got = read(g_ecg[b], buf, sizeof buf);
-        if (got <= 0) continue;
+        if (got < 0) { close(g_ecg[b]); g_ecg[b] = -1; continue; }   /* ecgd died: reopen next round */
+        if (got == 0) continue;
         int n = (int)(got / 2);
         int64_t first = g_ecg_next[b];
         g_ecg_next[b] += n;
         /* every second sample, aligned to even sample indices */
         int k0 = (first & 1) ? 1 : 0;
-        outf("{\"t\":\"ecg\",\"b\":%d,\"i\":%lld,\"g\":%d,\"s\":[", b + 1, (long long)(first + k0), info.gain);
+        outf("{\"t\":\"ecg\",\"b\":%d,\"i\":%lld,\"g\":%d,\"s\":[", b + 1, (long long)(first + k0), g_gain[b]);
         for (int k = k0; k < n; k += 2) outf(k == k0 ? "%d" : ",%d", buf[k]);
         outf("]}\n");
     }
@@ -281,7 +280,7 @@ int main(void) {
     uint64_t last_snap = 0, last_status = 0;
     for (;;) {
         struct pollfd p[2] = {{.fd = ls, .events = POLLIN}, {.fd = g_client, .events = POLLIN}};
-        poll(p, g_client >= 0 ? 2 : 1, 40);
+        poll(p, g_client >= 0 ? 2 : 1, 100);
         if (p[0].revents & POLLIN) {
             int c = accept(ls, NULL, NULL);
             if (c >= 0) {

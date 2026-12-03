@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train the Steadybeat beat classifier (MLP 50-32-16-5) on MIT-BIH DS1 and export
+"""Train the Steadybeat beat classifier (MLP 96-32-16-5) on MIT-BIH DS1 and export
 it as a C header for the QNX build.
 
 Features come from the C feature extractor (sbdetect --features), so training and

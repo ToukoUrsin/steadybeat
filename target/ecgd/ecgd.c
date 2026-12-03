@@ -41,7 +41,7 @@ struct _iofunc_ocb;
 
 #define SHM_NAME  "/steadybeat-ecg"
 #define SHM_MAGIC 0x53424543u   /* 'SBEC' */
-#define TICK_NS   20000000      /* 20 ms acquisition tick */
+#define TICK_NS   100000000     /* 100 ms acquisition tick */
 #define PULSE_TICK (_PULSE_CODE_MINAVAIL + 1)
 
 typedef struct {
@@ -122,6 +122,7 @@ static void acquire(void) {
     int64_t target = (int64_t)((now - g_shm->t0_ns) / 1000000ull * SB_FS / 1000ull);
     for (int i = 0; i < SB_NBEDS; i++) {
         shm_bed_t *b = &g_shm->bed[i];
+        int64_t lost_from = -1, lost_to = -1;
         while (b->head < target) {
             int64_t idx = b->head;
             int16_t v;
@@ -129,12 +130,17 @@ static void acquire(void) {
                 /* older than the front-end FIFO: these samples are gone */
                 v = 0;
                 b->lost++;
+                if (lost_from < 0) lost_from = idx;
+                lost_to = idx + 1;
             } else {
                 v = front_end_sample(i, idx);
             }
             b->ring[idx % SB_RING] = v;
             __atomic_store_n(&b->head, idx + 1, __ATOMIC_RELEASE);
         }
+        if (lost_from >= 0)
+            printf("ecgd: bed %d lost samples %lld-%lld (front-end FIFO overflow)\n", i + 1,
+                   (long long)lost_from, (long long)lost_to), fflush(stdout);
     }
 }
 
@@ -303,7 +309,7 @@ int main(int argc, char **argv) {
         }
     }
 
-    /* 20 ms acquisition tick, delivered as a pulse at our priority */
+    /* 100 ms acquisition tick, delivered as a pulse at our priority */
     int code = pulse_attach(dpp, MSG_FLAG_ALLOC_PULSE, 0, tick_handler, NULL);
     int coid = message_connect(dpp, MSG_FLAG_SIDE_CHANNEL);
     struct sigevent ev;

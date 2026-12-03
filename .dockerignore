@@ -1,0 +1,6 @@
+*
+!server
+!web
+!image/run-qemu.sh
+!image/vm/output/ifs.bin
+!image/vm/output/disk-qemu.qcow2

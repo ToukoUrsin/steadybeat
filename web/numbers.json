@@ -1,0 +1,86 @@
+{
+ "generated": "2026-12-03",
+ "detector": {
+  "records": 48,
+  "beats": 109494,
+  "se": 0.9976619723455167,
+  "ppv": 0.9973522752172961,
+  "der": 0.004986574606827772,
+  "ds2": {
+   "records": 22,
+   "se": 0.997807370453814,
+   "ppv": 0.9974863256113257
+  },
+  "where": "qrsd's detector, run on QNX SDP 8.0 (x86_64, QEMU), match window 150 ms"
+ },
+ "classifier": {
+  "split": "DS2",
+  "records": 22,
+  "V": {
+   "se": 0.9003415088481838,
+   "ppv": 0.8123249299719888
+  },
+  "N": {
+   "se": 0.9247384712713799,
+   "ppv": 0.9667650879886619
+  },
+  "S": {
+   "se": 0.3326075122482308,
+   "ppv": 0.30843008581524484
+  }
+ },
+ "campaign": {
+  "runs": 1,
+  "minutes": 1.0,
+  "faults": 13,
+  "beats": 398,
+  "identical": 398,
+  "missing": 0,
+  "different": 0,
+  "alarms": 3,
+  "max_latency_ms": 874,
+  "kinds": {
+   "qrsd:hang": 1,
+   "ecgd:segv": 3,
+   "beatnet:segv": 1,
+   "qrsd:segv": 3,
+   "alarmd:segv": 1,
+   "qrsd:kill": 3,
+   "alarmd:kill": 1
+  }
+ },
+ "probe": {
+  "t": "probe",
+  "uid": 101,
+  "setuid": 1,
+  "abilities_dropped": 1,
+  "kill": {
+   "target": "alarmd",
+   "pid": 98319,
+   "result": "EPERM"
+  },
+  "open": {
+   "path": "/dev/ecg/1",
+   "mode": "O_RDWR",
+   "result": "EACCES"
+  }
+ },
+ "evidence": [
+  {
+   "value": "99.77%",
+   "html": "of the <strong>109,494</strong> annotated beats in all 48 MIT-BIH records were found by the detector running on QNX. 99.74% of its detections were real beats."
+  },
+  {
+   "value": "90.0%",
+   "html": "of ventricular beats were labelled V by beatnet on the 22 DS2 records held out from its training; 81.2% of its V labels were right. It is weak on supraventricular beats, which drive no alarm here."
+  },
+  {
+   "value": "398/398",
+   "html": "beats came out identical to an uninterrupted run while <strong>13</strong> random crashes, kills and hangs hit the pipeline over 1 minutes. Missing: 0."
+  },
+  {
+   "value": "874 ms",
+   "html": "slowest of 3 alarms during those faults, from the beat that triggered it to the alarm being raised. alarmd counts anything over 10 s as late."
+  }
+ ]
+}

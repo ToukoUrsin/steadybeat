@@ -10,7 +10,7 @@ that only the alarmd watchdog can detect). At the end it replays the same record
 through the same pipeline on the host *without* interruption (sbreplay) and compares
 the two beat streams beat by beat.
 """
-import argparse, json, random, socket, subprocess, time, collections
+import argparse, json, random, re, socket, subprocess, tempfile, time, collections
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, default=7070)
@@ -20,6 +20,7 @@ ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--out", required=True)
 ap.add_argument("--sbreplay", required=True)
 ap.add_argument("--ecg", required=True)
+ap.add_argument("--serial", help="QNX console log: ecgd reports the sample ranges its front-end FIFO dropped")
 a = ap.parse_args()
 rng = random.Random(a.seed)
 
@@ -90,6 +91,11 @@ result = {"minutes": a.minutes, "every_s": a.every, "seed": a.seed, "faults": le
           "faults_by_kind": collections.Counter(f"{f['name']}:{f['mode']}" for f in faults),
           "acks_ok": sum(1 for f in faults if acks.get(f["id"]) == "OK"), "beds": {}, "probe": probe,
           "status": status["comp"] if status else None}
+# samples the simulated front-end dropped (ecgd down longer than its FIFO): the reference gets the same zeros
+lost = collections.defaultdict(list)
+if a.serial:
+    for m in re.finditer(r"ecgd: bed (\d) lost samples (\d+)-(\d+)", open(a.serial, errors="replace").read()):
+        lost[int(m.group(1))].append((int(m.group(2)), int(m.group(3))))
 for b in sorted(beats):
     rec = info[b]["record"]
     got = beats[b]
@@ -97,7 +103,9 @@ for b in sorted(beats):
     first = ds[0]
     last_id = max(got)
     last_r = max(r for r, c in got.values())
-    out = subprocess.run([a.sbreplay, f"{a.ecg}/{rec}.sbe", str(first), str(info[b]["rec_start"]), str(last_r + 5 * 360)],
+    lf = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False)
+    lf.write("".join(f"{x} {y}\n" for x, y in lost[b])); lf.close()
+    out = subprocess.run([a.sbreplay, f"{a.ecg}/{rec}.sbe", str(first), str(info[b]["rec_start"]), str(last_r + 5 * 360), lf.name],
                          capture_output=True, text=True, check=True).stdout
     ref = {}
     for line in out.split("\n"):
@@ -114,7 +122,10 @@ for b in sorted(beats):
         "identical": same, "missing": len(missing), "different": len(diff), "diff_examples": diff[:10],
         "events": sorted(events[b].values(), key=lambda e: e["id"]), "alarm_latencies_ms": lat,
         "snap": last_snap.get(b), "info": info.get(b),
+        "lost_ranges": lost[b], "lost_samples": sum(y - x for x, y in lost[b]),
     }
+    json.dump({"bed": b, "qnx": sorted((i, r, c) for i, (r, c) in got.items()), "ref": sorted((i, r, c) for i, (r, c) in ref.items())},
+              open(a.out.replace(".json", f"-beats-{b}.json"), "w"))
 tot = lambda k: sum(v[k] for v in result["beds"].values())
 result["summary"] = {"beats": tot("beats_qnx"), "identical": tot("identical"), "missing": tot("missing"),
                      "different": tot("different"),
