@@ -82,7 +82,7 @@
   },
   {
    "value": "90.0%",
-   "html": "of ventricular beats were labelled V by beatnet on the 22 DS2 records held out from its training; 81.2% of its V labels were right. It is weak on supraventricular beats, which drive no alarm here."
+   "html": "of ventricular beats were labelled V by beatnet on the 22 DS2 records it was not trained on (its features were revised once after seeing DS2 errors); 81.2% of its V labels were right. It is weak on supraventricular beats, which drive no alarm here."
   },
   {
    "value": "0",

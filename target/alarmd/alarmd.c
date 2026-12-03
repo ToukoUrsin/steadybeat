@@ -53,6 +53,8 @@ typedef struct {
     int64_t  vrun_r[4];
     int64_t  asys_qrs;
     int64_t  flat_last;                /* last sample known to be flat (lead off), 0 if never */
+    int64_t  restart_n;                /* sample at which the current qrsd instance first reported */
+    uint32_t gen, gen_seen;            /* ECG record generation of the last update */
     /* events */
     int64_t  events_total, alarms_raised, alarms_on_time;
     int32_t  max_latency_ms;
@@ -154,6 +156,17 @@ static void on_update(int bedno, const sb_update_t *u) {
     b->pid = u->pid;
     b->classifier_ok = u->classifier_ok;
     b->t0_ns = u->t0_ns;
+    if (u->qrsd_starts != b->qrsd_starts) b->restart_n = u->n;
+    if (b->gen_seen && u->ck.gen != b->gen) {
+        /* a new patient on this bed: the old heart rate and rhythm alarms are not about them */
+        b->rr_n = 0; b->hr = 0; b->vrun = 0; b->nonv = 0; b->flat_last = 0;
+        clear_if(b, SB_AL_VTACH, 1, 0);
+        clear_if(b, SB_AL_TACHY, 1, 0);
+        clear_if(b, SB_AL_BRADY, 1, 0);
+        clear_if(b, SB_AL_ASYSTOLE, 1, 0);
+    }
+    b->gen = u->ck.gen;
+    b->gen_seen = 1;
     b->qrsd_starts = u->qrsd_starts;
     b->resumed = u->resumed;
     if (u->n != b->n) b->n_change_ns = now;
@@ -178,7 +191,8 @@ static void on_update(int bedno, const sb_update_t *u) {
     b->flat_since = u->flat_since;
     if (u->flat_since >= 0) b->flat_last = u->n;
     raise_if(b, SB_AL_LEADOFF, u->flat_since >= 0, u->flat_since >= 0 ? u->flat_since + SB_FS : -1, 0);
-    clear_if(b, SB_AL_LEADOFF, u->flat_since < 0, 0);
+    /* a restarted detector needs a second of samples before it can say the signal is back */
+    clear_if(b, SB_AL_LEADOFF, u->flat_since < 0 && u->n - b->restart_n >= SB_FS, 0);
     raise_if(b, SB_AL_CLASSIFIER_DOWN, !u->classifier_ok, -1, 0);
     clear_if(b, SB_AL_CLASSIFIER_DOWN, u->classifier_ok, 0);
 

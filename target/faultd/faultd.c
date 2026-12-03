@@ -53,12 +53,24 @@ static void hello(const char *name, int bed, int pid) {
    ready to run is only waiting for CPU, and one blocked on a message is waiting for a
    server (ecgd or alarmd being restarted). Silent and blocked on anything else (paused,
    a deadlocked mutex) is hung. -1 when the kernel cannot tell us. */
+static const char *state_name(int s) {
+    switch (s) {
+    case STATE_RUNNING: return "RUNNING"; case STATE_READY: return "READY"; case STATE_STOPPED: return "STOPPED";
+    case STATE_SEND: return "SEND"; case STATE_RECEIVE: return "RECEIVE"; case STATE_REPLY: return "REPLY";
+    case STATE_SIGSUSPEND: return "SIGSUSPEND"; case STATE_SIGWAITINFO: return "SIGWAITINFO";
+    case STATE_NANOSLEEP: return "NANOSLEEP"; case STATE_MUTEX: return "MUTEX"; case STATE_CONDVAR: return "CONDVAR";
+    case STATE_JOIN: return "JOIN"; case STATE_INTR: return "INTR"; case STATE_SEM: return "SEM";
+    default: return "OTHER";
+    }
+}
+static char g_states[96];   /* thread states read by the last runnable() call, for the console */
 static int runnable(pid_t pid) {
     char path[32];
     snprintf(path, sizeof path, "/proc/%d/as", pid);
     int fd = open(path, O_RDONLY);
     if (fd < 0) return -1;
     int any = 0, seen = 0;
+    g_states[0] = 0;
     for (int tid = 1;; tid++) {
         procfs_status s;
         memset(&s, 0, sizeof s);
@@ -66,6 +78,8 @@ static int runnable(pid_t pid) {
         if (devctl(fd, DCMD_PROC_TIDSTATUS, &s, sizeof s, NULL) != EOK || s.tid < tid) break;
         tid = s.tid;   /* the kernel returns the next existing thread */
         seen = 1;
+        size_t l = strlen(g_states);
+        if (l < sizeof g_states - 24) snprintf(g_states + l, sizeof g_states - l, "%sthread %d %s", l ? ", " : "", tid, state_name(s.state));
         /* runnable, or waiting for another process to answer (a restarting driver) */
         if (s.state == STATE_READY || s.state == STATE_RUNNING || s.state == STATE_SEND || s.state == STATE_REPLY) any = 1;
     }
@@ -92,18 +106,22 @@ static int crash(const sb_crash_t *m, int *pid_out) {
         }
         return ESRCH;
     }
-    if (m->mode == SB_CRASH_WATCHDOG && m->pad < 10000 && runnable(c->pid) == 1) {
+    int run = m->mode == SB_CRASH_WATCHDOG ? runnable(c->pid) : -1;
+    if (m->mode == SB_CRASH_WATCHDOG && m->pad < 10000 && run == 1) {
         /* late only because the CPU is busy: killing it would add restart work. After
            10 s of silence it is killed anyway (a detector spinning in a loop is runnable too) */
-        printf("faultd: watchdog spares %s%d pid %d: silent %d ms but not stuck (waiting for CPU or a server)\n", name,
-               m->h.bed, c->pid, m->pad);
+        printf("faultd: watchdog spares %s%d pid %d: silent %d ms but not stuck (kernel: %s)\n", name,
+               m->h.bed, c->pid, m->pad, g_states);
         fflush(stdout);
         return EAGAIN;
     }
     int sig = m->mode == SB_CRASH_SEGV ? SIGSEGV : m->mode == SB_CRASH_HANG ? SIGUSR1 : SIGKILL;
     /* log before the signal: SLM reports the death on the same console, and a line written
        after the kill can be split by SLM's line when the serial output buffer is busy */
-    printf("faultd: %s %s%.0d pid %d\n", SB_CRASH_NAME[m->mode & 3], name, m->h.bed, c->pid);
+    if (m->mode == SB_CRASH_WATCHDOG && run >= 0)
+        printf("faultd: watchdog %s%d pid %d, kernel: %s\n", name, m->h.bed, c->pid, g_states);
+    else
+        printf("faultd: %s %s%.0d pid %d\n", SB_CRASH_NAME[m->mode & 3], name, m->h.bed, c->pid);
     fflush(stdout);
     if (kill(c->pid, sig) < 0) {
         int e = errno;   /* ESRCH: it died between the check above and now */

@@ -6,6 +6,8 @@ Live demo: https://hk-qnx.fly.dev (QNX SDP 8.0 x86_64 running in QEMU; press SIG
 
 Built by Touko Ursin with AI agents (Claude).
 
+![The live station: four beds, the Break it buttons, the event feed](docs/screenshot.png)
+
 > Not a medical device. A research demo whose alarm rules are modelled on IEC 60601-2-27. It has not been tested or certified against that standard.
 
 ## The problem
@@ -58,7 +60,7 @@ Every number below is produced by scripts in this repo and collected in [web/num
 | Ventricular (V) beats, classifier trained on DS1, scored on DS2 | sensitivity 90.0%, positive predictivity 81.2% | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
 | Supraventricular (S) beats, same split | sensitivity 33.3%, positive predictivity 30.8% (weak; no alarm uses S) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
 | Fusion (F) beats, same split | sensitivity 27.6%, positive predictivity 6.7% (weak: most F labels are given to normal beats; no alarm uses F) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) `confusion` |
-| Fault campaign: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s | **886 faults; 20,426 of 20,426 beats identical** to an uninterrupted replay; 0 missing, 0 different, 0 ECG samples lost | [evidence/campaigns/](evidence/campaigns/) |
+| Fault campaign: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s | **886 faults; 20,426 of 20,426 beats identical** to an uninterrupted replay (4 beds, the same 4 recordings in both runs); 0 missing, 0 different, 0 ECG samples lost. Faults are external signals one at a time, not memory corruption; the replayed front-end keeps a 30 s ring, so a driver back within that loses no samples by design | [evidence/campaigns/](evidence/campaigns/) |
 | Faults by target | alarmd kill 64, alarmd segv 68, beatnet kill 79, beatnet segv 81, ecgd kill 60, ecgd segv 76, qrsd hang 156, qrsd kill 150, qrsd segv 152 | campaign.json `faults_by_kind` |
 | Alarm delay while being crashed | slowest of 46 alarms: 1,458 ms from the triggering beat to the alarm | campaign.json `alarm_latencies_ms` |
 | Least privilege (gatewayd, uid 101, abilities dropped) | SIGKILL to alarmd: EPERM; open /dev/ecg/1 for writing: EACCES; fork(): EPERM | campaign.json `probe`, live on the page |
@@ -79,7 +81,7 @@ Tested with **QNX SDP 8.0** (QNX Everywhere, non-commercial licence), target **x
 ```sh
 # 1. ECG data: MIT-BIH Arrhythmia Database from PhysioNet, converted to .sbe files
 pip install wfdb numpy
-python3 tools/mitdb_convert.py data/sbe            # downloads mitdb 1.0.0 and writes data/sbe/*.sbe
+python3 tools/mitdb_convert.py MITDB_DIR data/sbe  # MITDB_DIR: PhysioNet mitdb 1.0.0, downloaded; writes data/sbe/*.sbe
 
 # 2. QNX image (runs make qnx, stages binaries and records, calls mkqnximage)
 source ~/qnx800/qnxsdp-env.sh

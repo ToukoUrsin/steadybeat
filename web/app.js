@@ -121,7 +121,7 @@ function log(text, cls = '', t = Date.now()) {
   li.innerHTML = '<time>' + hhmmss(t) + '</time><span></span>';
   li.lastChild.textContent = text;
   let after = null;
-  for (const x of logEl.children) if (+x.dataset.t < t) { after = x; break; }
+  for (const x of logEl.children) if (+x.dataset.t <= t) { after = x; break; }   // same time: the later message goes on top
   logEl.insertBefore(li, after);
   while (logEl.children.length > 80) logEl.lastChild.remove();
 }
@@ -152,10 +152,10 @@ function feedFromConsole(e) {
     const how = m[4] ? 'died of ' + (SIGNAME[m[4]] || 'signal ' + m[4]) : 'exited';
     log(label(key) + ' (pid ' + m[3] + ') ' + how + '. SLM is restarting it.', 'bad', t);
     if (!e.old) { downSince[key] = Date.now(); markDown(key, true); }
-  } else if ((m = L.match(/^faultd: watchdog spares qrsd(\d) pid \d+: silent (\d+) ms/))) {
-    log('Watchdog: qrsd ' + m[1] + ' silent for ' + m[2] + ' ms, but QNX says it is waiting for CPU, not stuck. Left running.', '', t);
-  } else if ((m = L.match(/^faultd: watchdog qrsd(\d) pid (\d+)/))) {
-    log('Watchdog: qrsd ' + m[1] + ' was silent for 1.5 s and stuck, so faultd killed it.', 'bad', t);
+  } else if ((m = L.match(/^faultd: watchdog spares qrsd(\d) pid \d+: silent (\d+) ms(?:.*kernel: ([^)]*))?/))) {
+    log('Watchdog: qrsd ' + m[1] + ' silent for ' + m[2] + ' ms, but the QNX kernel reports ' + (m[3] || 'it runnable') + ': waiting, not stuck. Left running.', '', t);
+  } else if ((m = L.match(/^faultd: watchdog qrsd(\d) pid (\d+)(?:, kernel: (.*))?/))) {
+    log('Watchdog: qrsd ' + m[1] + ' silent for 1.5 s. ' + (m[3] ? 'The QNX kernel reports ' + m[3] + ': stuck' : 'Stuck') + ', so faultd killed it.', 'bad', t);
   } else if ((m = L.match(/^qrsd bed (\d): resumed from checkpoint at sample (\d+)/))) {
     log('qrsd ' + m[1] + ' is back and resumed from its checkpoint at sample ' + (+m[2]).toLocaleString('en-US') + '. No beat skipped.', 'good', t);
     back('qrsd:' + m[1]);

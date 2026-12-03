@@ -40,7 +40,7 @@ if (fresh || g_shm->magic != SHM_MAGIC) {      /* first start since boot */
 g_shm->driver_starts++;                         /* 1 = fresh, >1 = restarted */
 ```
 
-The object outlives the process because the process manager owns it, not ecgd. Note what is *not* in shared memory: the recording data loaded from disk. That can be reloaded, so there is no reason to share it.
+The object outlives the process because the process manager owns it, not ecgd. The recordings are in shared memory too, but in separate objects (`/steadybeat-rec-NAME`), one per recording: they are read-only data that could be reloaded from disk, and keeping them there only makes a restart cheaper.
 
 **Why this matters:** the sample clock is derived from `t0_ns`, so a restarted driver knows how many samples it "should" have acquired while it was down. A real front-end chip has a small hardware FIFO, usually drained by DMA into a larger ring; ours simulates a 30 s one. On restart, `acquire()` back-fills every missed sample still inside it. Anything older is gone, and the driver says so instead of pretending: it zeroes those samples, adds them to `lost` (visible through a devctl) and prints `ecgd: bed N lost samples A-B`.
 
@@ -74,11 +74,11 @@ case SB_DCMD_SEEK: {
 }
 ```
 
-The device is published with `resmgr_attach()` once per bed, on a dispatch loop that also receives a 100 ms timer pulse for acquisition (`pulse_attach` + `timer_create` with `SIGEV_PULSE_INIT`). Writes and control commands that change a bed (`SET_RECORD`, `NOISE`) check `ocb->ioflag & _IO_FLAG_WR`, so only a client that opened the device for writing may use them.
+The device is published with `resmgr_attach()` once per bed, on a dispatch loop that also receives a 500 ms timer pulse for acquisition (every read and devctl also acquires) (`pulse_attach` + `timer_create` with `SIGEV_PULSE_INIT`). Writes and control commands that change a bed (`SET_RECORD`, `NOISE`) check `ocb->ioflag & _IO_FLAG_WR`, so only a client that opened the device for writing may use them.
 
 ## 4. Make the readers resume
 
-When ecgd dies, every call on the old file descriptor fails. The reader (`qrsd`, [target/qrsd/qrsd.c](../target/qrsd/qrsd.c)) asks the driver for `SB_DCMD_INFO` on every 100 ms tick; when that fails it closes the dead descriptor, tries to open `/dev/ecg/N` again on each following tick (without blocking its loop while the driver is away), and seeks to the next sample its detector needs:
+When ecgd dies, every call on the old file descriptor fails. The reader (`qrsd`, [target/qrsd/qrsd.c](../target/qrsd/qrsd.c)) asks the driver for `SB_DCMD_INFO` once a second (every fifth 200 ms tick); when that fails it closes the dead descriptor, tries to open `/dev/ecg/N` again on each following tick (without blocking its loop while the driver is away), and seeks to the next sample its detector needs:
 
 ```c
 if (fd >= 0 && devctl(fd, SB_DCMD_INFO, &ni, sizeof ni, NULL) != EOK) {

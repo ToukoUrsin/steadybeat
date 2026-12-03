@@ -182,7 +182,6 @@ const perIp = new Map();
 function command(body, ip) {
   if (!gw || !st.live) return { ok: false, status: 503, error: 'QNX is still booting' };
   const now = Date.now();
-  if (now - (perIp.get(ip) || 0) < 400 || now - lastCmd < 100) return { ok: false, status: 429, error: 'one at a time' };
   let cmd;
   if (body.cmd === 'crash') {
     if (!COMPONENTS.has(body.name) || !MODES.has(body.mode)) return { ok: false, error: 'bad request' };
@@ -204,6 +203,7 @@ function command(body, ip) {
       leadTimers[bed] = setTimeout(() => { if (gw && st.live) sendCmd({ cmd: 'noise', bed, mode: 0 }, { auto: true }); }, LEAD_OFF_MS);
     }
   } else return { ok: false, error: 'bad request' };
+  if (now - (perIp.get(ip) || 0) < 400 || now - lastCmd < 100) return { ok: false, status: 429, error: 'one at a time' };
   perIp.set(ip, now); lastCmd = now;
   return { ok: true, id: sendCmd(cmd) };
 }

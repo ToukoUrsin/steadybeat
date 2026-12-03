@@ -42,7 +42,7 @@ n["evidence"] = [
     {"value": pct(qa["se"]),
      "html": f"of the <strong>{beats:,}</strong> annotated beats in all {qa['records']} MIT&#8209;BIH records were found by the detector running on QNX. {pct(qa['ppv'])} of its detections were real beats."},
     {"value": pct1(cl["V"]["se"]),
-     "html": f"of ventricular beats were labelled V by beatnet on the {ds2_records} DS2 records held out from its training; {pct1(cl['V']['ppv'])} of its V labels were right. It is weak on supraventricular beats, which drive no alarm here."},
+     "html": f"of ventricular beats were labelled V by beatnet on the {ds2_records} DS2 records it was not trained on (its features were revised once after seeing DS2 errors); {pct1(cl['V']['ppv'])} of its V labels were right. It is weak on supraventricular beats, which drive no alarm here."},
 ]
 if c["runs"]:
     n["evidence"] += [
