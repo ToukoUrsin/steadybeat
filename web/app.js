@@ -146,6 +146,7 @@ function consoleLine(e) {
 function feedFromConsole(e) {
   const L = e.line, t = e.t;
   let m;
+  if ((m = L.match(/^alarmd: bed (\d) (.+?) (ON|off)\b/))) alarmT[m[1] + '|' + m[2] + '|' + (m[3] === 'ON' ? 1 : 0)] = t;
   const back = (key) => { delete downSince[key]; if (!e.old) markDown(key, false); };
   if ((m = L.match(/Component 'sb-([a-z]+)(\d?)' \(pid (\d+)\) terminated (?:by uncaught signal (\d+)|unexpectedly)/))) {
     const key = m[1] + ':' + (m[2] || 0);
@@ -204,7 +205,13 @@ function onSnap(m) {
   if (mode === 'live') for (const e of m.events || []) onEvent(m.b, e, m.at);
   renderBed(o);
 }
+// alarm events come with the next snapshot, after the console line that reported them:
+// file them at the console line's time so the feed keeps the console's order
+const alarmT = {};
 function onEvent(b, e, t) {
+  const k = b + '|' + e.type + '|' + (e.on ? 1 : 0);
+  if (alarmT[k] && Math.abs(alarmT[k] - t) < 10000) t = alarmT[k];
+  delete alarmT[k];
   if (e.on) {
     const extra = e.latency_ms >= 0 ? ', ' + e.latency_ms + ' ms after the beat that triggered it' : '';
     const val = /TACH|BRADY/.test(e.type) && e.value > 0 ? ' (' + e.value + ' bpm)' : '';
