@@ -47,6 +47,11 @@
       </table>
       <p class="hint">faultd and gatewayd are not targets. Hang freezes a detector without killing it. After 1.5 s of silence the alarm engine's watchdog raises DETECTOR DOWN; faultd asks the QNX kernel whether the detector is stuck or only waiting for CPU, and kills it only if it is stuck.</p>
     </section>
+    <section class="patient" aria-labelledby="pat-h">
+      <h2 id="pat-h">Change the patient</h2>
+      <p class="lede">These go through the driver too. gatewayd may not write to /dev/ecg, so it asks faultd, which may.</p>
+      <table class="procs pats"><tbody id="pats"></tbody></table>
+    </section>
     <section class="log-sec" aria-labelledby="log-h">
       <h2 id="log-h">What happened</h2>
       <ol id="log" class="log" aria-live="polite"></ol>

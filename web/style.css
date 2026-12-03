@@ -78,6 +78,11 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
 .kill:disabled{opacity:.4;cursor:not-allowed;background:transparent;color:var(--ink);border-color:var(--faint)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 .hint{color:var(--dim);font-size:13px;margin:12px 0 0}
+.pats td:first-child{width:64px}.pats td:last-child{width:96px}
+.rec-sel{width:100%;font:400 13px/1.2 var(--sans);color:var(--ink);background:transparent;border:1px solid var(--faint);border-radius:6px;padding:6px 8px;cursor:pointer}
+.rec-sel:hover{border-color:var(--ink)}
+.rec-sel:disabled{opacity:.4;cursor:not-allowed}
+.pats .acts{justify-content:flex-end}
 .log{list-style:none;margin:0;padding:0 0 24px;font-size:14px;max-height:440px;overflow:auto;-webkit-mask-image:linear-gradient(#000 calc(100% - 40px),transparent);mask-image:linear-gradient(#000 calc(100% - 40px),transparent)}
 .log li{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
 .log time{font:400 12px/1.45 var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}
@@ -140,6 +145,9 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
   .procs td.pid::before{content:"pid "}.procs td.rs::before{content:"restarts "}
   .procs .pd{display:inline;margin-left:6px}
   .procs .acts:empty{display:none}
+  .pats tr{grid-template-columns:52px 1fr auto;grid-template-areas:"name sel acts";align-items:center}
+  .pats td:nth-child(2){grid-area:sel}.pats td:last-child{width:auto}
+  .rec-sel{min-height:44px;font-size:14px}
   .kill{padding:0 14px;min-height:44px;flex:1}
   .procs .acts{gap:8px}
   .log{max-height:300px}

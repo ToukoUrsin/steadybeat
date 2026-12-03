@@ -42,7 +42,7 @@ g_shm->driver_starts++;                         /* 1 = fresh, >1 = restarted */
 
 The object outlives the process because the process manager owns it, not ecgd. Note what is *not* in shared memory: the recording data loaded from disk. That can be reloaded, so there is no reason to share it.
 
-**Why this matters:** the sample clock is derived from `t0_ns`, so a restarted driver knows how many samples it "should" have acquired while it was down. A real front-end chip has a small hardware FIFO; ours simulates a 2 s one. On restart, `acquire()` back-fills every missed sample still inside the FIFO. Anything older is gone, and the driver says so instead of pretending: it zeroes those samples, adds them to `lost` (visible through a devctl) and prints `ecgd: bed N lost samples A-B`.
+**Why this matters:** the sample clock is derived from `t0_ns`, so a restarted driver knows how many samples it "should" have acquired while it was down. A real front-end chip has a small hardware FIFO, usually drained by DMA into a larger ring; ours simulates a 30 s one. On restart, `acquire()` back-fills every missed sample still inside it. Anything older is gone, and the driver says so instead of pretending: it zeroes those samples, adds them to `lost` (visible through a devctl) and prints `ecgd: bed N lost samples A-B`.
 
 ## 3. Give the file offset a meaning
 

@@ -61,9 +61,36 @@ for (const [name, bed, desc] of PROCS) {
   }));
   tbody.appendChild(tr);
 }
+// ---------- DOM: patient controls ----------
+let RECS = [];
+const pats = $('#pats');
+fetch('/records.json').then((r) => r.json()).then((list) => {
+  RECS = list;
+  for (let b = 1; b <= 4; b++) {
+    const tr = document.createElement('tr');
+    tr.dataset.bed = b;
+    tr.innerHTML = '<td><span class="pn">Bed ' + b + '</span></td><td><select class="rec-sel" aria-label="Recording on bed ' + b + '"></select></td>' +
+      '<td><div class="acts"><button class="kill lead" title="Disconnect this bed\'s ECG lead for 8 s">Pull lead</button></div></td>';
+    const sel = $('select', tr);
+    for (const r of list) sel.add(new Option(r.name + ' · ' + r.desc, r.name));
+    sel.addEventListener('change', () => post({ cmd: 'record', bed: b, name: sel.value }, sel));
+    $('.lead', tr).addEventListener('click', (e) => post({ cmd: 'lead', bed: b }, e.currentTarget));
+    pats.appendChild(tr);
+    if (beds[b].info) syncRec(b);
+  }
+  setButtons();
+}).catch(() => {});
+function syncRec(b) {
+  const sel = pats.querySelector('tr[data-bed="' + b + '"] select'), rec = beds[b].info && beds[b].info.record;
+  if (!sel || !rec || document.activeElement === sel) return;
+  if (![...sel.options].some((o) => o.value === rec)) sel.add(new Option(rec, rec));
+  sel.value = rec;
+}
+function recDesc(name) { const r = RECS.find((x) => x.name === name); return r ? ' (' + r.desc + ')' : ''; }
+
 function setButtons() {
   const off = mode !== 'live';
-  document.querySelectorAll('.kill, #probe-btn').forEach((b) => {
+  document.querySelectorAll('.kill, #probe-btn, .rec-sel').forEach((b) => {
     b.disabled = off;
     if (off) b.title = 'Available once QNX has booted';
   });
@@ -186,6 +213,7 @@ function onInfo(m) {
   const o = beds[m.b]; if (!o) return;
   o.info = m;
   $('.rec', o.el).textContent = 'MIT-BIH ' + m.record;
+  syncRec(m.b);
 }
 function onStatus(m) {
   if (!m.ok) return;
@@ -218,6 +246,9 @@ function onCmd(m) {
     const sig = { segv: 'SIGSEGV', kill: 'SIGKILL', hang: 'a hang' }[m.mode];
     log('Someone sent ' + sig + ' to ' + (m.name === 'qrsd' ? 'qrsd ' + m.bed : m.name) + '.', 'cmd', m.at);
   } else if (m.cmd === 'probe') log('Someone re-ran the security probe.', 'cmd', m.at);
+  else if (m.cmd === 'record') log('Someone switched bed ' + m.bed + ' to MIT-BIH ' + m.name + recDesc(m.name) + '.', 'cmd', m.at);
+  else if (m.cmd === 'noise' && m.mode === 2) log('Someone pulled bed ' + m.bed + '\'s ECG lead.', 'cmd', m.at);
+  else if (m.cmd === 'noise' && m.auto) log('Bed ' + m.bed + '\'s lead is back on.', 'good', m.at);
 }
 function onAck(m) {
   if (m.result === 'OK' || m.result === 'EOK') return;

@@ -1,0 +1,34 @@
+[
+ {
+  "name": "100",
+  "desc": "mostly normal beats"
+ },
+ {
+  "name": "106",
+  "desc": "frequent PVCs"
+ },
+ {
+  "name": "119",
+  "desc": "ventricular bigeminy"
+ },
+ {
+  "name": "201",
+  "desc": "atrial fibrillation"
+ },
+ {
+  "name": "203",
+  "desc": "multiform PVCs, VT runs"
+ },
+ {
+  "name": "207",
+  "desc": "ventricular flutter"
+ },
+ {
+  "name": "208",
+  "desc": "PVCs and fusion beats"
+ },
+ {
+  "name": "232",
+  "desc": "slow rhythm, long pauses"
+ }
+]

@@ -6,6 +6,9 @@ ev, out, camps = sys.argv[1], sys.argv[2], sys.argv[3:]
 qa = json.load(open(f"{ev}/qrs-all.json"))["total"]
 q2 = json.load(open(f"{ev}/qrs-ds2.json"))["total"]
 cl = json.load(open(f"{ev}/class-ds2.json"))["classes"]
+cf = json.load(open(f"{ev}/class-ds2.json"))["confusion"]
+f_tp = cf["F"]["F"]; f_fn = sum(cf["F"].values()) - f_tp; f_fp = sum(cf[t]["F"] for t in cf) - f_tp
+fclass = {"se": f_tp / (f_tp + f_fn), "ppv": f_tp / (f_tp + f_fp)}
 ds2_records = len(json.load(open(f"{ev}/qrs-ds2.json"))["records"])
 
 c = dict(runs=0, minutes=0.0, faults=0, beats=0, identical=0, missing=0, different=0, alarms=0, max_latency_ms=0, lost_samples=0, kinds={})
@@ -31,7 +34,7 @@ n = {
                  "where": "qrsd's detector, run on QNX SDP 8.0 (x86_64, QEMU), match window 150 ms"},
     "classifier": {"split": "DS2", "records": ds2_records,
                    "V": {k: cl["V"][k] for k in ("se", "ppv")}, "N": {k: cl["N"][k] for k in ("se", "ppv")},
-                   "S": {k: cl["S"][k] for k in ("se", "ppv")}},
+                   "S": {k: cl["S"][k] for k in ("se", "ppv")}, "F": fclass},
     "campaign": c,
     "probe": probe,
 }

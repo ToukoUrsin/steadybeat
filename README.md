@@ -14,6 +14,12 @@ A bedside or central-station ECG monitor is software that must not stop. If the 
 
 Steadybeat is that design, built on QNX 8.0 and tested by crashing it hundreds of times.
 
+## Who it is for
+
+- **Teams building patient monitors and other devices that must not stop.** IEC 62304 lets a manufacturer argue that a failure in one software item cannot affect another only if the items are really segregated. Separate QNX processes with their own address spaces, supervised by SLM, are that segregation; Steadybeat is a working, measured template for it: a driver that survives its own restart, clients that resume from a checkpoint, a watchdog, and a network process with no power over the rest.
+- **Anyone learning QNX.** [docs/CODELAB.md](docs/CODELAB.md) walks through writing the crash-proof driver and client step by step, and the live page lets you break each process and read the console while QNX recovers it.
+- **Reviewers who want proof, not a slide.** Every claim on the page is a measurement you can rerun (see below).
+
 ## What it does
 
 Four beds each play back a real ECG recording from the MIT-BIH Arrhythmia Database in real time, at 360 Hz. Six QNX processes turn the signal into beats, beat labels and alarms:
@@ -23,7 +29,7 @@ Four beds each play back a real ECG recording from the MIT-BIH Arrhythmia Databa
 | `ecgd` | ECG "driver": publishes `/dev/ecg/1`..`/dev/ecg/4` | resource manager (`resmgr_attach`, `io_read`, `io_devctl`), timer pulses, `SCHED_FIFO`, sample ring in POSIX shared memory |
 | `qrsd` x4 | one beat detector per bed (streaming Pan-Tompkins-style QRS detector) | reads `/dev/ecg/N`, `MsgSend` to beatnet and alarmd, checkpoint and resume |
 | `beatnet` | beat classifier (small neural network, AAMI classes N/S/V/F/Q) | `name_attach` server, `MsgReceive`/`MsgReply` |
-| `alarmd` | alarm engine: heart rate, BRADY, TACHY, V-TACH, ASYSTOLE, technical alarms, watchdog | `name_attach` server, state in shared memory, 100 ms timer |
+| `alarmd` | alarm engine: heart rate, BRADY, TACHY, V-TACH, ASYSTOLE, technical alarms, watchdog | `name_attach` server, state in shared memory, 200 ms timer |
 | `faultd` | fault injector and process registry (the demo's "break it" buttons) | sends real signals; tracks pids that SLM restarts |
 | `gatewayd` | the only process on the network: streams JSON to the web page | runs as uid 101 with every `procmgr_ability` denied and locked |
 
@@ -31,15 +37,15 @@ All of them are started and supervised by QNX's System Launch and Monitor (SLM, 
 
 ### Why a restart loses nothing
 
-- **ecgd** keeps its sample ring and sample clock in a shared memory object, not in the process. A new ecgd maps the same ring and back-fills the gap from the simulated front-end's 2 s FIFO. Samples older than the FIFO are really gone: ecgd counts them, zeroes them and logs the range (`ecgd: bed N lost samples A-B`).
+- **ecgd** keeps its sample ring and sample clock in a shared memory object, not in the process. A new ecgd maps the same ring and back-fills the gap from the simulated front-end's 30 s DMA ring. Samples older than that are really gone: ecgd counts them, zeroes them and logs the range (`ecgd: bed N lost samples A-B`); the page shows the count per bed as "Samples lost". The recordings themselves are also kept in shared memory objects (`/steadybeat-rec-NAME`), so a restarted ecgd does not reread them from disk.
 - **qrsd** sends alarmd a checkpoint of its complete detector state with every update. A restarted qrsd asks alarmd for the last checkpoint (`SB_MSG_RESUME`), seeks `/dev/ecg/N` back to that sample (`SB_DCMD_SEEK`) and re-reads the samples it missed. The beats it then produces are the same beats, with the same numbers, as an uninterrupted run.
 - **beatnet** is stateless. While it is down, qrsd holds each beat for up to 3 s and retries; after that the beat is reported as unclassified ('?') rather than lost.
 - **alarmd** keeps active alarms, beat history and checkpoints in shared memory and picks them up again on restart.
-- **A hung detector** is caught by alarmd's watchdog: no update for 1.5 s raises DETECTOR DOWN and asks faultd to SIGKILL it, so SLM restarts it.
+- **A hung detector** is caught by alarmd's watchdog: no update for 1.5 s raises DETECTOR DOWN and asks faultd to SIGKILL it, so SLM restarts it. Before killing, faultd asks the QNX kernel for the state of every thread of that process (`DCMD_PROC_TIDSTATUS` on `/proc/PID/as`). A detector that is only waiting for CPU or blocked on a server that is itself restarting (READY, RUNNING, SEND or REPLY) is spared for up to 10 s; only a really stuck one is killed. On a slow machine this is the difference between one restart and a cascade of needless ones.
 
 ### The internet-facing process cannot hurt a patient
 
-`gatewayd` drops to uid 101 and calls `procmgr_ability()` to deny and lock every ability before it touches the network. On every client connection it then tries, on purpose, to SIGKILL alarmd and to open `/dev/ecg/1` for writing. Both are refused (EPERM, EACCES), and the result is shown live on the page ([target/gatewayd/gatewayd.c](target/gatewayd/gatewayd.c), `probe()`).
+`gatewayd` drops to uid 101 and calls `procmgr_ability()` to deny and lock every ability before it touches the network. On every client connection it then tries, on purpose, to SIGKILL alarmd, to open `/dev/ecg/1` for writing and to `fork()`. All three are refused (EPERM, EACCES, EPERM), and the result is shown live on the page. The first two would fail for any ordinary user; `fork()` is allowed to every user and fails only because gatewayd locked away its spawn ability ([target/gatewayd/gatewayd.c](target/gatewayd/gatewayd.c), `probe()`).
 
 ## Measured, not claimed
 
@@ -51,6 +57,7 @@ Every number below is produced by scripts in this repo and collected in [web/num
 | Same, the 22 DS2 records only | sensitivity 99.78%, positive predictivity 99.75% | [qrs-ds2.json](evidence/qnx-detector/qrs-ds2.json) |
 | Ventricular (V) beats, classifier trained on DS1, scored on DS2 | sensitivity 90.0%, positive predictivity 81.2% | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
 | Supraventricular (S) beats, same split | sensitivity 33.3%, positive predictivity 30.8% (weak; no alarm uses S) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
+| Fusion (F) beats, same split | sensitivity 27.6%, positive predictivity 6.7% (weak: most F labels are given to normal beats; no alarm uses F) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) `confusion` |
 | Fault campaign: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s | **884 faults; 20,474 of 20,474 beats identical** to an uninterrupted replay; 0 missing, 0 different, 0 ECG samples lost | [evidence/campaigns/](evidence/campaigns/) |
 | Faults by target | alarmd kill 66, alarmd segv 75, beatnet kill 61, beatnet segv 57, ecgd kill 82, ecgd segv 74, qrsd hang 143, qrsd kill 145, qrsd segv 181 | campaign.json `faults_by_kind` |
 | Alarm delay while being crashed | slowest of 44 alarms: 1,255 ms from the triggering beat to the alarm | campaign.json `alarm_latencies_ms` |
@@ -96,6 +103,15 @@ python3 tools/make_numbers.py EVAL_DIR web/numbers.json out/*/campaign.json
 ```
 
 The live site runs the same image in QEMU (TCG, no KVM) on a single shared-CPU Fly.io machine with 512 MB: see [Dockerfile](Dockerfile) and [fly.toml](fly.toml). While QNX boots, the page plays a recording of an earlier session and says so.
+
+### Running a QNX system on a sixteenth of a CPU
+
+A shared Fly CPU guarantees a sixteenth of one core. Emulated without KVM, the first version needed more than that with a browser connected and fell apart under the cap: detectors starved, the watchdog killed them, and restarts cost more CPU than the system had. What fixed it:
+
+- **Less work while idle:** io-sock at `kern.hz=100` ([image/io-sock.conf](image/io-sock.conf)), no USB stack, 200 to 500 ms timer ticks in the components, and QEMU's `-icount shift=auto,sleep=on` so an idle guest costs the host almost nothing.
+- **Cheaper restarts:** recordings kept in shared memory objects and one read per tick make each restart much cheaper.
+- **The kernel-state check in the watchdog** described above, so a detector that is merely slow is not killed.
+- **Cold start from a snapshot:** the Docker build boots QNX once and saves a QEMU snapshot ([image/snapshot.sh](image/snapshot.sh)); a cold Fly machine resumes it instead of booting, so the station is live seconds after the first request. The console says so on its first line.
 
 ## Data and honesty notes
 

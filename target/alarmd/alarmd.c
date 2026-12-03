@@ -52,6 +52,7 @@ typedef struct {
     int32_t  vrun, nonv;
     int64_t  vrun_r[4];
     int64_t  asys_qrs;
+    int64_t  flat_last;                /* last sample known to be flat (lead off), 0 if never */
     /* events */
     int64_t  events_total, alarms_raised, alarms_on_time;
     int32_t  max_latency_ms;
@@ -110,7 +111,10 @@ static void clear_if(bed_t *b, int type, int cond, int value) {
 }
 
 static void beat_rules(bed_t *b, const sb_beat_t *bt) {
-    if (bt->rr > 0) {
+    if (bt->rr > 0 && b->flat_last > 0 && bt->r - bt->rr <= b->flat_last) {
+        /* this RR interval spans a lead-off stretch: it is not a heart rate. Start the average again */
+        b->rr_n = 0;
+    } else if (bt->rr > 0) {
         b->rr[b->rr_n % 8] = bt->rr;
         b->rr_n++;
     }
@@ -172,15 +176,18 @@ static void on_update(int bedno, const sb_update_t *u) {
 
     /* lead off: technical alarm, and no asystole while there is no signal */
     b->flat_since = u->flat_since;
+    if (u->flat_since >= 0) b->flat_last = u->n;
     raise_if(b, SB_AL_LEADOFF, u->flat_since >= 0, u->flat_since >= 0 ? u->flat_since + SB_FS : -1, 0);
     clear_if(b, SB_AL_LEADOFF, u->flat_since < 0, 0);
     raise_if(b, SB_AL_CLASSIFIER_DOWN, !u->classifier_ok, -1, 0);
     clear_if(b, SB_AL_CLASSIFIER_DOWN, u->classifier_ok, 0);
 
     b->last_qrs = u->last_qrs;
-    if (u->last_qrs >= 0 && u->flat_since < 0 && u->n - u->last_qrs >= ASYSTOLE_S * SB_FS && !is_on(b, SB_AL_ASYSTOLE)) {
+    /* asystole: no beat for 4 s of real signal (time with the lead off does not count) */
+    int64_t since = u->last_qrs > b->flat_last ? u->last_qrs : b->flat_last;
+    if (u->last_qrs >= 0 && u->flat_since < 0 && u->n - since >= ASYSTOLE_S * SB_FS && !is_on(b, SB_AL_ASYSTOLE)) {
         b->asys_qrs = u->last_qrs;
-        event(b, SB_AL_ASYSTOLE, 1, u->last_qrs + ASYSTOLE_S * SB_FS, 0);
+        event(b, SB_AL_ASYSTOLE, 1, since + ASYSTOLE_S * SB_FS, 0);
     }
     clear_if(b, SB_AL_ASYSTOLE, u->last_qrs != b->asys_qrs || u->flat_since >= 0, b->hr);
 }

@@ -156,7 +156,19 @@ try {
 // ---------- commands ----------
 const COMPONENTS = new Set(['ecgd', 'qrsd', 'beatnet', 'alarmd']);
 const MODES = new Set(['segv', 'kill', 'hang']);
+const RECORDS = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, '../web/records.json'), 'utf8')).map((r) => r.name));
+const LEAD_OFF_MS = 8000;           // a pulled lead goes back on by itself
+const leadTimers = {};
 let lastCmd = 0, cmdId = 0;
+function sendCmd(cmd, extra = {}) {
+  cmd.id = ++cmdId;
+  gw.write(JSON.stringify(cmd) + '\n');
+  const entry = { ...cmd, ...extra, at: Date.now() };
+  st.cmds.push(entry);
+  if (st.cmds.length > 40) st.cmds.shift();
+  broadcast('cmd', entry);
+  return cmd.id;
+}
 const perIp = new Map();
 function command(body, ip) {
   if (!gw || !st.live) return { ok: false, status: 503, error: 'QNX is still booting' };
@@ -171,15 +183,20 @@ function command(body, ip) {
     cmd = { cmd: 'crash', name: body.name, mode: body.mode, bed };
   } else if (body.cmd === 'probe') {
     cmd = { cmd: 'probe' };
+  } else if (body.cmd === 'lead' || body.cmd === 'record') {
+    const bed = Math.trunc(+body.bed);
+    if (!(bed >= 1 && bed <= 4)) return { ok: false, error: 'bad request' };
+    if (body.cmd === 'record') {
+      if (!RECORDS.has(String(body.name))) return { ok: false, error: 'bad request' };
+      cmd = { cmd: 'record', bed, name: String(body.name) };
+    } else {
+      cmd = { cmd: 'noise', bed, mode: 2 };   // lead off
+      clearTimeout(leadTimers[bed]);
+      leadTimers[bed] = setTimeout(() => { if (gw && st.live) sendCmd({ cmd: 'noise', bed, mode: 0 }, { auto: true }); }, LEAD_OFF_MS);
+    }
   } else return { ok: false, error: 'bad request' };
   perIp.set(ip, now); lastCmd = now;
-  cmd.id = ++cmdId;
-  gw.write(JSON.stringify(cmd) + '\n');
-  const entry = { ...cmd, at: now };
-  st.cmds.push(entry);
-  if (st.cmds.length > 40) st.cmds.shift();
-  broadcast('cmd', entry);
-  return { ok: true, id: cmd.id };
+  return { ok: true, id: sendCmd(cmd) };
 }
 
 // ---------- http ----------
