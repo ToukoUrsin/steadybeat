@@ -6,7 +6,7 @@ const http = require('http');
 const net = require('net');
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 
 const PORT = +process.env.PORT || 8080;
 const GW_PORT = +process.env.GW_PORT || 7070;
@@ -46,10 +46,15 @@ function startQemu() {
     setTimeout(startQemu, 2000);
   });
   setTimeout(connectSerial, 300);
+  // run-qemu.sh resumes the snapshot image/snapshot.sh saved right after boot, when there is one
+  const disk = path.join(process.env.IMAGE_DIR || path.join(__dirname, '../image/vm/output'), 'disk-qemu.qcow2');
+  const snap = spawnSync('qemu-img', ['snapshot', '-l', disk], { encoding: 'utf8' });
+  if (process.env.QEMU_RESTORE !== '0' && /\bbooted\b/.test(snap.stdout || ''))
+    pushConsole('host: QEMU resumes QNX from a snapshot saved right after boot (no boot messages)');
 }
 
 // ---------- serial console (read only: nothing is ever written to it) ----------
-const CONSOLE_RE = /^(slm: Component 'sb-|slm: Error|ecgd|qrsd|alarmd|beatnet|faultd|gatewayd|Startup complete|QNX steadybeat)/;
+const CONSOLE_RE = /^(slm: Component 'sb-|slm: Error|ecgd|qrsd|alarmd|beatnet|faultd|gatewayd|Startup complete|QNX steadybeat)/;   // our components and SLM's reports on them
 function pushConsole(line) {
   const entry = { t: Date.now(), line };
   st.console.push(entry);
@@ -151,9 +156,9 @@ const MODES = new Set(['segv', 'kill', 'hang']);
 let lastCmd = 0, cmdId = 0;
 const perIp = new Map();
 function command(body, ip) {
-  if (!gw || !st.live) return { ok: false, error: 'QNX is still booting' };
+  if (!gw || !st.live) return { ok: false, status: 503, error: 'QNX is still booting' };
   const now = Date.now();
-  if (now - (perIp.get(ip) || 0) < 700 || now - lastCmd < 250) return { ok: false, error: 'one at a time' };
+  if (now - (perIp.get(ip) || 0) < 700 || now - lastCmd < 250) return { ok: false, status: 429, error: 'one at a time' };
   let cmd;
   if (body.cmd === 'crash') {
     if (!COMPONENTS.has(body.name) || !MODES.has(body.mode)) return { ok: false, error: 'bad request' };
@@ -196,7 +201,7 @@ const server = http.createServer((req, res) => {
       let r;
       try { r = command(JSON.parse(body), req.headers['fly-client-ip'] || req.socket.remoteAddress); }
       catch { r = { ok: false, error: 'bad request' }; }
-      res.writeHead(r.ok ? 200 : 429, { 'content-type': 'application/json' });
+      res.writeHead(r.ok ? 200 : r.status || 400, { 'content-type': 'application/json' });
       res.end(JSON.stringify(r));
     });
     return;

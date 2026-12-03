@@ -96,7 +96,7 @@
 #if defined(OPT_USB_yes)
     <SLM:args>-m phy -m pci -m usb __NETDRIVER__ __WIFIDRIVER__ __IOSOCK_OPTIONS__ </SLM:args>
 #else
-    <SLM:args>-m phy -m pci __NETDRIVER__ __WIFIDRIVER__ __IOSOCK_OPTIONS__ </SLM:args>
+    <SLM:args>-m phy -m pci __NETDRIVER__ __WIFIDRIVER__ -o config=/system/etc/io-sock.conf </SLM:args>
 #endif
     <SLM:waitfor wait="pathname">/dev/socket</SLM:waitfor>
     SLMTYPE_P(io_sock_t)SLMUSER_P(__IO_SOCK_ID__)

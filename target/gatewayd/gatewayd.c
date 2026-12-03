@@ -27,6 +27,7 @@
 #include <string.h>
 #include <sys/procmgr.h>
 #include <sys/socket.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <sys/neutrino.h>
 
@@ -111,11 +112,18 @@ static void probe(void) {
     int fd = open("/dev/ecg/1", O_RDWR);
     int open_err = fd >= 0 ? 0 : errno;
     if (fd >= 0) close(fd);
+    /* 3. try to fork. Any ordinary user may; only the dropped PROCMGR_AID_FORK ability
+       stops it, so this result is the ability lock at work, not the uid */
+    pid_t ch = fork();
+    int fork_err = ch < 0 ? errno : 0;
+    if (ch == 0) _exit(0);
+    if (ch > 0) waitpid(ch, NULL, 0);
     outf("{\"t\":\"probe\",\"uid\":%d,\"setuid\":%d,\"abilities_dropped\":%d,"
          "\"kill\":{\"target\":\"alarmd\",\"pid\":%d,\"result\":\"%s\"},"
-         "\"open\":{\"path\":\"/dev/ecg/1\",\"mode\":\"O_RDWR\",\"result\":\"%s\"}}\n",
-         (int)getuid(), g_uid_rc == 0, g_ability_rc == 0, target, errname(kill_err), errname(open_err));
-    printf("gatewayd: probe kill(alarmd)=%s open(/dev/ecg/1,O_RDWR)=%s\n", errname(kill_err), errname(open_err));
+         "\"open\":{\"path\":\"/dev/ecg/1\",\"mode\":\"O_RDWR\",\"result\":\"%s\"},\"fork\":{\"result\":\"%s\"}}\n",
+         (int)getuid(), g_uid_rc == 0, g_ability_rc == 0, target, errname(kill_err), errname(open_err), errname(fork_err));
+    printf("gatewayd: probe kill(alarmd pid %d)=%s open(/dev/ecg/1,O_RDWR)=%s fork()=%s\n", target, errname(kill_err),
+           errname(open_err), errname(fork_err));
     fflush(stdout);
 }
 
@@ -143,7 +151,18 @@ static void send_ecg(void) {
         /* every second sample, aligned to even sample indices */
         int k0 = (first & 1) ? 1 : 0;
         outf("{\"t\":\"ecg\",\"b\":%d,\"i\":%lld,\"g\":%d,\"s\":[", b + 1, (long long)(first + k0), g_gain[b]);
-        for (int k = k0; k < n; k += 2) outf(k == k0 ? "%d" : ",%d", buf[k]);
+        for (int k = k0; k < n; k += 2) {   /* hand-formatted: vsnprintf per sample is slow */
+            if ((size_t)g_outn > sizeof g_out - 16) flush_out();
+            char *p = g_out + g_outn;
+            if (k != k0) *p++ = ',';
+            int v = buf[k];
+            if (v < 0) { *p++ = '-'; v = -v; }
+            char d[8];
+            int nd = 0;
+            do { d[nd++] = (char)('0' + v % 10); v /= 10; } while (v);
+            while (nd) *p++ = d[--nd];
+            g_outn = (int)(p - g_out);
+        }
         outf("]}\n");
     }
 }
@@ -234,7 +253,7 @@ static void command(const char *line) {
         memcpy(m.name, name, SB_COMP_NAME - 1);
         m.mode = strcmp(mode, "kill") == 0 ? SB_CRASH_KILL : strcmp(mode, "hang") == 0 ? SB_CRASH_HANG : SB_CRASH_SEGV;
         sb_crash_reply_t rep;
-        rc = sb_send(SB_NAME_FAULT, &g_fault, &m, sizeof m, &rep, sizeof rep) >= 0 ? EOK : errno;
+        rc = sb_send(SB_NAME_FAULT, &g_fault, &m, sizeof m, &rep, sizeof rep) >= 0 ? (rep.ok ? EOK : -rep.pid) : errno;
     } else if (strcmp(cmd, "noise") == 0 || strcmp(cmd, "record") == 0) {
         sb_ecgctl_t m;
         memset(&m, 0, sizeof m);
@@ -281,7 +300,7 @@ int main(void) {
     uint64_t last_snap = 0, last_status = 0;
     for (;;) {
         struct pollfd p[2] = {{.fd = ls, .events = POLLIN}, {.fd = g_client, .events = POLLIN}};
-        poll(p, g_client >= 0 ? 2 : 1, 100);
+        poll(p, g_client >= 0 ? 2 : 1, g_client >= 0 ? 200 : 1000);   /* 5 frames/s to the web server; idle: once a second */
         if (p[0].revents & POLLIN) {
             int c = accept(ls, NULL, NULL);
             if (c >= 0) {
@@ -323,7 +342,7 @@ int main(void) {
         if (g_client < 0) { sb_hello("gatewayd", 0); continue; }
         send_ecg();
         uint64_t now = sb_now_ns();
-        if (now - last_snap > 200000000ull) { send_snaps(); last_snap = now; }
+        if (now - last_snap > 190000000ull) { send_snaps(); last_snap = now; }
         if (now - last_status > 1000000000ull) { send_status(); send_info(); last_status = now; }
         flush_out();
         sb_hello("gatewayd", 0);

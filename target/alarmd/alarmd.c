@@ -31,7 +31,7 @@
 #define SHM_MAGIC   0x53424131u
 #define BEAT_RING   1024
 #define EV_RING     256
-#define TICK_NS     100000000          /* 100 ms rule / watchdog tick */
+#define TICK_NS     200000000          /* 200 ms rule / watchdog tick */
 #define ON_TIME_MS  10000              /* time-to-alarm limit used for "on time" */
 #define ASYSTOLE_S  4
 #define WATCHDOG_NS 1500000000ull
@@ -201,6 +201,7 @@ static void tick(void) {
                 m.h.bed = i + 1;
                 strcpy(m.name, "qrsd");
                 m.mode = SB_CRASH_WATCHDOG;
+                m.pad = (int32_t)((now - b->last_update_ns) / 1000000ull);   /* silent for, ms */
                 sb_crash_reply_t rep;
                 sb_send(SB_NAME_FAULT, &g_fault, &m, sizeof m, &rep, sizeof rep);
             }

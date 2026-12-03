@@ -28,7 +28,7 @@
 #define SB_NBEDS        4
 #define SB_FS           360
 #define SB_RING         16384          /* samples per bed in the ecgd ring (45 s) */
-#define SB_FIFO_MAX     (2 * SB_FS)    /* simulated front-end FIFO: 2 s */
+#define SB_FIFO_MAX     (30 * SB_FS)   /* simulated front-end DMA ring: 30 s survive a driver outage */
 #define SB_DATA_DIR     "/data/steadybeat/ecg"
 
 #define SB_NAME_BEATNET "steadybeat/beatnet"
@@ -100,7 +100,7 @@ typedef struct {
     uint8_t pad[2];
 } sb_beat_t;
 
-#define SB_UPDATE_BEATS 32
+#define SB_UPDATE_BEATS 128   /* qrsd outbox: about 100 s of beats while alarmd is restarting */
 typedef struct {
     sb_hdr_t h;
     int32_t  pid;

@@ -18,6 +18,8 @@
 #include <unistd.h>
 #include <sys/dispatch.h>
 #include <sys/neutrino.h>
+#include <sys/procfs.h>
+#include <sys/states.h>
 
 #include "steadybeat.h"
 
@@ -47,6 +49,30 @@ static void hello(const char *name, int bed, int pid) {
     c->last_seen_ns = now;
 }
 
+/* Is pid making progress, as far as the kernel can tell? A detector that is silent but
+   ready to run is only waiting for CPU, and one blocked on a message is waiting for a
+   server (ecgd or alarmd being restarted). Silent and blocked on anything else (paused,
+   a deadlocked mutex) is hung. -1 when the kernel cannot tell us. */
+static int runnable(pid_t pid) {
+    char path[32];
+    snprintf(path, sizeof path, "/proc/%d/as", pid);
+    int fd = open(path, O_RDONLY);
+    if (fd < 0) return -1;
+    int any = 0, seen = 0;
+    for (int tid = 1;; tid++) {
+        procfs_status s;
+        memset(&s, 0, sizeof s);
+        s.tid = tid;
+        if (devctl(fd, DCMD_PROC_TIDSTATUS, &s, sizeof s, NULL) != EOK || s.tid < tid) break;
+        tid = s.tid;   /* the kernel returns the next existing thread */
+        seen = 1;
+        /* runnable, or waiting for another process to answer (a restarting driver) */
+        if (s.state == STATE_READY || s.state == STATE_RUNNING || s.state == STATE_SEND || s.state == STATE_REPLY) any = 1;
+    }
+    close(fd);
+    return seen ? any : -1;
+}
+
 static int crash(const sb_crash_t *m, int *pid_out) {
     char name[SB_COMP_NAME + 1] = {0};
     memcpy(name, m->name, SB_COMP_NAME);
@@ -57,12 +83,33 @@ static int crash(const sb_crash_t *m, int *pid_out) {
     if (m->mode == SB_CRASH_HANG && strcmp(name, "qrsd") != 0) return EINVAL;
     sb_comp_t *c = find(name, m->h.bed, 0);
     if (!c || c->pid <= 0) return ESRCH;
+    /* the watchdog fires on silence; a detector that crashed is silent too, and is
+       already being restarted by SLM: nothing to kill */
+    if (kill(c->pid, 0) < 0 && errno == ESRCH) {
+        if (m->mode != SB_CRASH_WATCHDOG) {
+            printf("faultd: %s%.0d pid %d is already gone, SLM is restarting it\n", name, m->h.bed, c->pid);
+            fflush(stdout);
+        }
+        return ESRCH;
+    }
+    if (m->mode == SB_CRASH_WATCHDOG && m->pad < 10000 && runnable(c->pid) == 1) {
+        /* late only because the CPU is busy: killing it would add restart work. After
+           10 s of silence it is killed anyway (a detector spinning in a loop is runnable too) */
+        printf("faultd: watchdog spares %s%d pid %d: silent %d ms but not stuck (waiting for CPU or a server)\n", name,
+               m->h.bed, c->pid, m->pad);
+        fflush(stdout);
+        return EAGAIN;
+    }
     int sig = m->mode == SB_CRASH_SEGV ? SIGSEGV : m->mode == SB_CRASH_HANG ? SIGUSR1 : SIGKILL;
     /* log before the signal: SLM reports the death on the same console, and a line written
        after the kill can be split by SLM's line when the serial output buffer is busy */
     printf("faultd: %s %s%.0d pid %d\n", SB_CRASH_NAME[m->mode & 3], name, m->h.bed, c->pid);
     fflush(stdout);
-    if (kill(c->pid, sig) < 0) { int e = errno; printf("faultd: kill failed: %s\n", strerror(e)); fflush(stdout); return e; }
+    if (kill(c->pid, sig) < 0) {
+        int e = errno;   /* ESRCH: it died between the check above and now */
+        if (e != ESRCH) printf("faultd: kill failed: %s\n", strerror(e)), fflush(stdout);
+        return e;
+    }
     if (m->mode == SB_CRASH_WATCHDOG) c->watchdog++;
     else c->crashes++;
     c->last_crash_ns = sb_now_ns();
@@ -127,9 +174,11 @@ int main(void) {
         case SB_MSG_CRASH: {
             sb_crash_reply_t rep = {0};
             int rc = crash(&msg.crash, &rep.pid);
+            /* errors travel in the reply: an MsgError(ESRCH) would look to the client
+               like faultd itself had died, and it would send the request again */
             rep.ok = rc == EOK;
-            if (rc == EOK) MsgReply(rcvid, EOK, &rep, sizeof rep);
-            else MsgError(rcvid, rc);
+            if (rc != EOK) rep.pid = -rc;
+            MsgReply(rcvid, EOK, &rep, sizeof rep);
             break;
         }
         case SB_MSG_STATUS:

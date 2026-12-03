@@ -29,7 +29,7 @@
 
 #include "pipeline.h"
 
-#define TICK_NS  100000000
+#define TICK_NS  200000000   /* 5 reads a second: each wakeup costs a context switch */
 #define FLAT_MIN SB_FS                /* 1 s without signal = lead off */
 
 static int g_bed;
@@ -104,7 +104,7 @@ static int resume(int fd, const sb_ecg_info_t *info) {
     sb_resume_t m = {.h = {.type = SB_MSG_RESUME, .bed = g_bed}};
     static sb_resume_reply_t rep;
     int ok = 0;
-    for (int tries = 0; tries < 50; tries++) {   /* alarmd may be starting too */
+    for (int tries = 0; tries < 300; tries++) {   /* alarmd may be restarting too: wait up to 30 s */
         if (sb_send(SB_NAME_ALARM, &g_alarm, &m, sizeof m, &rep, sizeof rep) >= 0) { ok = 1; break; }
         usleep(100000);
     }
@@ -177,11 +177,16 @@ int main(int argc, char **argv) {
         if (g_hang) for (;;) pause();   /* injected hang: alive but silent */
 
         /* a record change on this bed starts a new generation: start over */
-        sb_ecg_info_t ni;
-        if (fd >= 0 && devctl(fd, SB_DCMD_INFO, &ni, sizeof ni, NULL) != EOK) {
-            /* ecgd went away (crash): reconnect to the restarted driver */
-            close(fd);
-            fd = -1;
+        /* (checked once a second, and at once when a read fails) */
+        static sb_ecg_info_t ni;
+        static int since_info = 1 << 20;
+        if (fd >= 0 && ++since_info >= 5) {
+            since_info = 0;
+            if (devctl(fd, SB_DCMD_INFO, &ni, sizeof ni, NULL) != EOK) {
+                /* ecgd went away (crash): reconnect to the restarted driver */
+                close(fd);
+                fd = -1;
+            }
         }
         if (fd < 0 && (fd = open(path, O_RDONLY)) >= 0) {
             int64_t at = pl.ck.q.n;
@@ -199,10 +204,13 @@ int main(int argc, char **argv) {
 
         int16_t buf[2048];
         ssize_t got;
-        while (fd >= 0 && (got = read(fd, buf, sizeof buf)) > 0) {
+        do {   /* one read per tick; more only while a full buffer comes back */
+            if (fd < 0) break;
+            if ((got = read(fd, buf, sizeof buf)) < 0) { close(fd); fd = -1; break; }   /* ecgd died */
+            if (got == 0) break;
             track_flat(buf, (int)(got / 2), pl.ck.q.n);
             pl_feed(&pl, buf, (int)(got / 2));
-        }
+        } while (got == (ssize_t)sizeof buf);
         pl_classify_pending(&pl, 0);   /* retries beats waiting for beatnet */
 
         uint64_t t = sb_now_ns();

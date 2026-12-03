@@ -13,8 +13,10 @@
  *
  * The sample ring lives in a POSIX shared memory object, not in this process. If
  * ecgd crashes and SLM restarts it, the new instance maps the same ring, keeps the
- * same sample clock, and back-fills the gap from the simulated front-end's FIFO
- * (2 s), so readers see a continuous signal.
+ * same sample clock, and back-fills the gap from the simulated front-end's DMA ring
+ * (30 s, like an acquisition chip that keeps sampling into RAM while its driver is
+ * down), so readers see a continuous signal. A driver outage longer than that loses
+ * samples: they are zero-filled, counted (SB_DCMD_INFO .lost) and logged.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -41,7 +43,7 @@ struct _iofunc_ocb;
 
 #define SHM_NAME  "/steadybeat-ecg"
 #define SHM_MAGIC 0x53424543u   /* 'SBEC' */
-#define TICK_NS   100000000     /* 100 ms acquisition tick */
+#define TICK_NS   500000000     /* 500 ms acquisition tick (every read and devctl also acquires) */
 #define PULSE_TICK (_PULSE_CODE_MINAVAIL + 1)
 
 typedef struct {
@@ -77,25 +79,76 @@ static shm_t *g_shm;
 static rec_t g_rec[SB_NBEDS];
 static struct bed_attr g_attr[SB_NBEDS];
 
+/* Recordings are read from disk once per boot into a shared memory object
+   (/dev/shmem/steadybeat-rec-NAME) and only mapped after that, so a restarted ecgd is
+   back in milliseconds instead of re-reading megabytes through the disk driver. A
+   trailing tag marks a complete copy: a load cut short by a crash is redone. */
+#define REC_DONE 0x454e4f44u   /* 'DONE' */
+static int map_record(const char *name, int16_t **samples, uint32_t *nsamp, int32_t *gain) {
+    char shm[48];
+    snprintf(shm, sizeof shm, "/steadybeat-rec-%s", name);
+    for (int pass = 0; pass < 2; pass++) {
+        int fd = shm_open(shm, O_RDONLY, 0);
+        if (fd >= 0) {
+            struct stat st;
+            fstat(fd, &st);
+            void *p = st.st_size > (off_t)(sizeof(sbe_header_t) + 4)
+                          ? mmap(NULL, st.st_size, PROT_READ, MAP_SHARED, fd, 0) : MAP_FAILED;
+            close(fd);
+            if (p != MAP_FAILED) {
+                const sbe_header_t *h = p;
+                size_t want = sizeof *h + (size_t)h->nsamp * 2 + 4;
+                if ((size_t)st.st_size == want && *(const uint32_t *)((const char *)p + want - 4) == REC_DONE) {
+                    *samples = (int16_t *)(h + 1);
+                    *nsamp = h->nsamp;
+                    *gain = h->gain;
+                    return EOK;
+                }
+                munmap(p, st.st_size);
+            }
+            shm_unlink(shm);   /* incomplete: load it again */
+        }
+        if (pass) break;
+        char path[256];
+        snprintf(path, sizeof path, "%s/%s.sbe", SB_DATA_DIR, name);
+        FILE *f = fopen(path, "rb");
+        if (!f) return errno;
+        sbe_header_t h;
+        if (fread(&h, sizeof h, 1, f) != 1 || memcmp(h.magic, "SBE1", 4) != 0 || h.fs != SB_FS) {
+            fclose(f);
+            return EINVAL;
+        }
+        size_t size = sizeof h + (size_t)h.nsamp * 2 + 4;
+        int wfd = shm_open(shm, O_RDWR | O_CREAT | O_TRUNC, 0644);
+        if (wfd < 0 || ftruncate(wfd, size) < 0) { int e = errno; fclose(f); if (wfd >= 0) close(wfd); return e; }
+        char *w = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, wfd, 0);
+        close(wfd);
+        if (w == MAP_FAILED) { fclose(f); return errno; }
+        memcpy(w, &h, sizeof h);
+        int ok = fread(w + sizeof h, 2, h.nsamp, f) == h.nsamp;
+        fclose(f);
+        if (ok) *(uint32_t *)(w + size - 4) = REC_DONE;
+        munmap(w, size);
+        if (!ok) { shm_unlink(shm); return EIO; }
+    }
+    return EIO;
+}
+
 static int load_record(int bed, const char *name) {
-    char path[256];
-    snprintf(path, sizeof path, "%s/%s.sbe", SB_DATA_DIR, name);
-    FILE *f = fopen(path, "rb");
-    if (!f) return errno;
-    sbe_header_t h;
-    if (fread(&h, sizeof h, 1, f) != 1 || memcmp(h.magic, "SBE1", 4) != 0 || h.fs != SB_FS) {
-        fclose(f);
-        return EINVAL;
+    static struct { char name[17]; int16_t *s; uint32_t n; int32_t gain; } cache[16];
+    int16_t *s = NULL;
+    uint32_t n = 0;
+    int32_t gain = 0;
+    for (int i = 0; i < 16 && cache[i].s; i++)
+        if (strcmp(cache[i].name, name) == 0) { s = cache[i].s; n = cache[i].n; gain = cache[i].gain; }
+    if (!s) {
+        int rc = map_record(name, &s, &n, &gain);
+        if (rc != EOK) return rc;
+        for (int i = 0; i < 16; i++)
+            if (!cache[i].s) { strncpy(cache[i].name, name, 16); cache[i].s = s; cache[i].n = n; cache[i].gain = gain; break; }
     }
-    int16_t *s = malloc(sizeof(int16_t) * h.nsamp);
-    if (!s || fread(s, sizeof(int16_t), h.nsamp, f) != h.nsamp) {
-        fclose(f);
-        free(s);
-        return EIO;
-    }
-    fclose(f);
-    free(g_rec[bed].s);
-    g_rec[bed].s = s;
+    sbe_header_t h = {.nsamp = n, .gain = gain};
+    g_rec[bed].s = s;   /* earlier mappings stay: another bed may still play them */
     g_rec[bed].n = h.nsamp;
     shm_bed_t *b = &g_shm->bed[bed];
     if (strncmp(b->record, name, sizeof b->record) != 0) {
@@ -116,31 +169,41 @@ static inline int16_t front_end_sample(int bed, int64_t idx) {
     return g_rec[bed].s[k];
 }
 
-/* Bring every bed's ring up to the current sample clock. */
+/* Bring every bed's ring up to the current sample clock. Samples are written in
+   chunks and head is published after each chunk, so readers never see a slot that
+   is being rewritten. */
 static void acquire(void) {
     uint64_t now = sb_now_ns();
     int64_t target = (int64_t)((now - g_shm->t0_ns) / 1000000ull * SB_FS / 1000ull);
     for (int i = 0; i < SB_NBEDS; i++) {
         shm_bed_t *b = &g_shm->bed[i];
-        int64_t lost_from = -1, lost_to = -1;
-        while (b->head < target) {
-            int64_t idx = b->head;
-            int16_t v;
-            if (target - idx > SB_FIFO_MAX) {
-                /* older than the front-end FIFO: these samples are gone */
-                v = 0;
-                b->lost++;
-                if (lost_from < 0) lost_from = idx;
-                lost_to = idx + 1;
-            } else {
-                v = front_end_sample(i, idx);
-            }
-            b->ring[idx % SB_RING] = v;
-            __atomic_store_n(&b->head, idx + 1, __ATOMIC_RELEASE);
+        int64_t idx = b->head;
+        if (idx >= target) continue;
+        if (target - idx > SB_FIFO_MAX) {
+            /* older than the front-end's DMA ring: these samples are gone */
+            int64_t lost_from = idx, lost_to = target - SB_FIFO_MAX;
+            for (int64_t k = lost_to - lost_from > SB_RING ? lost_to - SB_RING : lost_from; k < lost_to; k++)
+                b->ring[k % SB_RING] = 0;
+            b->lost += lost_to - lost_from;
+            __atomic_store_n(&b->head, lost_to, __ATOMIC_RELEASE);
+            idx = lost_to;
+            printf("ecgd: bed %d lost samples %lld-%lld (front-end ring overflow)\n", i + 1,
+                   (long long)lost_from, (long long)lost_to);
+            fflush(stdout);
         }
-        if (lost_from >= 0)
-            printf("ecgd: bed %d lost samples %lld-%lld (front-end FIFO overflow)\n", i + 1,
-                   (long long)lost_from, (long long)lost_to), fflush(stdout);
+        const rec_t *r = &g_rec[i];
+        int silent = b->noise == SB_NOISE_LEADOFF || !r->s;
+        int64_t k = silent ? 0 : (idx - b->rec_start) % r->n;
+        if (k < 0) k += r->n;
+        while (idx < target) {
+            int64_t end = target - idx > 512 ? idx + 512 : target;
+            for (int64_t pos = idx % SB_RING; idx < end; idx++) {
+                b->ring[pos] = silent ? 0 : r->s[k];
+                if (++pos == SB_RING) pos = 0;
+                if (!silent && ++k == r->n) k = 0;
+            }
+            __atomic_store_n(&b->head, idx, __ATOMIC_RELEASE);
+        }
     }
 }
 
@@ -310,7 +373,7 @@ int main(int argc, char **argv) {
         }
     }
 
-    /* 100 ms acquisition tick, delivered as a pulse at our priority */
+    /* acquisition tick, delivered as a pulse at our priority */
     int code = pulse_attach(dpp, MSG_FLAG_ALLOC_PULSE, 0, tick_handler, NULL);
     int coid = message_connect(dpp, MSG_FLAG_SIDE_CHANNEL);
     struct sigevent ev;
