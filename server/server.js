@@ -22,6 +22,7 @@ const st = {
   ecg: { 1: [], 2: [], 3: [], 4: [] },   // recent ecg messages per bed
   beats: { 1: [], 2: [], 3: [], 4: [] }, // recent beats per bed
   events: [],                             // alarm events (all beds)
+  cmds: [],                               // recent commands from browsers (for the feed after a reload)
   console: [],                            // recent QNX console lines
 };
 const ECG_KEEP = 60, BEATS_KEEP = 80, EVENTS_KEEP = 60, CONSOLE_KEEP = 120;
@@ -35,6 +36,7 @@ function startQemu() {
   st.bootStartedAt = Date.now();
   st.qemuStarts++;
   st.console = [];
+  st.events = [];
   broadcast('boot', { at: st.bootStartedAt });
   try { fs.unlinkSync(SERIAL); } catch {}
   // nice: the emulated QNX gets whatever CPU the web server does not need
@@ -109,11 +111,12 @@ function handleGw(m) {
     case 'probe': st.probe = { ...m, at: Date.now() }; m = st.probe; break;
     case 'ecg': { const a = st.ecg[m.b]; if (a) { a.push(m); if (a.length > ECG_KEEP) a.shift(); } break; }
     case 'snap': {
+      m.at = Date.now();   // the feed orders everything by server time
       if (!m.ok) break;
       const a = st.beats[m.b];
       for (const b of m.beats) { a.push(b); if (a.length > BEATS_KEEP) a.shift(); }
       for (const e of m.events) {
-        st.events.push({ ...e, b: m.b, at: Date.now() });
+        st.events.push({ ...e, b: m.b, at: m.at });
         if (st.events.length > EVENTS_KEEP) st.events.shift();
       }
       const { beats, events, ...rest } = m;
@@ -172,7 +175,10 @@ function command(body, ip) {
   perIp.set(ip, now); lastCmd = now;
   cmd.id = ++cmdId;
   gw.write(JSON.stringify(cmd) + '\n');
-  broadcast('cmd', { ...cmd, at: now });
+  const entry = { ...cmd, at: now };
+  st.cmds.push(entry);
+  if (st.cmds.length > 40) st.cmds.shift();
+  broadcast('cmd', entry);
   return { ok: true, id: cmd.id };
 }
 
@@ -186,7 +192,7 @@ const server = http.createServer((req, res) => {
     send(res, 'init', {
       live: st.live, liveSince: st.liveSince, bootStartedAt: st.bootStartedAt, now: Date.now(),
       hello: st.hello, status: st.status, info: st.info, snap: st.snap, probe: st.probe,
-      ecg: st.ecg, beats: st.beats, events: st.events, console: st.console,
+      ecg: st.ecg, beats: st.beats, events: st.events, console: st.console, cmds: st.cmds,
       replay: st.live ? null : replay,
     });
     clients.add(res);

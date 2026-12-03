@@ -82,13 +82,18 @@ $('#probe-btn').addEventListener('click', (e) => post({ cmd: 'probe' }, e.curren
 // ---------- event log ----------
 const logEl = $('#log');
 function hhmmss(t) { return new Date(t).toTimeString().slice(0, 8); }
+// newest first, ordered by the server's clock (commands, console lines and alarms arrive
+// on different paths and can overtake each other)
 function log(text, cls = '', t = Date.now()) {
   const empty = $('.empty', logEl); if (empty) empty.remove();
   const li = document.createElement('li');
   if (cls) li.className = cls;
+  li.dataset.t = t;
   li.innerHTML = '<time>' + hhmmss(t) + '</time><span></span>';
   li.lastChild.textContent = text;
-  logEl.prepend(li);
+  let after = null;
+  for (const x of logEl.children) if (+x.dataset.t < t) { after = x; break; }
+  logEl.insertBefore(li, after);
   while (logEl.children.length > 80) logEl.lastChild.remove();
 }
 function logEmpty() { logEl.innerHTML = '<li class="empty">Nothing yet. Press a button above.</li>'; }
@@ -106,13 +111,39 @@ function consoleLine(e) {
   conEl.appendChild(div);
   while (conEl.children.length > 200) conEl.firstChild.remove();
   if (atBottom) conEl.scrollTop = conEl.scrollHeight;
-  const m = e.line.match(/Component 'sb-([a-z]+)(\d?)' \(pid (\d+)\) terminated by uncaught signal (\d+)/);
-  if (m && !e.old) {
+  feedFromConsole(e);
+}
+// what the feed says about a console line (the console is the record of what happened)
+function feedFromConsole(e) {
+  const L = e.line, t = e.t;
+  let m;
+  const back = (key) => { delete downSince[key]; if (!e.old) markDown(key, false); };
+  if ((m = L.match(/Component 'sb-([a-z]+)(\d?)' \(pid (\d+)\) terminated (?:by uncaught signal (\d+)|unexpectedly)/))) {
     const key = m[1] + ':' + (m[2] || 0);
-    downSince[key] = Date.now();
-    const sig = SIGNAME[m[4]] || 'signal ' + m[4];
-    log(label(key) + ' (pid ' + m[3] + ') died of ' + sig + '. SLM is restarting it.', 'bad', e.t);
-    markDown(key, true);
+    const how = m[4] ? 'died of ' + (SIGNAME[m[4]] || 'signal ' + m[4]) : 'exited';
+    log(label(key) + ' (pid ' + m[3] + ') ' + how + '. SLM is restarting it.', 'bad', t);
+    if (!e.old) { downSince[key] = Date.now(); markDown(key, true); }
+  } else if ((m = L.match(/^faultd: watchdog spares qrsd(\d) pid \d+: silent (\d+) ms/))) {
+    log('Watchdog: qrsd ' + m[1] + ' silent for ' + m[2] + ' ms, but QNX says it is waiting for CPU, not stuck. Left running.', '', t);
+  } else if ((m = L.match(/^faultd: watchdog qrsd(\d) pid (\d+)/))) {
+    log('Watchdog: qrsd ' + m[1] + ' was silent for 1.5 s and stuck, so faultd killed it.', 'bad', t);
+  } else if ((m = L.match(/^qrsd bed (\d): resumed from checkpoint at sample (\d+)/))) {
+    log('qrsd ' + m[1] + ' is back and resumed from its checkpoint at sample ' + (+m[2]).toLocaleString('en-US') + '. No beat skipped.', 'good', t);
+    back('qrsd:' + m[1]);
+  } else if ((m = L.match(/^qrsd bed (\d): fresh start/))) {
+    log('qrsd ' + m[1] + ' started without a checkpoint.', '', t);
+    back('qrsd:' + m[1]);
+  } else if ((m = L.match(/^ecgd: resumed, \d+ beds, driver start #(\d+)/))) {
+    log('ecgd is back (start ' + m[1] + ') and read the samples it missed from the front-end ring. No gap.', 'good', t);
+    back('ecgd:0');
+  } else if ((m = L.match(/^ecgd: bed (\d) lost samples (\d+)-(\d+)/))) {
+    log('Bed ' + m[1] + ': ' + (m[3] - m[2]) + ' samples lost: the driver was down longer than the 30 s ring.', 'bad', t);
+  } else if ((m = L.match(/^alarmd: start #(\d+)/)) && +m[1] > 1) {
+    log('alarmd is back (start ' + m[1] + ') with every bed\'s state intact in shared memory.', 'good', t);
+    back('alarmd:0');
+  } else if (/^beatnet: .*serving/.test(L) && procs['beatnet:0']) {
+    log('beatnet is back. Beats waiting for a label get one now.', 'good', t);
+    back('beatnet:0');
   }
 }
 function label(key) { const [n, b] = key.split(':'); return +b ? n + ' ' + b : n; }
@@ -140,15 +171,11 @@ function onSnap(m) {
   o.snapDown = false;
   for (const [id, r, cls] of m.beats || []) if (id > o.lastBeatId) { o.beats.push({ id, r, cls }); o.lastBeatId = id; }
   if (o.beats.length > 120) o.beats.splice(0, o.beats.length - 120);
-  const prev = o.snap;
   o.snap = m;
-  if (prev && m.resumed > prev.resumed && mode === 'live')
-    log('qrsd ' + m.b + ' resumed from its checkpoint in alarmd; no beats skipped.', 'good');
-  for (const e of m.events || []) onEvent(m.b, e);
+  if (mode === 'live') for (const e of m.events || []) onEvent(m.b, e, m.at);
   renderBed(o);
 }
 function onEvent(b, e, t) {
-  if (mode !== 'live' && !t) return;
   if (e.on) {
     const extra = e.latency_ms >= 0 ? ', ' + e.latency_ms + ' ms after the beat that triggered it' : '';
     const val = /TACH|BRADY/.test(e.type) && e.value > 0 ? ' (' + e.value + ' bpm)' : '';
@@ -169,12 +196,7 @@ function onStatus(m) {
     if (!tr) continue;
     tr.querySelector('.pid').textContent = c.pid;
     tr.querySelector('.rs').textContent = Math.max(0, c.starts - 1);
-    if (prev && prev.pid !== c.pid && mode === 'live') {
-      log(label(key) + ' is back as pid ' + c.pid + '.', 'good');
-      delete downSince[key];
-    }
-    if (prev && c.watchdog > prev.watchdog && mode === 'live')
-      log('Watchdog: ' + label(key) + ' stopped reporting, so faultd killed it.', 'bad');
+    if (prev && prev.pid !== c.pid) delete downSince[key];   // a new pid: it is back
     if (!downSince[key]) markDown(key, false);
   }
 }
@@ -183,6 +205,8 @@ function markDown(key, down) {
   if (tr) tr.classList.toggle('down', down);
 }
 function onProbe(m) {
+  const f = $('#probe-fork');
+  if (m.fork) { f.textContent = m.fork.result === 'EOK' || m.fork.result === 'OK' ? 'ALLOWED' : 'refused, ' + m.fork.result; f.classList.toggle('bad', f.textContent === 'ALLOWED'); }
   const k = $('#probe-kill'), o = $('#probe-open');
   k.textContent = 'refused, ' + m.kill.result; k.classList.toggle('bad', m.kill.result === 'EOK');
   o.textContent = 'refused, ' + m.open.result; o.classList.toggle('bad', m.open.result === 'EOK');
@@ -192,10 +216,14 @@ function onProbe(m) {
 function onCmd(m) {
   if (m.cmd === 'crash') {
     const sig = { segv: 'SIGSEGV', kill: 'SIGKILL', hang: 'a hang' }[m.mode];
-    log('Someone sent ' + sig + ' to ' + (m.name === 'qrsd' ? 'qrsd ' + m.bed : m.name) + '.', 'cmd');
-  } else if (m.cmd === 'probe') log('Someone re-ran the security probe.', 'cmd');
+    log('Someone sent ' + sig + ' to ' + (m.name === 'qrsd' ? 'qrsd ' + m.bed : m.name) + '.', 'cmd', m.at);
+  } else if (m.cmd === 'probe') log('Someone re-ran the security probe.', 'cmd', m.at);
 }
-function onAck(m) { if (m.result !== 'OK' && m.result !== 'EOK') log('faultd answered ' + m.result + ' to command ' + m.id + '.', 'bad'); }
+function onAck(m) {
+  if (m.result === 'OK' || m.result === 'EOK') return;
+  log(m.result === 'ESRCH' ? 'Nothing to signal: that process is already dead and SLM is restarting it.'
+    : 'faultd answered ' + m.result + ' to command ' + m.id + '.', 'bad');
+}
 function handle(type, m) {
   switch (type) {
     case 'ecg': onEcg(m); break;
@@ -219,6 +247,15 @@ function renderBed(o) {
   const names = [];
   if (o.snapDown) names.push('ALARM ENGINE RESTARTING');
   else if (s) for (let i = 0; i < ALARMS.length; i++) if (s.active & (1 << i)) names.push(ALARMS[i]);
+  // a technical alarm stays on the tile for 8 s after it clears, so a short outage is not missed
+  const now = Date.now();
+  o.latch = o.latch || {};
+  for (const n of names) if (TECH.has(n)) o.latch[n] = 0;
+  for (const n in o.latch) {
+    if (names.includes(n)) continue;
+    if (o.latch[n] === 0) o.latch[n] = now + 8000;
+    if (o.latch[n] > now) names.push(n + ' · cleared'); else delete o.latch[n];
+  }
   const sig = names.join('|');
   if (ul.dataset.sig !== sig) {
     ul.dataset.sig = sig;
@@ -227,16 +264,18 @@ function renderBed(o) {
       const li = document.createElement('li');
       li.textContent = n;
       if (TECH.has(n) || n.startsWith('ALARM ENGINE')) li.className = 'tech';
+      if (n.endsWith(' · cleared')) li.className = 'tech cleared';
       ul.appendChild(li);
     }
     if (!names.length && s) { const li = document.createElement('li'); li.className = 'ok'; li.textContent = 'No alarms'; ul.appendChild(li); }
   }
-  el.classList.toggle('alarm', names.some((n) => !TECH.has(n) && !n.startsWith('ALARM')));
+  el.classList.toggle('alarm', names.some((n) => !TECH.has(n) && !n.startsWith('ALARM') && !n.endsWith(' · cleared')));
   if (s) {
     $('.c-beats', el).textContent = s.beats_total.toLocaleString('en-US');
     $('.c-v', el).textContent = s.v_total.toLocaleString('en-US');
     $('.c-res', el).textContent = Math.max(0, s.qrsd_starts - 1);
     $('.c-lost', el).textContent = s.gaps;
+    $('.c-slost', el).textContent = o.info ? o.info.lost : 0;
   }
 }
 
@@ -254,7 +293,8 @@ function draw() {
     // ECG paper: 0.2 s major lines
     c.strokeStyle = 'rgba(23,24,26,0.06)'; c.lineWidth = 1; c.beginPath();
     const right = o.clockI === null ? 0 : Math.min(o.clockI + (now - o.clockT) * FS / 1000, o.latest);
-    const left = right - WIN, px = w / WIN;
+    const win = w < 320 ? 4 * FS : WIN;   // narrow tiles (phones): 4 s instead of 6
+    const left = right - win, px = w / win;
     for (let g = Math.ceil(left / 72) * 72; g <= right; g += 72) { const x = Math.round((g - left) * px) + 0.5; c.moveTo(x, 0); c.lineTo(x, h); }
     for (let y = h / 2 % 18; y < h; y += 18) { c.moveTo(0, Math.round(y) + 0.5); c.lineTo(w, Math.round(y) + 0.5); }
     c.stroke();
@@ -338,11 +378,16 @@ function connect() {
       applyState(d);
     } else startReplay(d.replay);
     conEl.innerHTML = '';
+    logEmpty();
     for (const e of d.console || []) consoleLine({ ...e, old: true });
+    if (d.live) {
+      for (const c of d.cmds || []) onCmd(c);
+      for (const e of d.events || []) onEvent(e.b, e, e.at);
+    }
   });
   es.addEventListener('live', (ev) => {
     const d = JSON.parse(ev.data);
-    if (d.live) { stopReplay(); resetBeds(); setMode('live', 'Live from QNX'); log('QNX is up. Live data from here on.', 'good'); }
+    if (d.live) { stopReplay(); resetBeds(); setMode('live', 'Live from QNX'); log('QNX is up. Live data from here on.', 'good', d.since); }
     else { setMode('booting', 'QNX is restarting'); }
   });
   es.addEventListener('boot', () => { conEl.innerHTML = ''; });
@@ -362,8 +407,6 @@ function applyState(d) {
     for (const [id, r, cls] of d.beats[b]) if (id > o.lastBeatId) { o.beats.push({ id, r, cls }); o.lastBeatId = id; }
   }
   for (const b in d.snap) { const s = { ...d.snap[b], beats: [], events: [] }; onSnap(s); }
-  const ev = (d.events || []).slice(-8);
-  for (const e of ev) onEvent(e.b, e, e.at);
 }
 connect();
 

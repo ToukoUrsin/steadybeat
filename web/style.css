@@ -46,6 +46,7 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
 .alarms{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px;min-height:22px}
 .alarms li{font:600 11px/1 var(--sans);letter-spacing:.04em;padding:5px 7px;border-radius:4px;background:var(--bad);color:#fff;animation:raise .5s var(--e)}
 .alarms li.tech{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.alarms li.cleared{opacity:.55;animation:none}
 .alarms li.ok{background:transparent;color:var(--dim);box-shadow:none;padding-left:0;font-weight:500;letter-spacing:0;font-size:12px;animation:none}
 @keyframes raise{from{transform:translateY(3px);opacity:.3}to{transform:none;opacity:1}}
 .bed.alarm .hr-v{color:var(--bad)}
@@ -99,6 +100,7 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
 .ev span strong{color:var(--ink);font-weight:500}
 .console{margin:0;height:232px;overflow:auto;font:400 12px/1.6 var(--mono);color:var(--ink);background:#17181a08;border-radius:8px;padding:14px 16px;white-space:pre-wrap;word-break:break-word;-webkit-mask-image:linear-gradient(transparent 0,#000 30px);mask-image:linear-gradient(transparent 0,#000 30px)}
 .console .bad{color:var(--bad)}
+.con-note{color:var(--dim);font-size:13px;margin:-4px 0 10px}
 .console .t{color:var(--dim)}
 
 .foot{border-top:1px solid var(--line);padding:16px 0 32px;color:var(--dim);font-size:13px;display:grid;gap:4px}
@@ -116,11 +118,19 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
   .top{grid-template-columns:1fr auto;gap:10px 16px;padding:16px 0}
   .pitch{grid-column:1/-1;grid-row:2;font-size:16px}
   .brand{font-size:26px}
-  .bed{grid-template-columns:1fr auto;grid-template-areas:"head counts" "trace trace";gap:8px 12px;padding:14px 0}
-  .bed-head{grid-area:head}
-  .trace{grid-area:trace;height:96px}
-  .counts{grid-area:counts;align-self:start;min-width:132px}
-  .hr-v{font-size:38px}
+  /* phones: the four beds as a 2 x 2 grid, so the crash buttons are on the first screen */
+  .beds{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+  .bed{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "trace" "counts";gap:4px;padding:10px 0}
+  .bed:first-of-type{padding-top:10px}
+  .bed-head{grid-area:head;min-width:0}
+  .bed-name .rec{display:block;margin:0;font-size:12px}
+  .trace{grid-area:trace;height:58px}
+  .counts{gap:1px}.counts div{font-size:12px}.counts dd{font-size:12px}
+  .counts div:nth-child(2),.counts div:nth-child(3){display:none}
+  .alarms li{font-size:10px;padding:4px 5px}
+  .counts{grid-area:counts;align-self:start}
+  .hr-v{font-size:28px}
+  .hr{margin:0 0 4px}
   .side,.lower{grid-template-columns:1fr;display:grid}
   .procs,.procs tbody{display:block}
   .procs thead{display:none}
@@ -130,7 +140,8 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
   .procs td.pid::before{content:"pid "}.procs td.rs::before{content:"restarts "}
   .procs .pd{display:inline;margin-left:6px}
   .procs .acts:empty{display:none}
-  .kill{padding:8px 12px}
+  .kill{padding:0 14px;min-height:44px;flex:1}
+  .procs .acts{gap:8px}
   .log{max-height:300px}
   .console{white-space:pre;overflow-x:auto;word-break:normal;font-size:11.5px}
   .ev li{grid-template-columns:auto 1fr;column-gap:16px}
