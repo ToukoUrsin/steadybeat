@@ -22,7 +22,7 @@ Steadybeat is that design, built on QNX 8.0 and tested by crashing it hundreds o
 
 ## What it does
 
-Four beds each play back a real ECG recording from the MIT-BIH Arrhythmia Database in real time, at 360 Hz. Six QNX processes turn the signal into beats, beat labels and alarms:
+Four beds each play back a real ECG recording from the MIT-BIH Arrhythmia Database in real time, at 360 Hz. Six QNX programs, run as nine processes (one `qrsd` per bed), turn the signal into beats, beat labels and alarms:
 
 | Process | Job | QNX features it uses |
 |---|---|---|

@@ -75,6 +75,7 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
 .btn{background:var(--ink);color:var(--paper);border-color:var(--ink);padding:10px 16px}
 .btn:hover{background:#33353a;border-color:#33353a;color:var(--paper)}
 .kill:active,.btn:active{transform:translateY(1px)}
+.kill.lead.on{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
 .kill:disabled{opacity:.4;cursor:not-allowed;background:transparent;color:var(--ink);border-color:var(--faint)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 .jump{display:none}
@@ -132,8 +133,8 @@ h2{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
   .bed-name .rec{display:block;margin:0;font-size:12px}
   .trace{grid-area:trace;height:58px}
   .counts{gap:1px}.counts div{font-size:12px}.counts dd{font-size:12px}
-  .counts div:nth-child(2),.counts div:nth-child(5){display:none}
-  .jump{display:inline-block;margin-top:4px;font-weight:600;color:var(--gold-ink)}
+  .counts div:nth-child(2){display:none}
+  .jump{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;font-weight:600;color:var(--gold-ink)}
   .alarms li{font-size:10px;padding:4px 5px}
   .counts{grid-area:counts;align-self:start}
   .hr-v{font-size:28px}

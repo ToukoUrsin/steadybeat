@@ -27,6 +27,7 @@
 #include <string.h>
 #include <sys/procmgr.h>
 #include <sys/socket.h>
+#include <sys/utsname.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <sys/neutrino.h>
@@ -122,8 +123,10 @@ static void probe(void) {
          "\"kill\":{\"target\":\"alarmd\",\"pid\":%d,\"result\":\"%s\"},"
          "\"open\":{\"path\":\"/dev/ecg/1\",\"mode\":\"O_RDWR\",\"result\":\"%s\"},\"fork\":{\"result\":\"%s\"}}\n",
          (int)getuid(), g_uid_rc == 0, g_ability_rc == 0, target, errname(kill_err), errname(open_err), errname(fork_err));
-    printf("gatewayd: probe kill(alarmd pid %d)=%s open(/dev/ecg/1,O_RDWR)=%s fork()=%s\n", target, errname(kill_err),
-           errname(open_err), errname(fork_err));
+    struct utsname u;
+    if (uname(&u) != 0) strcpy(u.sysname, "?"), strcpy(u.release, "?"), strcpy(u.machine, "?");
+    printf("gatewayd: probe on %s %s %s as uid %d: kill(alarmd pid %d)=%s open(/dev/ecg/1,O_RDWR)=%s fork()=%s\n",
+           u.sysname, u.release, u.machine, (int)getuid(), target, errname(kill_err), errname(open_err), errname(fork_err));
     fflush(stdout);
 }
 

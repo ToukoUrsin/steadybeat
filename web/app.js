@@ -96,11 +96,13 @@ function setButtons() {
   });
 }
 
-async function post(body, btn) {
+async function post(body, btn, retry = 2) {
   if (btn) { btn.disabled = true; setTimeout(() => { if (mode === 'live') btn.disabled = false; }, 800); }
   try {
     const r = await fetch('/api/cmd', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json();
+    // someone else's command got in first: try again shortly instead of dropping the click
+    if (!j.ok && j.error === 'one at a time' && retry > 0) { setTimeout(() => post(body, null, retry - 1), 450); return; }
     if (!j.ok) log(j.error === 'one at a time' ? 'Too fast: one command at a time, please.' : 'Not sent: ' + j.error, 'bad');
   } catch { log('Not sent: the server did not answer.', 'bad'); }
 }
@@ -247,8 +249,17 @@ function onCmd(m) {
     log('Someone sent ' + sig + ' to ' + (m.name === 'qrsd' ? 'qrsd ' + m.bed : m.name) + '.', 'cmd', m.at);
   } else if (m.cmd === 'probe') log('Someone re-ran the security probe.', 'cmd', m.at);
   else if (m.cmd === 'record') log('Someone switched bed ' + m.bed + ' to MIT-BIH ' + m.name + recDesc(m.name) + '.', 'cmd', m.at);
-  else if (m.cmd === 'noise' && m.mode === 2) log('Someone pulled bed ' + m.bed + '\'s ECG lead.', 'cmd', m.at);
-  else if (m.cmd === 'noise' && m.auto) log('Bed ' + m.bed + '\'s lead is back on.', 'good', m.at);
+  else if (m.cmd === 'noise' && m.mode === 2) { log('Someone pulled bed ' + m.bed + '\'s ECG lead.', 'cmd', m.at); leadBtn(m.bed, true); }
+  else if (m.cmd === 'noise' && m.auto) { log('Bed ' + m.bed + '\'s lead is back on.', 'good', m.at); leadBtn(m.bed, false); }
+}
+// the Pull lead button shows that the lead is off until it goes back on by itself
+function leadBtn(b, off) {
+  const btn = document.querySelector('tr[data-bed="' + b + '"] .lead');
+  if (!btn) return;
+  btn.textContent = off ? 'Lead off…' : 'Pull lead';
+  btn.classList.toggle('on', off);
+  clearTimeout(btn._t);
+  if (off) btn._t = setTimeout(() => leadBtn(b, false), 9000);
 }
 function onAck(m) {
   if (m.result === 'OK' || m.result === 'EOK') return;
@@ -274,7 +285,9 @@ function handle(type, m) {
 // ---------- bed rendering ----------
 function renderBed(o) {
   const s = o.snap, el = o.el;
-  const hr = s && s.hr > 0 ? s.hr : null;
+  // no heart rate while the lead is off: the last number would be a stale reading
+  const leadOff = s && (s.active & (1 << ALARMS.indexOf('LEAD OFF')));
+  const hr = s && s.hr > 0 && !leadOff ? s.hr : null;
   $('.hr-v', el).textContent = hr ?? '--';
   const ul = $('.alarms', el);
   const names = [];

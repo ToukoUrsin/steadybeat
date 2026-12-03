@@ -103,16 +103,25 @@ function setLive(v) {
   st.liveSince = v ? Date.now() : 0;
   broadcast('live', { live: v, since: st.liveSince, bootMs: v ? st.liveSince - st.bootStartedAt : 0 });
 }
+const recBase = {};
 function handleGw(m) {
   switch (m.t) {
     case 'hello': st.hello = m; break;
     case 'status': st.status = m; break;
-    case 'info': st.info[m.b] = m; break;
+    case 'info': {
+      // a new patient on a bed starts its beat counts from zero (alarmd keeps counting across records)
+      const rb = recBase[m.b];
+      if (!rb || rb.record !== m.record) recBase[m.b] = { record: m.record, pending: !!rb, beats: rb ? rb.beats : 0, v: rb ? rb.v : 0 };
+      st.info[m.b] = m; break;
+    }
     case 'probe': st.probe = { ...m, at: Date.now() }; m = st.probe; break;
     case 'ecg': { const a = st.ecg[m.b]; if (a) { a.push(m); if (a.length > ECG_KEEP) a.shift(); } break; }
     case 'snap': {
       m.at = Date.now();   // the feed orders everything by server time
       if (!m.ok) break;
+      const rb = recBase[m.b];
+      if (rb && rb.pending) { rb.beats = m.beats_total; rb.v = m.v_total; rb.pending = false; }
+      if (rb) { m.beats_total = Math.max(0, m.beats_total - rb.beats); m.v_total = Math.max(0, m.v_total - rb.v); }
       const a = st.beats[m.b];
       for (const b of m.beats) { a.push(b); if (a.length > BEATS_KEEP) a.shift(); }
       for (const e of m.events) {
@@ -173,7 +182,7 @@ const perIp = new Map();
 function command(body, ip) {
   if (!gw || !st.live) return { ok: false, status: 503, error: 'QNX is still booting' };
   const now = Date.now();
-  if (now - (perIp.get(ip) || 0) < 700 || now - lastCmd < 250) return { ok: false, status: 429, error: 'one at a time' };
+  if (now - (perIp.get(ip) || 0) < 400 || now - lastCmd < 100) return { ok: false, status: 429, error: 'one at a time' };
   let cmd;
   if (body.cmd === 'crash') {
     if (!COMPONENTS.has(body.name) || !MODES.has(body.mode)) return { ok: false, error: 'bad request' };
@@ -219,8 +228,14 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/api/cmd' && req.method === 'POST') {
     let body = '';
-    req.on('data', (d) => { body += d; if (body.length > 1000) req.destroy(); });
+    let tooBig = false;
+    req.on('data', (d) => {
+      if (tooBig) return;
+      body += d;
+      if (body.length > 1000) { tooBig = true; res.writeHead(413, { 'content-type': 'application/json', connection: 'close' }); res.end('{"ok":false,"error":"too large"}'); }
+    });
     req.on('end', () => {
+      if (tooBig) return;
       let r;
       try { r = command(JSON.parse(body), req.headers['fly-client-ip'] || req.socket.remoteAddress); }
       catch { r = { ok: false, error: 'bad request' }; }

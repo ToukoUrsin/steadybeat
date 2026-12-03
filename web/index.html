@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Steadybeat · an ECG central station on QNX you can crash</title>
-<meta name="description" content="Four ECG beds monitored by six QNX processes. Crash any of them from your browser: SLM restarts it and not one beat is lost.">
+<meta name="description" content="Four ECG beds monitored by nine QNX processes. Crash the driver, a detector, the classifier or the alarm engine from your browser: SLM restarts it and not one beat is lost.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23F5B841'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/InterTight-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <div class="brand">steadybeat<i>.</i></div>
-  <p class="pitch">Four ECG beds watched by six QNX processes. Crash any of them from here: QNX restarts it and not one beat is lost. <a class="jump" href="#break-h">Go to the crash buttons</a></p>
+  <p class="pitch">Four ECG beds watched by nine QNX processes. Crash the driver, a detector or the alarm engine from here: QNX restarts it and not one beat is lost. <a class="jump" href="#break-h">Go to the crash buttons</a></p>
   <div id="chip" class="chip" data-state="connecting" role="status" aria-live="polite"><span class="dot"></span><span id="chip-text">Connecting</span></div>
 </header>
 
@@ -76,7 +76,7 @@
   </div>
   <section class="console-sec" aria-labelledby="con-h">
     <h2 id="con-h">QNX console</h2>
-    <p class="con-note">The VM's serial console, read only, showing Steadybeat's six processes and what SLM reports about them.</p>
+    <p class="con-note">The VM's serial console, read only, filtered to Steadybeat's processes and what SLM reports about them. Times are the server's.</p>
     <pre id="console" class="console" tabindex="0" aria-label="QNX serial console, read only"></pre>
   </section>
 </main>
