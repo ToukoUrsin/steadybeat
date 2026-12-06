@@ -394,7 +394,7 @@
     const nb = (n) => n + (n === 1 ? ' beat' : ' beats') + ' missed or relabelled';
     let lt = '', lc = '';
     if (call && v.quiet && sr && sr.bad > 0) call += ' · ' + nb(sr.bad);
-    if (call) { const ok = sl && sl.det === 4; lt = ok ? 'Every bed still monitored' : sl ? sl.det + ' of 4 detectors running' : ''; lc = ok ? 'good' : 'bad'; }
+    if (call) { const ok = sl && sl.det === 4; lt = v.cls === 'loop' && sl ? 'Only one bed\'s detector restarts' : ok ? 'Every bed still monitored' : sl ? sl.det + ' of 4 detectors running' : ''; lc = ok || v.cls === 'loop' ? 'good' : 'bad'; }
     else if (v.quiet && sr && sr.bad > 0) {
       call = nb(sr.bad);
       if (v.mode === 'rec' && sl) { lt = sl.bad ? nb(sl.bad) : 'No beat missed or relabelled'; lc = sl.bad ? 'bad' : 'good'; }

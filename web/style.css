@@ -304,7 +304,7 @@ a.rp-t:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .tw-stat{min-height:3em;align-content:flex-start}
   .tw-src{min-height:4.35em}
   .tw-result{min-height:4.5em}
-  .counts div:nth-child(n+2):not(:nth-child(3)){display:none}
+  .counts div:nth-child(2){display:none}
   .side,.lower{grid-template-columns:1fr;display:grid}
   .procs,.procs tbody{display:block}
   .procs thead{display:none}

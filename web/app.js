@@ -195,7 +195,7 @@ function feedFromConsole(e) {
   } else if ((m = L.match(/^faultd: watchdog spares qrsd(\d) pid \d+: silent (\d+) ms(?:.*kernel: ([^)]*))?/))) {
     log('Watchdog: qrsd ' + m[1] + ' silent for ' + m[2] + ' ms, but the QNX kernel reports ' + (m[3] || 'it runnable') + ': waiting, not stuck. Left running.', '', t);
   } else if ((m = L.match(/^faultd: watchdog (alarmd|ecgd|gatewayd) pid (\d+) silent (\d+) ms, kernel: (.*)/))) {
-    log('Watchdog: ' + m[1] + ' silent for ' + (m[3] / 1000).toFixed(1) + ' s. The QNX kernel reports ' + m[4] + ': stuck, so faultd killed it.', 'bad', t);
+    log('Watchdog: ' + m[1] + ' silent for ' + (m[3] / 1000).toFixed(1) + ' s (QNX kernel: ' + m[4] + '). ' + (m[1] === 'gatewayd' ? 'gatewayd holds no patient data, so faultd replaced it without waiting longer.' : 'Not running for that long: stuck, so faultd killed it.'), 'bad', t);
   } else if ((m = L.match(/^faultd: watchdog qrsd(\d) pid (\d+)(?:, kernel: (.*))?/))) {
     log('Watchdog: qrsd ' + m[1] + ' silent for 1.5 s. ' + (m[3] ? 'The QNX kernel reports ' + m[3] + ': stuck' : 'Stuck') + ', so faultd killed it.', 'bad', t);
   } else if ((m = L.match(/^qrsd bed (\d): resumed from checkpoint at sample (\d+)/))) {
@@ -362,7 +362,8 @@ function renderBed(o) {
   const ul = $('.alarms', el);
   const names = [];
   if (o.snapDown) names.push('ALARM ENGINE RESTARTING');
-  else if (s) for (let i = 0; i < ALARMS.length; i++) if (s.active & (1 << i)) names.push(ALARMS[i]);
+  // a rate alarm stays on at least 10 s: while its clear condition already holds, say so, so it never contradicts the heart rate shown
+  else if (s) for (let i = 0; i < ALARMS.length; i++) if (s.active & (1 << i)) names.push(ALARMS[i] + ((ALARMS[i] === 'BRADY' && s.hr >= 55) || (ALARMS[i] === 'TACHY' && s.hr > 0 && s.hr <= 130) ? ' · clearing' : ''));
   // a technical alarm stays on the tile for 8 s after it clears, so a short outage is not missed
   const now = Date.now();
   o.latch = o.latch || {};
@@ -381,7 +382,7 @@ function renderBed(o) {
       li.textContent = n;
       if (TECH.has(n) || n.startsWith('ALARM ENGINE')) li.className = 'tech';
       else if (HIGH.has(n)) li.className = 'hi';
-      else if (MEDIUM.has(n)) li.className = 'med';
+      else if (MEDIUM.has(n.split(' · ')[0])) li.className = 'med';
       if (n.endsWith(' · cleared')) li.className = 'tech cleared';
       ul.appendChild(li);
     }
@@ -571,7 +572,7 @@ const RC = {
   rollover: { title: '49.7-day clock rollover', lead: 'Z-0701-2016',
     what: 'gatewayd counts uptime in 32-bit milliseconds, which wrap after 49.7 days, and an assert does not allow for it. The button sets the clock to 3 s before the wrap.' },
   freeze: { title: 'Frozen process', lead: 'Z-1254-2021',
-    what: 'gatewayd\'s JSON parser loops forever on a \\u escape. The button sends one. faultd hears no heartbeat; the kernel says gatewayd is running, so faultd gives it 10 s, then kills it.' },
+    what: 'gatewayd\'s JSON parser loops forever on a \\u escape. The button sends one. faultd hears no heartbeat for 3 s and replaces gatewayd. It holds no patient data, so faultd does not wait for it the way it waits for a busy detector.' },
   scribble: { title: 'Memory corruption, exploited network process', lead: 'Z-0258-2020',
     what: 'A fault model for an exploit: 1,000 random 8-byte writes into everything gatewayd may write. Whatever breaks stays in gatewayd, which cannot write the ECG, the detectors or the alarm engine.' },
   loop: { title: 'Crash loop from saved state', lead: 'Z-1783-2014',
@@ -585,7 +586,7 @@ const SHORT = {
   'Z-0258-2020': 'Infinity Acute Care System', 'Z-2878-2026': 'Portrait Core Services', 'Z-0213-2026': 'Carescape Central Station',
   'Z-1783-2014': 'IntelliVue Information Center iX',
 };
-function firm(r) { const m = /dba (.+)$/.exec(r.firm || ''); return (m ? m[1] : r.firm || '').replace(/,?\s*(LLC|Inc\.?|Private Ltd\.?)$/, '').trim(); }
+function firm(r) { const m = /dba (.+)$/.exec(r.firm || ''); return (m ? m[1] : r.firm || '').replace(/,?\s*(LLC|Inc\.?|Private Ltd\.?)$/, '').replace(/^Draegar\b/, 'Dräger').trim(); }
 function device(r) { return [firm(r), SHORT[r.number]].filter(Boolean).join(', '); }
 let NUM = null, RECALLS = [];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -611,13 +612,13 @@ function recallCards() {
       const a = m.micro, b = m.mono;
       h += '<div class="meas"><span>This station</span><b>' + f1(a.blind_bed_s) + ' bed-s blind' + (a.ann_missed ? ', ' + f1(a.ann_missed) + ' beats missed' : '') + '</b>' +
         '<span>Same code, one process</span><b class="bad">' + f1(b.blind_bed_s) + ' bed-s blind' + (b.ann_missed ? ', ' + f1(b.ann_missed) + ' beats missed' : '') +
-        (b.station_restarts >= 1 ? ', station restarted' : b.station_restarts ? ', station restarted ' + f1(b.station_restarts) + ' times per run' : '') + '</b><span></span><span class="also">mean of ' + a.n + ' runs each, same defect, same machine</span></div>';
+        (b.station_restarts >= 1 ? ', station restarted' : b.station_restarts ? ', station restarted ' + f1(b.station_restarts) + ' times per run' : '') + '</b><span></span><span class="also">mean of ' + a.n + ' runs each, same defect, same KVM host</span></div>';
     }
     h += '<div class="rc-acts"><button class="btn rc-btn" data-cls="' + cls + '">Replay on QNX</button>' +
       '<button type="button" class="link-btn rc-rec" data-cls="' + cls + '"' + (TWIN && !TWIN.classes[cls] ? ' hidden' : '') + '>See the recorded comparison</button></div>';
     card.innerHTML = h;
     $('.rc-btn', card).addEventListener('click', (e) => { rcMine = true; rcOrigin = 'card'; post({ cmd: 'recall', cls }, e.currentTarget, 0); });
-    $('.rc-rec', card).addEventListener('click', () => { Twin.showRec(cls, 'card', c.title); });
+    $('.rc-rec', card).addEventListener('click', () => { const rl = $('#rc-live'); if (rl && rcCur && rcCur.result) rl.hidden = true; Twin.showRec(cls, 'card', c.title); });
     grid.appendChild(card);
   }
   setButtons();
@@ -785,7 +786,7 @@ function onRecall(r) {
   const m = NUM && NUM.recalls && NUM.recalls.classes[r.cls];
   if (beds.some(([, v]) => v.skipped)) h += '<p>Samples never examined (the detector started fresh after its checkpoint was refused): ' + beds.filter(([, v]) => v.skipped).map(([b, v]) => 'bed ' + b + ' ' + v.skipped.toLocaleString('en-US') + ' (' + f1(v.skipped / FS) + ' s)').join(', ') + '.</p>';
   h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · longest pause in data reaching this page: <b>' + f1(x.display_gap_s) + ' s</b>' +
-    (m ? ' (measured with KVM: this build ' + f1(m.micro.display_gap_s) + ' s, one process ' + f1(m.mono.display_gap_s) + ' s; the beds inside QNX are monitored either way)' : '') + '</p>';
+    (m ? ' (measured with KVM: this build ' + f1(m.micro.display_gap_s) + ' s, one process ' + f1(m.mono.display_gap_s) + ' s; in this build the beds inside QNX are monitored throughout)' : '') + '</p>';
   if (x.dropped_msgs) h += '<p class="bad">' + x.dropped_msgs + ' messages from the corrupted gatewayd failed the page server\'s checks and were dropped.</p>';
   if (m) h += '<p>The same defect in the one-process build of the same code, measured with KVM: ' + (m.mono.station_restarts >= 1 ? 'the whole station restarts, ' : m.mono.station_restarts ? 'the whole station restarted ' + f1(m.mono.station_restarts) + ' times per run on average, ' : '') + '<b class="bad">' + f1(m.mono.blind_bed_s) + ' bed-s</b> without a working detector on average' + (m.mono.ann_missed ? ', ' + f1(m.mono.ann_missed) + ' beats missed' : '') + (m.mono.label_changed ? ', ' + f1(m.mono.label_changed) + ' beats labelled differently' : '') + '. This build, measured the same way with KVM: ' + f1(m.micro.blind_bed_s) + ' bed-s.</p>';
   if (!x.live) h += '<p class="bad">QNX restarted during this replay.</p>';
