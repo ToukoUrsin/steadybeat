@@ -19,7 +19,7 @@ f_tp = cf["F"]["F"]; f_fn = sum(cf["F"].values()) - f_tp; f_fp = sum(cf[t]["F"] 
 fclass = {"se": f_tp / (f_tp + f_fn), "ppv": f_tp / (f_tp + f_fp)}
 ds2_records = len(json.load(open(f"{ev}/qrs-ds2.json"))["records"])
 
-c = dict(runs=0, minutes=0.0, faults=0, paired=0, beats=0, identical=0, missing=0, different=0, alarms=0, max_latency_ms=0, lost_samples=0, kinds={})
+c = dict(runs=0, minutes=0.0, faults=0, paired=0, gateway_restarts=0, beats=0, identical=0, missing=0, different=0, alarms=0, max_latency_ms=0, lost_samples=0, kinds={})
 for p in camps:
     j = json.load(open(p))
     s = j["summary"]
@@ -30,6 +30,10 @@ for p in camps:
         c["alarms"] += len(b["alarm_latencies_ms"])
         c["lost_samples"] += b.get("lost_samples", 0)
     for k, v in j["faults_by_kind"].items(): c["kinds"][k] = c["kinds"].get(k, 0) + v
+    # gatewayd is never a fault target here; every extra start of it is faultd's watchdog replacing a starved or stuck one
+    sl = os.path.join(os.path.dirname(p), "serial.log")
+    if os.path.exists(sl):
+        c["gateway_restarts"] += max(0, open(sl, errors="replace").read().count("gatewayd: listening on") - 1)
 probe = json.load(open(camps[-1])).get("probe") if camps else None
 
 pct = lambda x: f"{100 * x:.2f}%"

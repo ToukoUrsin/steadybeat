@@ -31,6 +31,35 @@ FAULTS = ([("qrsd", m) for m in ("segv", "kill", "hang")] * 2 +
 
 s = socket.create_connection(("127.0.0.1", a.port), timeout=10)
 s.settimeout(0.1)
+reconnects = 0
+pending_reconnect = False
+
+def reconnect():
+    """gatewayd died or was restarted by faultd's watchdog: connect again and ask for every beat
+    and alarm event after the last ones we have (the network process holds no patient data)."""
+    global s, buf, pending_reconnect
+    try:
+        s.close()
+    except OSError:
+        pass
+    while time.time() < end + 8:
+        try:
+            s = socket.create_connection(("127.0.0.1", a.port), timeout=2)
+            break
+        except OSError:
+            time.sleep(0.2)
+    else:
+        return
+    s.settimeout(0.1)
+    buf = b""
+    pending_reconnect = True   # counted once data arrives: while gatewayd restarts, QEMU's port forward accepts and then closes
+    for b in range(1, 5):
+        lb = max(beats[b]) if beats[b] else -1
+        le = max(events[b]) if events[b] else -1
+        try:
+            s.sendall((json.dumps({"cmd": "since", "bed": b, "beat": lb, "event": le}) + "\n").encode())
+        except OSError:
+            pass
 beats = collections.defaultdict(dict)        # bed -> id -> (r, cls)
 events = collections.defaultdict(dict)       # bed -> id -> event
 last_snap, info, status, probe = {}, {}, None, None
@@ -74,7 +103,10 @@ while time.time() < end + 8:
         if name == "qrsd":
             cmd["bed"] = rng.randint(1, 4)
         faults.append({"id": fid, "t": round(now - t0, 2), **{k: v for k, v in cmd.items() if k != "cmd"}})
-        s.sendall((json.dumps(cmd, separators=(",", ":")) + "\n").encode())
+        try:
+            s.sendall((json.dumps(cmd, separators=(",", ":")) + "\n").encode())
+        except OSError:
+            pass
         if a.pairs and rng.random() < a.pairs:
             # a second fault on a different process, while the first is still being repaired
             while True:
@@ -88,14 +120,23 @@ while time.time() < end + 8:
             if name2 == "qrsd":
                 cmd2["bed"] = bed2
             faults.append({"id": fid, "t": round(time.time() - t0, 2), "pair": True, **{k: v for k, v in cmd2.items() if k != "cmd"}})
-            s.sendall((json.dumps(cmd2, separators=(",", ":")) + "\n").encode())
+            try:
+                s.sendall((json.dumps(cmd2, separators=(",", ":")) + "\n").encode())
+            except OSError:
+                pass
         next_fault = now + a.every
     try:
         d = s.recv(1 << 16)
         if not d:
-            break
+            raise OSError("eof")
         buf += d
+        if pending_reconnect:
+            reconnects += 1; pending_reconnect = False
     except socket.timeout:
+        continue
+    except OSError:
+        time.sleep(0.2)
+        reconnect()
         continue
     while b"\n" in buf:
         line, buf = buf.split(b"\n", 1)
@@ -103,7 +144,7 @@ while time.time() < end + 8:
 
 # reference: the same recording through the same pipeline, uninterrupted
 result = {"minutes": a.minutes, "every_s": a.every, "seed": a.seed, "pairs": a.pairs, "faults": len(faults),
-          "paired_faults": sum(1 for f in faults if f.get("pair")),
+          "paired_faults": sum(1 for f in faults if f.get("pair")), "reconnects": reconnects,
           "faults_by_kind": collections.Counter(f"{f['name']}:{f['mode']}" for f in faults),
           "acks_ok": sum(1 for f in faults if acks.get(f["id"]) == "OK"), "beds": {}, "probe": probe,
           "status": status["comp"] if status else None}

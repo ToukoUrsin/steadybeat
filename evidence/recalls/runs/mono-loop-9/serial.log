@@ -32,22 +32,24 @@ Path=1 - Intel 82371SB
 ---> Mounting file systems
 Startup complete
 QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
-
+faultd: serving steadybeat/fault
+
 To exit QEMU, type <ctrl>a x
 
-[?7hfaultd: serving steadybeat/fault
-# Process count:19
+[?7h# Process count:19
 ecgd: started, 4 beds, driver start #1
 alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
 qrsd bed 1: fresh start at sample 249
 qrsd bed 2: fresh start at sample 332
-qrsd bed 3: fresh start at sample 416
-qrsd bed 4: fresh start at sample 499
+qrsd bed 3: fresh start at sample 415
+qrsd bed 4: fresh start at sample 498
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
-stationd: 8 components as threads of pid 192524, memory limit 27432 KB
+stationd: 8 components as threads of pid 192524, memory limit 27436 KB
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 735 ms)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 733 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
 alarmd: bed 2 TACHY off
 faultd: warp qrsd4 monitoring clock to 3000 ms before it wraps
 alarmd: bed 4: monitoring clock warp to 3000 ms before the wrap requested
@@ -60,36 +62,36 @@ beatnet: 3717 parameters, serving steadybeat/beatnet
 qrsd bed 1: resumed from checkpoint at sample 9034
 qrsd bed 2: resumed from checkpoint at sample 8973
 qrsd bed 3: resumed from checkpoint at sample 8984
-qrsd bed 4: resumed from checkpoint at sample 8924
-qrsd bed 4: monitoring clock went backwards (4294967095 -> 1591): abort
-slm: Component 'sb-stationd' (pid 487438) terminated by uncaught signal 6
+qrsd bed 4: resumed from checkpoint at sample 8923
+qrsd bed 4: monitoring clock went backwards (4294967095 -> 1593): abort
+slm: Component 'sb-stationd' (pid 495630) terminated by uncaught signal 6
 ecgd: resumed, 4 beds, driver start #3
 alarmd: start #3, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
 qrsd bed 1: resumed from checkpoint at sample 9536
 qrsd bed 2: resumed from checkpoint at sample 9547
 qrsd bed 3: resumed from checkpoint at sample 9486
-qrsd bed 4: resumed from checkpoint at sample 8924
-qrsd bed 4: monitoring clock went backwards (4294967095 -> 3005): abort
-slm: Component 'sb-stationd' (pid 491532) terminated by uncaught signal 6
+qrsd bed 4: resumed from checkpoint at sample 8923
+qrsd bed 4: monitoring clock went backwards (4294967095 -> 2988): abort
+slm: Component 'sb-stationd' (pid 499724) terminated by uncaught signal 6
 ecgd: resumed, 4 beds, driver start #4
 alarmd: start #4, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-alarmd: bed 1: detector asked to resume from sample 9972 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
+alarmd: bed 1: detector asked to resume from sample 9965 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
 qrsd bed 1: alarmd's crash-loop breaker refused the checkpoint, starting fresh
-qrsd bed 1: fresh start at sample 10337
-alarmd: bed 2: detector asked to resume from sample 10055 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
+qrsd bed 1: fresh start at sample 10324
+alarmd: bed 2: detector asked to resume from sample 10049 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
 qrsd bed 2: alarmd's crash-loop breaker refused the checkpoint, starting fresh
-qrsd bed 2: fresh start at sample 10422
-alarmd: bed 3: detector asked to resume from sample 9995 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
+qrsd bed 2: fresh start at sample 10407
+alarmd: bed 3: detector asked to resume from sample 9987 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
 qrsd bed 3: alarmd's crash-loop breaker refused the checkpoint, starting fresh
-qrsd bed 3: fresh start at sample 10507
-alarmd: bed 4: detector asked to resume from sample 8924 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
+qrsd bed 3: fresh start at sample 10490
+alarmd: bed 4: detector asked to resume from sample 8923 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
 qrsd bed 4: alarmd's crash-loop breaker refused the checkpoint, starting fresh
-qrsd bed 4: fresh start at sample 10593
+qrsd bed 4: fresh start at sample 10573
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -495630)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
-stationd: 8 components as threads of pid 495630, memory limit 27432 KB
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 897 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503822)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+stationd: 8 components as threads of pid 503822, memory limit 27436 KB
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 848 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 609 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 559 ms)

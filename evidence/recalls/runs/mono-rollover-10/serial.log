@@ -40,28 +40,32 @@ To exit QEMU, type <ctrl>a x
 ecgd: started, 4 beds, driver start #1
 alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: fresh start at sample 250
-qrsd bed 2: fresh start at sample 333
-qrsd bed 3: fresh start at sample 420
-qrsd bed 4: fresh start at sample 504
+qrsd bed 1: fresh start at sample 264
+qrsd bed 2: fresh start at sample 347
+qrsd bed 3: fresh start at sample 431
+qrsd bed 4: fresh start at sample 514
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
-stationd: 8 components as threads of pid 192524, memory limit 27432 KB
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 737 ms)
+stationd: 8 components as threads of pid 192524, memory limit 27436 KB
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 775 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
 alarmd: bed 2 TACHY off
 gatewayd: uptime clock set to 4294964295 ms, 3000 ms before it wraps (49.7 days)
-gatewayd: uptime clock went backwards (4294967119 -> 24): abort
+gatewayd: uptime clock went backwards (4294967112 -> 17): abort
 slm: Component 'sb-stationd' (pid 192524) terminated by uncaught signal 6
 ecgd: resumed, 4 beds, driver start #2
 alarmd: start #2, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: resumed from checkpoint at sample 8818
-qrsd bed 2: resumed from checkpoint at sample 8830
-qrsd bed 3: resumed from checkpoint at sample 8916
-qrsd bed 4: resumed from checkpoint at sample 8928
+qrsd bed 1: resumed from checkpoint at sample 8832
+qrsd bed 2: resumed from checkpoint at sample 8916
+qrsd bed 3: resumed from checkpoint at sample 8927
+qrsd bed 4: resumed from checkpoint at sample 8938
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -487439)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
-stationd: 8 components as threads of pid 487439, memory limit 27432 KB
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 936 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503822)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+stationd: 8 components as threads of pid 503822, memory limit 27436 KB
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 932 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 647 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 643 ms)

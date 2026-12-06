@@ -39,398 +39,396 @@ Path=1 - Intel 82371SB
 ---> Mounting file systems
 Startup complete
 QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
-faultd: serving steadybeat/fault
-
+
 To exit QEMU, type <ctrl>a x
 
-[?7h# Process count:19
+[?7hfaultd: serving steadybeat/fault
+# Process count:19
 alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
 ecgd: started, 4 beds, driver start #1
+qrsd bed 1: fresh start at sample 124
+qrsd bed 2: fresh start at sample 127
+qrsd bed 3: fresh start at sample 132
+qrsd bed 4: fresh start at sample 134
 gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17096 KB
-qrsd bed 1: fresh start at sample 50
-qrsd bed 2: fresh start at sample 52
-qrsd bed 3: fresh start at sample 54
-qrsd bed 4: fresh start at sample 55
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192526)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 755 ms)
-faultd: segv ecgd pid 192524
-slm: Component 'sb-ecgd' (pid 192524) terminated by uncaught signal 11
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 126994)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 765 ms)
+faultd: segv ecgd pid 118800
+slm: Component 'sb-ecgd' (pid 118800) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #2
-faultd: hang qrsd2 pid 192533
+faultd: hang qrsd2 pid 188433
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 192533) terminated by uncaught signal 9
-id 192533, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 5693
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 188433) terminated by uncaught signal 9
+id 188433, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 5712
 alarmd: bed 2 DETECTOR DOWN off
-faultd: hang qrsd4 pid 192535
+faultd: hang qrsd4 pid 188439
 alarmd: bed 2 TACHY off
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 192535) terminated by uncaught signal 9
-id 192535, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 7203
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 188439) terminated by uncaught signal 9
+id 188439, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 7224
 alarmd: bed 4 DETECTOR DOWN off
-faultd: kill alarmd pid 192526
-slm: Component 'sb-alarmd' (pid 192526) terminated by uncaught signal 9
+faultd: kill alarmd pid 126994
+slm: Component 'sb-alarmd' (pid 126994) terminated by uncaught signal 9
 alarmd: start #2, serving steadybeat/alarm
-faultd: kill beatnet pid 192529
-slm: Component 'sb-beatnet' (pid 192529) terminated by uncaught signal 9
+faultd: kill beatnet pid 135180
+slm: Component 'sb-beatnet' (pid 135180) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd3 pid 192534
-slm: Component 'sb-qrsd3' (pid 192534) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 11019
-faultd: segv ecgd pid 487448
-slm: Component 'sb-ecgd' (pid 487448) terminated by uncaught signal 11
+faultd: kill qrsd3 pid 188438
+slm: Component 'sb-qrsd3' (pid 188438) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 11089
+faultd: segv ecgd pid 487444
+slm: Component 'sb-ecgd' (pid 487444) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #3
-faultd: kill beatnet pid 503822
-slm: Component 'sb-beatnet' (pid 503822) terminated by uncaught signal 9
+faultd: kill beatnet pid 503826
+slm: Component 'sb-beatnet' (pid 503826) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: kill alarmd pid 499735
 slm: Component 'sb-alarmd' (pid 499735) terminated by uncaught signal 9
 alarmd: start #3, serving steadybeat/alarm
-faultd: segv qrsd2 pid 491532
-slm: Component 'sb-qrsd2' (pid 491532) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 16816
-faultd: segv beatnet pid 516120
-slm: Component 'sb-beatnet' (pid 516120) terminated by uncaught signal 11
+faultd: segv qrsd2 pid 491536
+slm: Component 'sb-qrsd2' (pid 491536) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 16883
+faultd: segv beatnet pid 516116
+slm: Component 'sb-beatnet' (pid 516116) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv qrsd4 pid 495637
-slm: Component 'sb-qrsd4' (pid 495637) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 19722
+faultd: segv qrsd4 pid 495633
+slm: Component 'sb-qrsd4' (pid 495633) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 19780
 faultd: hang qrsd2 pid 524311
 alarmd: bed 2 DETECTOR DOWN ON
 faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 524311) terminated by uncaught signal 9
 id 524311, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 21708
+qrsd bed 2: fresh start at sample 21701
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill beatnet pid 528396
-slm: Component 'sb-beatnet' (pid 528396) terminated by uncaught signal 9
+faultd: kill beatnet pid 528400
+slm: Component 'sb-beatnet' (pid 528400) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-alarmd: bed 2 TACHY ON (trigger sample 22900, latency 1293 ms)
-alarmd: bed 2 V-TACH ON (trigger sample 22900, latency 1295 ms)
-faultd: hang qrsd2 pid 536597
+alarmd: bed 2 TACHY ON (trigger sample 22900, latency 1272 ms)
+alarmd: bed 2 V-TACH ON (trigger sample 23279, latency 619 ms)
+faultd: hang qrsd2 pid 536593
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 536597) terminated by uncaught signal 9
-id 536597, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 24589
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 536593) terminated by uncaught signal 9
+id 536593, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 24585
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill qrsd1 pid 192532
-slm: Component 'sb-qrsd1' (pid 192532) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 25533
+faultd: kill qrsd1 pid 184339
+slm: Component 'sb-qrsd1' (pid 184339) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 25576
 alarmd: bed 2 TACHY off
-faultd: kill qrsd1 pid 548885
-slm: Component 'sb-qrsd1' (pid 548885) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 26981
+faultd: kill qrsd1 pid 548881
+slm: Component 'sb-qrsd1' (pid 548881) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 27025
 alarmd: bed 2 V-TACH off
 faultd: segv ecgd pid 512022
 slm: Component 'sb-ecgd' (pid 512022) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #4
-faultd: kill qrsd2 pid 544780
-slm: Component 'sb-qrsd2' (pid 544780) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 29878
-faultd: kill qrsd3 pid 507921
-slm: Component 'sb-qrsd3' (pid 507921) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 31327
+faultd: kill qrsd2 pid 544784
+slm: Component 'sb-qrsd2' (pid 544784) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 29921
+faultd: kill qrsd3 pid 507916
+slm: Component 'sb-qrsd3' (pid 507916) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 31370
 faultd: kill beatnet pid 540695
 slm: Component 'sb-beatnet' (pid 540695) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill ecgd pid 557077
-slm: Component 'sb-ecgd' (pid 557077) terminated by uncaught signal 9
+faultd: kill ecgd pid 557073
+slm: Component 'sb-ecgd' (pid 557073) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #5
-faultd: hang qrsd1 pid 552980
+faultd: hang qrsd1 pid 552979
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 552980) terminated by uncaught signal 9
-id 552980, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 36110
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 552979) terminated by uncaught signal 9
+id 552979, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 36245
 alarmd: bed 1 DETECTOR DOWN off
-faultd: kill qrsd1 pid 577557
-slm: Component 'sb-qrsd1' (pid 577557) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 37132
+faultd: kill qrsd1 pid 577553
+slm: Component 'sb-qrsd1' (pid 577553) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 37165
 faultd: hang qrsd2 pid 561174
 alarmd: bed 2 DETECTOR DOWN ON
 faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 561174) terminated by uncaught signal 9
 id 561174, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 39133
+qrsd bed 2: fresh start at sample 39054
 alarmd: bed 2 DETECTOR DOWN off
-faultd: segv qrsd3 pid 565260
-slm: Component 'sb-qrsd3' (pid 565260) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 40034
-alarmd: bed 2 TACHY ON (trigger sample 40050, latency 855 ms)
-faultd: hang qrsd2 pid 585749
+faultd: segv qrsd3 pid 565264
+slm: Component 'sb-qrsd3' (pid 565264) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 40061
+alarmd: bed 2 TACHY ON (trigger sample 39944, latency 529 ms)
+faultd: hang qrsd2 pid 585745
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 585749) terminated by uncaught signal 9
-id 585749, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 41941
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 585745) terminated by uncaught signal 9
+id 585745, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 42077
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill alarmd pid 520206
-slm: Component 'sb-alarmd' (pid 520206) terminated by uncaught signal 9
+faultd: kill alarmd pid 520210
+slm: Component 'sb-alarmd' (pid 520210) terminated by uncaught signal 9
 alarmd: start #4, serving steadybeat/alarm
 alarmd: bed 2 TACHY off
-faultd: segv qrsd2 pid 593932
-slm: Component 'sb-qrsd2' (pid 593932) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 44389
-alarmd: bed 2 TACHY ON (trigger sample 45051, latency 564 ms)
+faultd: segv qrsd2 pid 593936
+slm: Component 'sb-qrsd2' (pid 593936) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 44407
 faultd: segv ecgd pid 573463
 slm: Component 'sb-ecgd' (pid 573463) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #6
 faultd: segv qrsd3 pid 589846
 slm: Component 'sb-qrsd3' (pid 589846) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 47291
-faultd: segv ecgd pid 606220
-slm: Component 'sb-ecgd' (pid 606220) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 47317
+faultd: segv ecgd pid 606224
+slm: Component 'sb-ecgd' (pid 606224) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #7
-alarmd: bed 2 TACHY off
-faultd: hang qrsd1 pid 581652
+faultd: hang qrsd1 pid 581651
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 581652) terminated by uncaught signal 9
-id 581652, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 50724
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 581651) terminated by uncaught signal 9
+id 581651, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 50820
 alarmd: bed 1 DETECTOR DOWN off
-faultd: segv beatnet pid 569361
-slm: Component 'sb-beatnet' (pid 569361) terminated by uncaught signal 11
+faultd: segv beatnet pid 569356
+slm: Component 'sb-beatnet' (pid 569356) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd4 pid 532504
-slm: Component 'sb-qrsd4' (pid 532504) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 53091
-faultd: segv qrsd4 pid 626705
-slm: Component 'sb-qrsd4' (pid 626705) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 54539
+faultd: kill qrsd4 pid 532500
+slm: Component 'sb-qrsd4' (pid 532500) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 53146
+faultd: segv qrsd4 pid 626700
+slm: Component 'sb-qrsd4' (pid 626700) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 54607
 faultd: segv ecgd pid 614422
 slm: Component 'sb-ecgd' (pid 614422) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #8
-faultd: segv qrsd1 pid 618508
-slm: Component 'sb-qrsd1' (pid 618508) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 57442
-faultd: kill qrsd2 pid 602126
-slm: Component 'sb-qrsd2' (pid 602126) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 58894
-faultd: kill qrsd4 pid 630808
-slm: Component 'sb-qrsd4' (pid 630808) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 60342
-faultd: kill beatnet pid 622612
-slm: Component 'sb-beatnet' (pid 622612) terminated by uncaught signal 9
+faultd: segv qrsd1 pid 618512
+slm: Component 'sb-qrsd1' (pid 618512) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 57514
+faultd: kill qrsd2 pid 602130
+slm: Component 'sb-qrsd2' (pid 602130) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 58963
+faultd: kill qrsd4 pid 630804
+slm: Component 'sb-qrsd4' (pid 630804) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 60411
+faultd: kill beatnet pid 622611
+slm: Component 'sb-beatnet' (pid 622611) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv ecgd pid 634897
-slm: Component 'sb-ecgd' (pid 634897) terminated by uncaught signal 11
+faultd: segv ecgd pid 634892
+slm: Component 'sb-ecgd' (pid 634892) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #9
-faultd: segv ecgd pid 655380
-slm: Component 'sb-ecgd' (pid 655380) terminated by uncaught signal 11
+faultd: segv ecgd pid 655379
+slm: Component 'sb-ecgd' (pid 655379) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #10
-faultd: segv alarmd pid 598037
-slm: Component 'sb-alarmd' (pid 598037) terminated by uncaught signal 11
+faultd: segv alarmd pid 598033
+slm: Component 'sb-alarmd' (pid 598033) terminated by uncaught signal 11
 alarmd: start #5, serving steadybeat/alarm
-faultd: kill beatnet pid 651288
-slm: Component 'sb-beatnet' (pid 651288) terminated by uncaught signal 9
+faultd: kill beatnet pid 651284
+slm: Component 'sb-beatnet' (pid 651284) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: kill qrsd1 pid 638998
 slm: Component 'sb-qrsd1' (pid 638998) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 69041
-faultd: segv qrsd4 pid 647182
-slm: Component 'sb-qrsd4' (pid 647182) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 70494
-faultd: hang qrsd2 pid 643084
+qrsd bed 1: fresh start at sample 69107
+faultd: segv qrsd4 pid 647186
+slm: Component 'sb-qrsd4' (pid 647186) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 70556
+faultd: hang qrsd2 pid 643088
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 643084) terminated by uncaught signal 9
-id 643084, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 72412
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 643088) terminated by uncaught signal 9
+id 643088, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 72547
 alarmd: bed 2 DETECTOR DOWN off
-faultd: hang qrsd1 pid 671768
+faultd: hang qrsd1 pid 671764
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 671768) terminated by uncaught signal 9
-id 671768, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 73851
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 671764) terminated by uncaught signal 9
+id 671764, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 73992
 alarmd: bed 1 DETECTOR DOWN off
-faultd: kill beatnet pid 667669
-slm: Component 'sb-beatnet' (pid 667669) terminated by uncaught signal 9
+faultd: kill beatnet pid 667665
+slm: Component 'sb-beatnet' (pid 667665) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv qrsd1 pid 684044
-slm: Component 'sb-qrsd1' (pid 684044) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 76293
-faultd: segv beatnet pid 688152
-slm: Component 'sb-beatnet' (pid 688152) terminated by uncaught signal 11
+faultd: segv qrsd1 pid 765968
+slm: Component 'sb-qrsd1' (pid 765968) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 76352
+faultd: segv beatnet pid 770068
+slm: Component 'sb-beatnet' (pid 770068) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill beatnet pid 696332
-slm: Component 'sb-beatnet' (pid 696332) terminated by uncaught signal 9
+faultd: kill beatnet pid 778256
+slm: Component 'sb-beatnet' (pid 778256) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: hang qrsd4 pid 675862
 alarmd: bed 4 DETECTOR DOWN ON
 faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 675862) terminated by uncaught signal 9
 id 675862, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 81118
+qrsd bed 4: fresh start at sample 81115
 alarmd: bed 4 DETECTOR DOWN off
-faultd: segv beatnet pid 700440
-slm: Component 'sb-beatnet' (pid 700440) terminated by uncaught signal 11
+faultd: segv beatnet pid 782356
+slm: Component 'sb-beatnet' (pid 782356) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill beatnet pid 708630
-slm: Component 'sb-beatnet' (pid 708630) terminated by uncaught signal 9
+faultd: kill beatnet pid 790550
+slm: Component 'sb-beatnet' (pid 790550) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill beatnet pid 712728
-slm: Component 'sb-beatnet' (pid 712728) terminated by uncaught signal 9
+faultd: kill beatnet pid 794644
+slm: Component 'sb-beatnet' (pid 794644) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd4 pid 704524
-slm: Component 'sb-qrsd4' (pid 704524) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 86451
-faultd: kill alarmd pid 663572
-slm: Component 'sb-alarmd' (pid 663572) terminated by uncaught signal 9
+faultd: kill qrsd4 pid 786448
+slm: Component 'sb-qrsd4' (pid 786448) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 86504
+faultd: kill alarmd pid 663571
+slm: Component 'sb-alarmd' (pid 663571) terminated by uncaught signal 9
 alarmd: start #6, serving steadybeat/alarm
-faultd: kill qrsd2 pid 679950
-slm: Component 'sb-qrsd2' (pid 679950) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 89346
-faultd: segv qrsd4 pid 720920
-slm: Component 'sb-qrsd4' (pid 720920) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 90794
-faultd: hang qrsd4 pid 733198
+faultd: kill qrsd2 pid 679954
+slm: Component 'sb-qrsd2' (pid 679954) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 89401
+faultd: segv qrsd4 pid 802836
+slm: Component 'sb-qrsd4' (pid 802836) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 90851
+faultd: hang qrsd4 pid 815122
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 733198) terminated by uncaught signal 9
-id 733198, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 92725
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 815122) terminated by uncaught signal 9
+id 815122, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 92852
 alarmd: bed 4 DETECTOR DOWN off
-faultd: segv beatnet pid 716822
-slm: Component 'sb-beatnet' (pid 716822) terminated by uncaught signal 11
+faultd: segv beatnet pid 798742
+slm: Component 'sb-beatnet' (pid 798742) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill beatnet pid 741390
-slm: Component 'sb-beatnet' (pid 741390) terminated by uncaught signal 9
+faultd: kill beatnet pid 823314
+slm: Component 'sb-beatnet' (pid 823314) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv ecgd pid 659473
-slm: Component 'sb-ecgd' (pid 659473) terminated by uncaught signal 11
+faultd: segv ecgd pid 659468
+slm: Component 'sb-ecgd' (pid 659468) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #11
-faultd: kill ecgd pid 749582
-slm: Component 'sb-ecgd' (pid 749582) terminated by uncaught signal 9
+faultd: kill ecgd pid 831506
+slm: Component 'sb-ecgd' (pid 831506) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #12
 faultd: kill qrsd3 pid 610327
 slm: Component 'sb-qrsd3' (pid 610327) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 99499
-faultd: segv alarmd pid 725004
-slm: Component 'sb-alarmd' (pid 725004) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 99542
+faultd: segv alarmd pid 806928
+slm: Component 'sb-alarmd' (pid 806928) terminated by uncaught signal 11
 alarmd: start #7, serving steadybeat/alarm
-faultd: segv qrsd2 pid 729108
-slm: Component 'sb-qrsd2' (pid 729108) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 102400
-faultd: kill qrsd4 pid 737304
-slm: Component 'sb-qrsd4' (pid 737304) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 103847
-faultd: kill beatnet pid 745494
-slm: Component 'sb-beatnet' (pid 745494) terminated by uncaught signal 9
+faultd: segv qrsd2 pid 811027
+slm: Component 'sb-qrsd2' (pid 811027) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 102439
+faultd: kill qrsd4 pid 819220
+slm: Component 'sb-qrsd4' (pid 819220) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 103888
+faultd: kill beatnet pid 827414
+slm: Component 'sb-beatnet' (pid 827414) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd4 pid 851988
+faultd: hang qrsd4 pid 851987
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 851988) terminated by uncaught signal 9
-id 851988, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 107292
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 851987) terminated by uncaught signal 9
+id 851987, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 107258
 alarmd: bed 4 DETECTOR DOWN off
 faultd: kill qrsd4 pid 860182
 slm: Component 'sb-qrsd4' (pid 860182) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 108203
-faultd: kill beatnet pid 856088
-slm: Component 'sb-beatnet' (pid 856088) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 108232
+faultd: kill beatnet pid 856084
+slm: Component 'sb-beatnet' (pid 856084) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-alarmd: bed 2 V-TACH ON (trigger sample 109795, latency 663 ms)
-alarmd: bed 2 TACHY ON (trigger sample 110185, latency 780 ms)
-faultd: kill qrsd2 pid 847884
-slm: Component 'sb-qrsd2' (pid 847884) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 111108
-faultd: segv alarmd pid 761879
-slm: Component 'sb-alarmd' (pid 761879) terminated by uncaught signal 11
+alarmd: bed 2 V-TACH ON (trigger sample 109795, latency 769 ms)
+alarmd: bed 2 TACHY ON (trigger sample 110185, latency 686 ms)
+faultd: kill qrsd2 pid 847888
+slm: Component 'sb-qrsd2' (pid 847888) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 111132
+faultd: segv alarmd pid 843799
+slm: Component 'sb-alarmd' (pid 843799) terminated by uncaught signal 11
 alarmd: start #8, serving steadybeat/alarm
-faultd: hang qrsd2 pid 872472
+faultd: hang qrsd2 pid 872468
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 872472) terminated by uncaught signal 9
-id 872472, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 114514
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 872468) terminated by uncaught signal 9
+id 872468, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 114528
 alarmd: bed 2 DETECTOR DOWN off
 alarmd: bed 2 TACHY off
 alarmd: bed 2 V-TACH off
 faultd: segv qrsd2 pid 880663
 slm: Component 'sb-qrsd2' (pid 880663) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 115461
-faultd: hang qrsd4 pid 864276
+qrsd bed 2: fresh start at sample 115478
+faultd: hang qrsd4 pid 864275
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 864276) terminated by uncaught signal 9
-id 864276, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 117322
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 864275) terminated by uncaught signal 9
+id 864275, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 117480
 alarmd: bed 4 DETECTOR DOWN off
 faultd: segv beatnet pid 868374
 slm: Component 'sb-beatnet' (pid 868374) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv qrsd1 pid 692245
-slm: Component 'sb-qrsd1' (pid 692245) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 119816
-faultd: segv qrsd2 pid 884760
-slm: Component 'sb-qrsd2' (pid 884760) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 121269
-faultd: kill ecgd pid 753681
-slm: Component 'sb-ecgd' (pid 753681) terminated by uncaught signal 9
+faultd: segv qrsd1 pid 774161
+slm: Component 'sb-qrsd1' (pid 774161) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 119824
+faultd: segv qrsd2 pid 884756
+slm: Component 'sb-qrsd2' (pid 884756) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 121272
+faultd: kill ecgd pid 835596
+slm: Component 'sb-ecgd' (pid 835596) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #13
 faultd: hang qrsd1 pid 897046
 alarmd: bed 1 DETECTOR DOWN ON
 faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 897046) terminated by uncaught signal 9
 id 897046, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 124658
+qrsd bed 1: fresh start at sample 124752
 alarmd: bed 1 DETECTOR DOWN off
 faultd: segv qrsd4 pid 888855
 slm: Component 'sb-qrsd4' (pid 888855) terminated by uncaught signal 11
 qrsd bed 4: fresh start at sample 125617
-faultd: segv beatnet pid 892948
-slm: Component 'sb-beatnet' (pid 892948) terminated by uncaught signal 11
+faultd: segv beatnet pid 892947
+slm: Component 'sb-beatnet' (pid 892947) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: kill beatnet pid 917527
 slm: Component 'sb-beatnet' (pid 917527) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: kill qrsd4 pid 913430
 slm: Component 'sb-qrsd4' (pid 913430) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 129971
-faultd: kill alarmd pid 876556
-slm: Component 'sb-alarmd' (pid 876556) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 129963
+faultd: kill alarmd pid 876560
+slm: Component 'sb-alarmd' (pid 876560) terminated by uncaught signal 9
 alarmd: start #9, serving steadybeat/alarm
-faultd: kill beatnet pid 921620
-slm: Component 'sb-beatnet' (pid 921620) terminated by uncaught signal 9
+faultd: kill beatnet pid 921619
+slm: Component 'sb-beatnet' (pid 921619) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill beatnet pid 933900
-slm: Component 'sb-beatnet' (pid 933900) terminated by uncaught signal 9
+faultd: kill beatnet pid 933904
+slm: Component 'sb-beatnet' (pid 933904) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: segv qrsd4 pid 925719
 slm: Component 'sb-qrsd4' (pid 925719) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 135772
-faultd: segv ecgd pid 905240
-slm: Component 'sb-ecgd' (pid 905240) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 135758
+faultd: segv ecgd pid 905236
+slm: Component 'sb-ecgd' (pid 905236) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #14
-faultd: hang qrsd3 pid 757774
+faultd: hang qrsd3 pid 839698
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 757774) terminated by uncaught signal 9
-id 757774, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 139196
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 839698) terminated by uncaught signal 9
+id 839698, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 139192
 alarmd: bed 3 DETECTOR DOWN off
-faultd: hang qrsd1 pid 909329
+faultd: hang qrsd1 pid 909324
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 909329) terminated by uncaught signal 9
-id 909329, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 140571
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 909324) terminated by uncaught signal 9
+id 909324, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 140631
 alarmd: bed 1 DETECTOR DOWN off
-faultd: hang qrsd2 pid 901141
+faultd: hang qrsd2 pid 901137
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 901141) terminated by uncaught signal 9
-id 901141, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 142011
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 901137) terminated by uncaught signal 9
+id 901137, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 142000
 alarmd: bed 2 DETECTOR DOWN off
-faultd: segv beatnet pid 938004
-slm: Component 'sb-beatnet' (pid 938004) terminated by uncaught signal 11
+faultd: segv beatnet pid 938003
+slm: Component 'sb-beatnet' (pid 938003) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd2 pid 958481
+faultd: hang qrsd2 pid 958476
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 958481) terminated by uncaught signal 9
-id 958481, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 145036
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 958476) terminated by uncaught signal 9
+id 958476, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 144951
 alarmd: bed 2 DETECTOR DOWN off
 faultd: segv ecgd pid 946199
 slm: Component 'sb-ecgd' (pid 946199) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #15
-alarmd: bed 2 TACHY ON (trigger sample 146307, latency 671 ms)
-faultd: kill beatnet pid 962581
-slm: Component 'sb-beatnet' (pid 962581) terminated by uncaught signal 9
+alarmd: bed 2 TACHY ON (trigger sample 146307, latency 635 ms)
+faultd: kill beatnet pid 962577
+slm: Component 'sb-beatnet' (pid 962577) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd1 pid 954382
-slm: Component 'sb-qrsd1' (pid 954382) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 148823
+faultd: kill qrsd1 pid 954386
+slm: Component 'sb-qrsd1' (pid 954386) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 148791
 faultd: segv alarmd pid 929814
 slm: Component 'sb-alarmd' (pid 929814) terminated by uncaught signal 11
 alarmd: start #10, serving steadybeat/alarm
@@ -438,1236 +436,1230 @@ alarmd: bed 2 TACHY off
 faultd: segv beatnet pid 974871
 slm: Component 'sb-beatnet' (pid 974871) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill alarmd pid 983054
-slm: Component 'sb-alarmd' (pid 983054) terminated by uncaught signal 9
+faultd: kill alarmd pid 983058
+slm: Component 'sb-alarmd' (pid 983058) terminated by uncaught signal 9
 alarmd: start #11, serving steadybeat/alarm
 faultd: kill beatnet pid 987158
 slm: Component 'sb-beatnet' (pid 987158) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd2 pid 966676
+faultd: hang qrsd2 pid 966675
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 966676) terminated by uncaught signal 9
-id 966676, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 156561
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 966675) terminated by uncaught signal 9
+id 966675, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 156525
 alarmd: bed 2 DETECTOR DOWN off
-faultd: segv beatnet pid 995342
-slm: Component 'sb-beatnet' (pid 995342) terminated by uncaught signal 11
+faultd: segv beatnet pid 995346
+slm: Component 'sb-beatnet' (pid 995346) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv ecgd pid 970769
-slm: Component 'sb-ecgd' (pid 970769) terminated by uncaught signal 11
+faultd: segv ecgd pid 970764
+slm: Component 'sb-ecgd' (pid 970764) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #16
-faultd: kill qrsd3 pid 950296
-slm: Component 'sb-qrsd3' (pid 950296) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 160431
-faultd: hang qrsd3 pid 1011729
+faultd: kill qrsd3 pid 950292
+slm: Component 'sb-qrsd3' (pid 950292) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 160383
+faultd: hang qrsd3 pid 1011724
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1011729) terminated by uncaught signal 9
-id 1011729, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 162398
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1011724) terminated by uncaught signal 9
+id 1011724, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 162428
 alarmd: bed 3 DETECTOR DOWN off
-faultd: segv ecgd pid 1007630
-slm: Component 'sb-ecgd' (pid 1007630) terminated by uncaught signal 11
+faultd: segv ecgd pid 1007634
+slm: Component 'sb-ecgd' (pid 1007634) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #17
 faultd: kill alarmd pid 991255
 slm: Component 'sb-alarmd' (pid 991255) terminated by uncaught signal 9
 alarmd: start #12, serving steadybeat/alarm
-faultd: segv qrsd1 pid 978965
-slm: Component 'sb-qrsd1' (pid 978965) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 166235
-faultd: kill beatnet pid 1003540
-slm: Component 'sb-beatnet' (pid 1003540) terminated by uncaught signal 9
+faultd: segv qrsd1 pid 978961
+slm: Component 'sb-qrsd1' (pid 978961) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 166178
+faultd: kill beatnet pid 1003539
+slm: Component 'sb-beatnet' (pid 1003539) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd4 pid 942092
-slm: Component 'sb-qrsd4' (pid 942092) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 169140
-faultd: kill qrsd4 pid 1036308
-slm: Component 'sb-qrsd4' (pid 1036308) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 170593
-faultd: kill ecgd pid 1019921
-slm: Component 'sb-ecgd' (pid 1019921) terminated by uncaught signal 9
+faultd: kill qrsd4 pid 942096
+slm: Component 'sb-qrsd4' (pid 942096) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 169076
+faultd: kill qrsd4 pid 1036307
+slm: Component 'sb-qrsd4' (pid 1036307) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 170525
+faultd: kill ecgd pid 1019916
+slm: Component 'sb-ecgd' (pid 1019916) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #18
-faultd: kill beatnet pid 1032213
-slm: Component 'sb-beatnet' (pid 1032213) terminated by uncaught signal 9
+faultd: kill beatnet pid 1032209
+slm: Component 'sb-beatnet' (pid 1032209) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: segv qrsd1 pid 1028119
 slm: Component 'sb-qrsd1' (pid 1028119) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 174940
-faultd: segv alarmd pid 1024014
-slm: Component 'sb-alarmd' (pid 1024014) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 174875
+faultd: segv alarmd pid 1024018
+slm: Component 'sb-alarmd' (pid 1024018) terminated by uncaught signal 11
 alarmd: start #13, serving steadybeat/alarm
-faultd: kill ecgd pid 1044500
-slm: Component 'sb-ecgd' (pid 1044500) terminated by uncaught signal 9
+faultd: kill ecgd pid 1044499
+slm: Component 'sb-ecgd' (pid 1044499) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #19
 faultd: kill alarmd pid 1056791
 slm: Component 'sb-alarmd' (pid 1056791) terminated by uncaught signal 9
 alarmd: start #14, serving steadybeat/alarm
-faultd: kill ecgd pid 1060878
-slm: Component 'sb-ecgd' (pid 1060878) terminated by uncaught signal 9
+faultd: kill ecgd pid 1060882
+slm: Component 'sb-ecgd' (pid 1060882) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #20
-faultd: segv qrsd4 pid 1040396
-slm: Component 'sb-qrsd4' (pid 1040396) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 182186
-faultd: hang qrsd4 pid 1073166
+faultd: segv qrsd4 pid 1040400
+slm: Component 'sb-qrsd4' (pid 1040400) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 182120
+faultd: hang qrsd4 pid 1073170
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1073166) terminated by uncaught signal 9
-id 1073166, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 184115
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1073170) terminated by uncaught signal 9
+id 1073170, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 184123
 alarmd: bed 4 DETECTOR DOWN off
-faultd: kill qrsd1 pid 1052693
-slm: Component 'sb-qrsd1' (pid 1052693) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 185081
-faultd: segv qrsd4 pid 1077260
-slm: Component 'sb-qrsd4' (pid 1077260) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 186529
+faultd: kill qrsd1 pid 1052689
+slm: Component 'sb-qrsd1' (pid 1052689) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 185016
+faultd: segv qrsd4 pid 1077264
+slm: Component 'sb-qrsd4' (pid 1077264) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 186465
 faultd: kill ecgd pid 1069079
 slm: Component 'sb-ecgd' (pid 1069079) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #21
-faultd: kill alarmd pid 1064980
-slm: Component 'sb-alarmd' (pid 1064980) terminated by uncaught signal 9
+faultd: kill alarmd pid 1064979
+slm: Component 'sb-alarmd' (pid 1064979) terminated by uncaught signal 9
 alarmd: start #15, serving steadybeat/alarm
-faultd: segv ecgd pid 1089548
-slm: Component 'sb-ecgd' (pid 1089548) terminated by uncaught signal 11
+faultd: segv ecgd pid 1089552
+slm: Component 'sb-ecgd' (pid 1089552) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #22
-faultd: segv qrsd1 pid 1081358
-slm: Component 'sb-qrsd1' (pid 1081358) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 192332
-faultd: segv beatnet pid 1048593
-slm: Component 'sb-beatnet' (pid 1048593) terminated by uncaught signal 11
+faultd: segv qrsd1 pid 1081362
+slm: Component 'sb-qrsd1' (pid 1081362) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 192261
+faultd: segv beatnet pid 1048588
+slm: Component 'sb-beatnet' (pid 1048588) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv qrsd4 pid 1085461
-slm: Component 'sb-qrsd4' (pid 1085461) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 195238
-faultd: kill ecgd pid 1097748
-slm: Component 'sb-ecgd' (pid 1097748) terminated by uncaught signal 9
+faultd: segv qrsd4 pid 1085457
+slm: Component 'sb-qrsd4' (pid 1085457) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 195161
+faultd: kill ecgd pid 1097747
+slm: Component 'sb-ecgd' (pid 1097747) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #23
-faultd: hang qrsd3 pid 1015832
+faultd: hang qrsd3 pid 1015828
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1015832) terminated by uncaught signal 9
-id 1015832, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 198649
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1015828) terminated by uncaught signal 9
+id 1015828, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 198580
 alarmd: bed 3 DETECTOR DOWN off
 faultd: kill alarmd pid 1093655
 slm: Component 'sb-alarmd' (pid 1093655) terminated by uncaught signal 9
 alarmd: start #16, serving steadybeat/alarm
-faultd: hang qrsd4 pid 1110033
+faultd: hang qrsd4 pid 1110028
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1110033) terminated by uncaught signal 9
-id 1110033, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 201606
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1110028) terminated by uncaught signal 9
+id 1110028, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 201457
 alarmd: bed 4 DETECTOR DOWN off
 faultd: segv qrsd2 pid 999446
 slm: Component 'sb-qrsd2' (pid 999446) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 202483
+qrsd bed 2: fresh start at sample 202407
 faultd: hang qrsd4 pid 1126423
 alarmd: bed 4 DETECTOR DOWN ON
 faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1126423) terminated by uncaught signal 9
 id 1126423, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 204418
+qrsd bed 4: fresh start at sample 204409
 alarmd: bed 4 DETECTOR DOWN off
-faultd: hang qrsd1 pid 1101836
+faultd: hang qrsd1 pid 1101840
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 1101836) terminated by uncaught signal 9
-id 1101836, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 205929
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 1101840) terminated by uncaught signal 9
+id 1101840, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 205848
 alarmd: bed 1 DETECTOR DOWN off
-faultd: segv beatnet pid 1105934
-slm: Component 'sb-beatnet' (pid 1105934) terminated by uncaught signal 11
+faultd: segv beatnet pid 1105938
+slm: Component 'sb-beatnet' (pid 1105938) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill alarmd pid 1122328
-slm: Component 'sb-alarmd' (pid 1122328) terminated by uncaught signal 9
+faultd: kill alarmd pid 1122324
+slm: Component 'sb-alarmd' (pid 1122324) terminated by uncaught signal 9
 alarmd: start #17, serving steadybeat/alarm
-faultd: segv alarmd pid 1146894
-slm: Component 'sb-alarmd' (pid 1146894) terminated by uncaught signal 11
+faultd: segv alarmd pid 1146898
+slm: Component 'sb-alarmd' (pid 1146898) terminated by uncaught signal 11
 alarmd: start #18, serving steadybeat/alarm
-faultd: segv ecgd pid 1114133
-slm: Component 'sb-ecgd' (pid 1114133) terminated by uncaught signal 11
+faultd: segv ecgd pid 1114129
+slm: Component 'sb-ecgd' (pid 1114129) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #24
-faultd: segv qrsd2 pid 1130513
-slm: Component 'sb-qrsd2' (pid 1130513) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 212633
+faultd: segv qrsd2 pid 1130508
+slm: Component 'sb-qrsd2' (pid 1130508) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 212553
 faultd: kill qrsd1 pid 1138711
 slm: Component 'sb-qrsd1' (pid 1138711) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 214086
-faultd: segv alarmd pid 1151000
-slm: Component 'sb-alarmd' (pid 1151000) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 214004
+faultd: segv alarmd pid 1150996
+slm: Component 'sb-alarmd' (pid 1150996) terminated by uncaught signal 11
 alarmd: start #19, serving steadybeat/alarm
 faultd: segv alarmd pid 1167383
 slm: Component 'sb-alarmd' (pid 1167383) terminated by uncaught signal 11
 alarmd: start #20, serving steadybeat/alarm
-faultd: kill beatnet pid 1142796
-slm: Component 'sb-beatnet' (pid 1142796) terminated by uncaught signal 9
+faultd: kill beatnet pid 1142800
+slm: Component 'sb-beatnet' (pid 1142800) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: segv qrsd4 pid 1134614
 slm: Component 'sb-qrsd4' (pid 1134614) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 219880
+qrsd bed 4: fresh start at sample 219798
 faultd: kill beatnet pid 1175575
 slm: Component 'sb-beatnet' (pid 1175575) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd1 pid 1163281
+faultd: hang qrsd1 pid 1163276
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 1163281) terminated by uncaught signal 9
-id 1163281, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 223324
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 1163276) terminated by uncaught signal 9
+id 1163276, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 223171
 alarmd: bed 1 DETECTOR DOWN off
-faultd: segv alarmd pid 1171480
-slm: Component 'sb-alarmd' (pid 1171480) terminated by uncaught signal 11
+faultd: segv alarmd pid 1171476
+slm: Component 'sb-alarmd' (pid 1171476) terminated by uncaught signal 11
 alarmd: start #21, serving steadybeat/alarm
-faultd: hang qrsd2 pid 1159189
+faultd: hang qrsd2 pid 1159185
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1159189) terminated by uncaught signal 9
-id 1159189, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 226184
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1159185) terminated by uncaught signal 9
+id 1159185, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 226170
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill ecgd pid 1155086
-slm: Component 'sb-ecgd' (pid 1155086) terminated by uncaught signal 9
+faultd: kill ecgd pid 1155090
+slm: Component 'sb-ecgd' (pid 1155090) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #25
 faultd: kill qrsd1 pid 1187863
 slm: Component 'sb-qrsd1' (pid 1187863) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 228585
-faultd: segv qrsd3 pid 1118228
-slm: Component 'sb-qrsd3' (pid 1118228) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 230039
+qrsd bed 1: fresh start at sample 228492
+faultd: segv qrsd3 pid 1118227
+slm: Component 'sb-qrsd3' (pid 1118227) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 229941
 faultd: hang qrsd3 pid 1208343
-alarmd: bed 2 TACHY ON (trigger sample 231265, latency 889 ms)
+alarmd: bed 2 TACHY ON (trigger sample 231265, latency 848 ms)
 alarmd: bed 3 DETECTOR DOWN ON
 faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1208343) terminated by uncaught signal 9
 id 1208343, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 232096
+qrsd bed 3: fresh start at sample 231862
 alarmd: bed 3 DETECTOR DOWN off
-faultd: kill ecgd pid 1200149
-slm: Component 'sb-ecgd' (pid 1200149) terminated by uncaught signal 9
+faultd: kill ecgd pid 1200145
+slm: Component 'sb-ecgd' (pid 1200145) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #26
-faultd: kill qrsd4 pid 1179660
-slm: Component 'sb-qrsd4' (pid 1179660) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 234391
+faultd: kill qrsd4 pid 1179664
+slm: Component 'sb-qrsd4' (pid 1179664) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 234288
 alarmd: bed 2 TACHY off
-faultd: segv qrsd3 pid 1212436
-slm: Component 'sb-qrsd3' (pid 1212436) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 235845
-faultd: kill qrsd3 pid 1306636
-slm: Component 'sb-qrsd3' (pid 1306636) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 237295
+faultd: segv qrsd3 pid 1212435
+slm: Component 'sb-qrsd3' (pid 1212435) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 235738
+faultd: kill qrsd3 pid 1224720
+slm: Component 'sb-qrsd3' (pid 1224720) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 237187
 faultd: segv ecgd pid 1216535
 slm: Component 'sb-ecgd' (pid 1216535) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #27
-faultd: kill qrsd3 pid 1310740
-slm: Component 'sb-qrsd3' (pid 1310740) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 240198
+faultd: kill qrsd3 pid 1228819
+slm: Component 'sb-qrsd3' (pid 1228819) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 240085
 faultd: segv beatnet pid 1183766
 slm: Component 'sb-beatnet' (pid 1183766) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill ecgd pid 1314828
-slm: Component 'sb-ecgd' (pid 1314828) terminated by uncaught signal 9
+faultd: kill ecgd pid 1232912
+slm: Component 'sb-ecgd' (pid 1232912) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #28
-faultd: kill beatnet pid 1323028
-slm: Component 'sb-beatnet' (pid 1323028) terminated by uncaught signal 9
+faultd: kill beatnet pid 1241107
+slm: Component 'sb-beatnet' (pid 1241107) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd2 pid 1196056
+faultd: hang qrsd2 pid 1196052
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1196056) terminated by uncaught signal 9
-id 1196056, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 246568
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1196052) terminated by uncaught signal 9
+id 1196052, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 246401
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill qrsd1 pid 1204238
-slm: Component 'sb-qrsd1' (pid 1204238) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 247449
-faultd: hang qrsd4 pid 1220629
+faultd: kill qrsd1 pid 1204242
+slm: Component 'sb-qrsd1' (pid 1204242) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 247331
+faultd: hang qrsd4 pid 1220625
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1220629) terminated by uncaught signal 9
-id 1220629, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 249448
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1220625) terminated by uncaught signal 9
+id 1220625, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 249281
 alarmd: bed 4 DETECTOR DOWN off
-faultd: hang qrsd2 pid 1335316
+faultd: hang qrsd2 pid 1253395
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1335316) terminated by uncaught signal 9
-id 1335316, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 250880
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1253395) terminated by uncaught signal 9
+id 1253395, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 250794
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill ecgd pid 1327126
-slm: Component 'sb-ecgd' (pid 1327126) terminated by uncaught signal 9
+faultd: kill ecgd pid 1245206
+slm: Component 'sb-ecgd' (pid 1245206) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #29
-faultd: hang qrsd3 pid 1318935
+faultd: hang qrsd3 pid 1237015
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1318935) terminated by uncaught signal 9
-id 1318935, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 253840
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1237015) terminated by uncaught signal 9
+id 1237015, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 253673
 alarmd: bed 3 DETECTOR DOWN off
-faultd: hang qrsd1 pid 1339416
+faultd: hang qrsd1 pid 1257492
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 1339416) terminated by uncaught signal 9
-id 1339416, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 255201
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 1257492) terminated by uncaught signal 9
+id 1257492, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 255042
 alarmd: bed 1 DETECTOR DOWN off
-faultd: kill qrsd1 pid 1359895
-slm: Component 'sb-qrsd1' (pid 1359895) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 256143
-faultd: hang qrsd3 pid 1355798
+faultd: kill qrsd1 pid 1277975
+slm: Component 'sb-qrsd1' (pid 1277975) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 256024
+faultd: hang qrsd3 pid 1273878
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1355798) terminated by uncaught signal 9
-id 1355798, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 258087
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1273878) terminated by uncaught signal 9
+id 1273878, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 257920
 alarmd: bed 3 DETECTOR DOWN off
-faultd: hang qrsd3 pid 1368087
+faultd: hang qrsd3 pid 1286167
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1368087) terminated by uncaught signal 9
-id 1368087, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 259599
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1286167) terminated by uncaught signal 9
+id 1286167, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 259361
 alarmd: bed 3 DETECTOR DOWN off
-faultd: segv qrsd2 pid 1347605
-slm: Component 'sb-qrsd2' (pid 1347605) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 260495
-faultd: segv qrsd4 pid 1343502
-slm: Component 'sb-qrsd4' (pid 1343502) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 261948
-faultd: kill beatnet pid 1331212
-slm: Component 'sb-beatnet' (pid 1331212) terminated by uncaught signal 9
+faultd: segv qrsd2 pid 1265681
+slm: Component 'sb-qrsd2' (pid 1265681) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 260367
+faultd: segv qrsd4 pid 1261586
+slm: Component 'sb-qrsd4' (pid 1261586) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 261816
+faultd: kill beatnet pid 1249296
+slm: Component 'sb-beatnet' (pid 1249296) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd1 pid 1363992
-slm: Component 'sb-qrsd1' (pid 1363992) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 264856
-faultd: hang qrsd3 pid 1372182
+faultd: kill qrsd1 pid 1282068
+slm: Component 'sb-qrsd1' (pid 1282068) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 264714
+faultd: hang qrsd3 pid 1290262
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1372182) terminated by uncaught signal 9
-id 1372182, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 266871
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1290262) terminated by uncaught signal 9
+id 1290262, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 266707
 alarmd: bed 3 DETECTOR DOWN off
-alarmd: bed 2 V-TACH ON (trigger sample 267255, latency 1026 ms)
-faultd: segv alarmd pid 1191953
-slm: Component 'sb-alarmd' (pid 1191953) terminated by uncaught signal 11
+faultd: segv alarmd pid 1191948
+slm: Component 'sb-alarmd' (pid 1191948) terminated by uncaught signal 11
 alarmd: start #22, serving steadybeat/alarm
-alarmd: bed 2 TACHY ON (trigger sample 267759, latency 626 ms)
-faultd: kill qrsd3 pid 1392664
-slm: Component 'sb-qrsd3' (pid 1392664) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 269208
-faultd: hang qrsd4 pid 1380373
+alarmd: bed 2 V-TACH ON (trigger sample 267255, latency 1070 ms)
+alarmd: bed 2 TACHY ON (trigger sample 267759, latency 670 ms)
+faultd: kill qrsd3 pid 1310740
+slm: Component 'sb-qrsd3' (pid 1310740) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 269062
+faultd: hang qrsd4 pid 1298449
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1380373) terminated by uncaught signal 9
-id 1380373, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 271072
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1298449) terminated by uncaught signal 9
+id 1298449, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 271001
 alarmd: bed 4 DETECTOR DOWN off
 alarmd: bed 2 V-TACH off
 alarmd: bed 2 TACHY off
-faultd: segv alarmd pid 1396758
-slm: Component 'sb-alarmd' (pid 1396758) terminated by uncaught signal 11
+faultd: segv alarmd pid 1314838
+slm: Component 'sb-alarmd' (pid 1314838) terminated by uncaught signal 11
 alarmd: start #23, serving steadybeat/alarm
-faultd: segv ecgd pid 1351700
-slm: Component 'sb-ecgd' (pid 1351700) terminated by uncaught signal 11
+faultd: segv ecgd pid 1269779
+slm: Component 'sb-ecgd' (pid 1269779) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #30
-alarmd: bed 2 V-TACH ON (trigger sample 273282, latency 1085 ms)
-faultd: kill ecgd pid 1413142
-slm: Component 'sb-ecgd' (pid 1413142) terminated by uncaught signal 9
+alarmd: bed 2 V-TACH ON (trigger sample 273282, latency 928 ms)
+faultd: kill ecgd pid 1331222
+slm: Component 'sb-ecgd' (pid 1331222) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #31
-faultd: segv beatnet pid 1384462
-slm: Component 'sb-beatnet' (pid 1384462) terminated by uncaught signal 11
+faultd: segv beatnet pid 1302546
+slm: Component 'sb-beatnet' (pid 1302546) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd3 pid 1400849
-slm: Component 'sb-qrsd3' (pid 1400849) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 277909
+faultd: kill qrsd3 pid 1318924
+slm: Component 'sb-qrsd3' (pid 1318924) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 277763
 alarmd: bed 2 V-TACH off
-faultd: kill alarmd pid 1409045
-slm: Component 'sb-alarmd' (pid 1409045) terminated by uncaught signal 9
+faultd: kill alarmd pid 1327121
+slm: Component 'sb-alarmd' (pid 1327121) terminated by uncaught signal 9
 alarmd: start #24, serving steadybeat/alarm
-faultd: kill beatnet pid 1421334
-slm: Component 'sb-beatnet' (pid 1421334) terminated by uncaught signal 9
+faultd: kill beatnet pid 1339414
+slm: Component 'sb-beatnet' (pid 1339414) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd2 pid 1376279
+faultd: hang qrsd2 pid 1294359
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1376279) terminated by uncaught signal 9
-id 1376279, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 282833
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1294359) terminated by uncaught signal 9
+id 1294359, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 282677
 alarmd: bed 2 DETECTOR DOWN off
-faultd: segv qrsd3 pid 1425422
-slm: Component 'sb-qrsd3' (pid 1425422) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 283716
-alarmd: bed 2 TACHY ON (trigger sample 283883, latency 887 ms)
-faultd: segv alarmd pid 1429521
-slm: Component 'sb-alarmd' (pid 1429521) terminated by uncaught signal 11
+faultd: segv qrsd3 pid 1343506
+slm: Component 'sb-qrsd3' (pid 1343506) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 283566
+faultd: segv alarmd pid 1347596
+slm: Component 'sb-alarmd' (pid 1347596) terminated by uncaught signal 11
 alarmd: start #25, serving steadybeat/alarm
-faultd: segv qrsd2 pid 1437718
-slm: Component 'sb-qrsd2' (pid 1437718) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 286619
-alarmd: bed 2 TACHY off
-faultd: segv beatnet pid 1433621
-slm: Component 'sb-beatnet' (pid 1433621) terminated by uncaught signal 11
+faultd: segv qrsd2 pid 1355798
+slm: Component 'sb-qrsd2' (pid 1355798) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 286463
+alarmd: bed 2 TACHY ON (trigger sample 286816, latency 1024 ms)
+faultd: segv beatnet pid 1351697
+slm: Component 'sb-beatnet' (pid 1351697) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd3 pid 1441815
+faultd: hang qrsd3 pid 1359895
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1441815) terminated by uncaught signal 9
-id 1441815, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 289994
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1359895) terminated by uncaught signal 9
+id 1359895, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 289841
 alarmd: bed 3 DETECTOR DOWN off
-faultd: kill qrsd3 pid 1458197
-slm: Component 'sb-qrsd3' (pid 1458197) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 290968
+faultd: kill qrsd3 pid 1458193
+slm: Component 'sb-qrsd3' (pid 1458193) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 290809
+alarmd: bed 2 TACHY off
 faultd: kill qrsd3 pid 1462295
 slm: Component 'sb-qrsd3' (pid 1462295) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 292425
-faultd: kill qrsd1 pid 1388556
-slm: Component 'sb-qrsd1' (pid 1388556) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 293877
-faultd: kill qrsd3 pid 1466389
-slm: Component 'sb-qrsd3' (pid 1466389) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 295331
-faultd: kill alarmd pid 1445902
-slm: Component 'sb-alarmd' (pid 1445902) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 292257
+faultd: kill qrsd1 pid 1306640
+slm: Component 'sb-qrsd1' (pid 1306640) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 293706
+faultd: kill qrsd3 pid 1466385
+slm: Component 'sb-qrsd3' (pid 1466385) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 295154
+faultd: kill alarmd pid 1363986
+slm: Component 'sb-alarmd' (pid 1363986) terminated by uncaught signal 9
 alarmd: start #26, serving steadybeat/alarm
-faultd: kill qrsd2 pid 1450001
-slm: Component 'sb-qrsd2' (pid 1450001) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 298226
-alarmd: bed 2 TACHY ON (trigger sample 298816, latency 964 ms)
-faultd: segv ecgd pid 1417236
-slm: Component 'sb-ecgd' (pid 1417236) terminated by uncaught signal 11
+faultd: kill qrsd2 pid 1449996
+slm: Component 'sb-qrsd2' (pid 1449996) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 298051
+faultd: segv ecgd pid 1335315
+slm: Component 'sb-ecgd' (pid 1335315) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #32
-faultd: segv alarmd pid 1478677
-slm: Component 'sb-alarmd' (pid 1478677) terminated by uncaught signal 11
+faultd: segv alarmd pid 1478673
+slm: Component 'sb-alarmd' (pid 1478673) terminated by uncaught signal 11
 alarmd: start #27, serving steadybeat/alarm
-faultd: segv alarmd pid 1490964
-slm: Component 'sb-alarmd' (pid 1490964) terminated by uncaught signal 11
+faultd: segv alarmd pid 1490963
+slm: Component 'sb-alarmd' (pid 1490963) terminated by uncaught signal 11
 alarmd: start #28, serving steadybeat/alarm
-alarmd: bed 2 TACHY off
 faultd: kill beatnet pid 1454102
 slm: Component 'sb-beatnet' (pid 1454102) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv qrsd3 pid 1474572
-slm: Component 'sb-qrsd3' (pid 1474572) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 305480
-faultd: segv beatnet pid 1499156
-slm: Component 'sb-beatnet' (pid 1499156) terminated by uncaught signal 11
+faultd: segv qrsd3 pid 1474576
+slm: Component 'sb-qrsd3' (pid 1474576) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 305298
+faultd: segv beatnet pid 1499155
+slm: Component 'sb-beatnet' (pid 1499155) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: segv qrsd3 pid 1503254
 slm: Component 'sb-qrsd3' (pid 1503254) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 308378
-faultd: segv ecgd pid 1486865
-slm: Component 'sb-ecgd' (pid 1486865) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 308195
+faultd: segv ecgd pid 1486860
+slm: Component 'sb-ecgd' (pid 1486860) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #33
-faultd: kill alarmd pid 1495061
-slm: Component 'sb-alarmd' (pid 1495061) terminated by uncaught signal 9
+faultd: kill alarmd pid 1495057
+slm: Component 'sb-alarmd' (pid 1495057) terminated by uncaught signal 9
 alarmd: start #29, serving steadybeat/alarm
-faultd: segv beatnet pid 1507340
-slm: Component 'sb-beatnet' (pid 1507340) terminated by uncaught signal 11
+faultd: segv beatnet pid 1507344
+slm: Component 'sb-beatnet' (pid 1507344) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: kill ecgd pid 1515542
 slm: Component 'sb-ecgd' (pid 1515542) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #34
-faultd: segv ecgd pid 1527820
-slm: Component 'sb-ecgd' (pid 1527820) terminated by uncaught signal 11
+faultd: segv ecgd pid 1527824
+slm: Component 'sb-ecgd' (pid 1527824) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #35
-faultd: segv beatnet pid 1523733
-slm: Component 'sb-beatnet' (pid 1523733) terminated by uncaught signal 11
+faultd: segv beatnet pid 1523729
+slm: Component 'sb-beatnet' (pid 1523729) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: segv qrsd1 pid 1470487
 slm: Component 'sb-qrsd1' (pid 1470487) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 318536
-faultd: segv qrsd1 pid 1540117
-slm: Component 'sb-qrsd1' (pid 1540117) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 319985
-faultd: kill qrsd3 pid 1511444
-slm: Component 'sb-qrsd3' (pid 1511444) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 321433
-faultd: segv qrsd2 pid 1482766
-slm: Component 'sb-qrsd2' (pid 1482766) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 322886
+qrsd bed 1: fresh start at sample 318336
+faultd: segv qrsd1 pid 1540113
+slm: Component 'sb-qrsd1' (pid 1540113) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 319785
+faultd: kill qrsd3 pid 1511443
+slm: Component 'sb-qrsd3' (pid 1511443) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 321233
+faultd: segv qrsd2 pid 1482770
+slm: Component 'sb-qrsd2' (pid 1482770) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 322682
 faultd: kill ecgd pid 1531926
 slm: Component 'sb-ecgd' (pid 1531926) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #36
-faultd: segv ecgd pid 1556494
-slm: Component 'sb-ecgd' (pid 1556494) terminated by uncaught signal 11
+faultd: segv ecgd pid 1556498
+slm: Component 'sb-ecgd' (pid 1556498) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #37
-faultd: kill beatnet pid 1536012
-slm: Component 'sb-beatnet' (pid 1536012) terminated by uncaught signal 9
+faultd: kill beatnet pid 1536016
+slm: Component 'sb-beatnet' (pid 1536016) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd4 pid 1404952
-slm: Component 'sb-qrsd4' (pid 1404952) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 328689
-faultd: kill alarmd pid 1519633
-slm: Component 'sb-alarmd' (pid 1519633) terminated by uncaught signal 9
+faultd: kill qrsd4 pid 1323028
+slm: Component 'sb-qrsd4' (pid 1323028) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 328476
+faultd: kill alarmd pid 1519628
+slm: Component 'sb-alarmd' (pid 1519628) terminated by uncaught signal 9
 alarmd: start #30, serving steadybeat/alarm
-alarmd: bed 2 TACHY ON (trigger sample 330116, latency 1320 ms)
+alarmd: bed 2 TACHY ON (trigger sample 330116, latency 1352 ms)
 faultd: segv qrsd1 pid 1544215
 slm: Component 'sb-qrsd1' (pid 1544215) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 331596
-faultd: segv beatnet pid 1564686
-slm: Component 'sb-beatnet' (pid 1564686) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 331372
+faultd: segv beatnet pid 1564690
+slm: Component 'sb-beatnet' (pid 1564690) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
 alarmd: bed 2 TACHY off
 faultd: segv ecgd pid 1560598
 slm: Component 'sb-ecgd' (pid 1560598) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #38
-faultd: kill ecgd pid 1585166
-slm: Component 'sb-ecgd' (pid 1585166) terminated by uncaught signal 9
+faultd: kill ecgd pid 1585170
+slm: Component 'sb-ecgd' (pid 1585170) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #39
 faultd: segv beatnet pid 1581079
 slm: Component 'sb-beatnet' (pid 1581079) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd1 pid 1576977
-slm: Component 'sb-qrsd1' (pid 1576977) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 338853
-faultd: kill beatnet pid 1593358
-slm: Component 'sb-beatnet' (pid 1593358) terminated by uncaught signal 9
+faultd: kill qrsd1 pid 1576972
+slm: Component 'sb-qrsd1' (pid 1576972) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 338615
+faultd: kill beatnet pid 1593362
+slm: Component 'sb-beatnet' (pid 1593362) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: segv qrsd1 pid 1597463
 slm: Component 'sb-qrsd1' (pid 1597463) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 341758
-faultd: segv beatnet pid 1601553
-slm: Component 'sb-beatnet' (pid 1601553) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 341512
+faultd: segv beatnet pid 1601548
+slm: Component 'sb-beatnet' (pid 1601548) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill alarmd pid 1572888
-slm: Component 'sb-alarmd' (pid 1572888) terminated by uncaught signal 9
+faultd: kill alarmd pid 1572884
+slm: Component 'sb-alarmd' (pid 1572884) terminated by uncaught signal 9
 alarmd: start #31, serving steadybeat/alarm
-faultd: kill qrsd4 pid 1568780
-slm: Component 'sb-qrsd4' (pid 1568780) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 346109
+faultd: kill qrsd4 pid 1568784
+slm: Component 'sb-qrsd4' (pid 1568784) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 345861
 faultd: segv ecgd pid 1589270
 slm: Component 'sb-ecgd' (pid 1589270) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #40
-faultd: segv ecgd pid 1622028
-slm: Component 'sb-ecgd' (pid 1622028) terminated by uncaught signal 11
+faultd: segv ecgd pid 1622032
+slm: Component 'sb-ecgd' (pid 1622032) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #41
-faultd: kill qrsd1 pid 1605646
-slm: Component 'sb-qrsd1' (pid 1605646) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 350455
-faultd: hang qrsd1 pid 1630220
+faultd: kill qrsd1 pid 1605650
+slm: Component 'sb-qrsd1' (pid 1605650) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 350207
+faultd: hang qrsd1 pid 1630224
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 1630220) terminated by uncaught signal 9
-id 1630220, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 352517
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 1630224) terminated by uncaught signal 9
+id 1630224, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 352191
 alarmd: bed 1 DETECTOR DOWN off
-faultd: segv alarmd pid 1613841
-slm: Component 'sb-alarmd' (pid 1613841) terminated by uncaught signal 11
+faultd: segv alarmd pid 1613836
+slm: Component 'sb-alarmd' (pid 1613836) terminated by uncaught signal 11
 alarmd: start #32, serving steadybeat/alarm
 faultd: segv ecgd pid 1626134
 slm: Component 'sb-ecgd' (pid 1626134) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #42
-faultd: segv ecgd pid 1642513
-slm: Component 'sb-ecgd' (pid 1642513) terminated by uncaught signal 11
+faultd: segv ecgd pid 1642508
+slm: Component 'sb-ecgd' (pid 1642508) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #43
-faultd: hang qrsd4 pid 1617944
+faultd: hang qrsd4 pid 1617940
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1617944) terminated by uncaught signal 9
-id 1617944, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 358266
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1617940) terminated by uncaught signal 9
+id 1617940, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 357858
 alarmd: bed 4 DETECTOR DOWN off
-faultd: segv qrsd3 pid 1548309
-slm: Component 'sb-qrsd3' (pid 1548309) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 359160
+faultd: segv qrsd3 pid 1548305
+slm: Component 'sb-qrsd3' (pid 1548305) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 358896
 faultd: kill beatnet pid 1609751
 slm: Component 'sb-beatnet' (pid 1609751) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill alarmd pid 1638412
-slm: Component 'sb-alarmd' (pid 1638412) terminated by uncaught signal 9
+faultd: kill alarmd pid 1638416
+slm: Component 'sb-alarmd' (pid 1638416) terminated by uncaught signal 9
 alarmd: start #33, serving steadybeat/alarm
-faultd: kill qrsd2 pid 1552404
-slm: Component 'sb-qrsd2' (pid 1552404) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 363511
-faultd: segv beatnet pid 1658901
-slm: Component 'sb-beatnet' (pid 1658901) terminated by uncaught signal 11
+faultd: kill qrsd2 pid 1552403
+slm: Component 'sb-qrsd2' (pid 1552403) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 363242
+faultd: segv beatnet pid 1658897
+slm: Component 'sb-beatnet' (pid 1658897) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill beatnet pid 1671188
-slm: Component 'sb-beatnet' (pid 1671188) terminated by uncaught signal 9
+faultd: kill beatnet pid 1671187
+slm: Component 'sb-beatnet' (pid 1671187) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd2 pid 1667084
-slm: Component 'sb-qrsd2' (pid 1667084) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 367868
-faultd: hang qrsd3 pid 1654808
+faultd: kill qrsd2 pid 1667088
+slm: Component 'sb-qrsd2' (pid 1667088) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 367588
+faultd: hang qrsd3 pid 1654804
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1654808) terminated by uncaught signal 9
-id 1654808, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 369909
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1654804) terminated by uncaught signal 9
+id 1654804, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 369573
 alarmd: bed 3 DETECTOR DOWN off
-faultd: kill qrsd4 pid 1650705
-slm: Component 'sb-qrsd4' (pid 1650705) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 370764
+faultd: kill qrsd4 pid 1650700
+slm: Component 'sb-qrsd4' (pid 1650700) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 370484
 faultd: kill ecgd pid 1646614
 slm: Component 'sb-ecgd' (pid 1646614) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #44
-faultd: kill beatnet pid 1675285
-slm: Component 'sb-beatnet' (pid 1675285) terminated by uncaught signal 9
+faultd: kill beatnet pid 1675281
+slm: Component 'sb-beatnet' (pid 1675281) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd2 pid 1761300
-slm: Component 'sb-qrsd2' (pid 1761300) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 375120
+faultd: kill qrsd2 pid 1679379
+slm: Component 'sb-qrsd2' (pid 1679379) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 374830
 faultd: segv alarmd pid 1662999
 slm: Component 'sb-alarmd' (pid 1662999) terminated by uncaught signal 11
 alarmd: start #34, serving steadybeat/alarm
-faultd: segv qrsd2 pid 1781781
-slm: Component 'sb-qrsd2' (pid 1781781) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 378017
-faultd: segv qrsd1 pid 1634318
-slm: Component 'sb-qrsd1' (pid 1634318) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 379470
-faultd: kill qrsd3 pid 1765388
-slm: Component 'sb-qrsd3' (pid 1765388) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 380923
-faultd: hang qrsd2 pid 1789975
+faultd: segv qrsd2 pid 1699857
+slm: Component 'sb-qrsd2' (pid 1699857) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 377726
+faultd: segv qrsd1 pid 1634322
+slm: Component 'sb-qrsd1' (pid 1634322) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 379175
+faultd: kill qrsd3 pid 1683472
+slm: Component 'sb-qrsd3' (pid 1683472) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 380624
+faultd: hang qrsd2 pid 1708055
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1789975) terminated by uncaught signal 9
-id 1789975, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 382921
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1708055) terminated by uncaught signal 9
+id 1708055, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 382618
 alarmd: bed 2 DETECTOR DOWN off
-faultd: hang qrsd2 pid 1802252
+faultd: hang qrsd2 pid 1720336
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1802252) terminated by uncaught signal 9
-id 1802252, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 384286
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1720336) terminated by uncaught signal 9
+id 1720336, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 383986
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill qrsd2 pid 1806359
-slm: Component 'sb-qrsd2' (pid 1806359) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 385268
-faultd: hang qrsd3 pid 1798158
+faultd: kill qrsd2 pid 1724439
+slm: Component 'sb-qrsd2' (pid 1724439) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 384969
+faultd: hang qrsd3 pid 1716242
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1798158) terminated by uncaught signal 9
-id 1798158, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 387165
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1716242) terminated by uncaught signal 9
+id 1716242, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 386866
 alarmd: bed 3 DETECTOR DOWN off
-faultd: kill alarmd pid 1785876
-slm: Component 'sb-alarmd' (pid 1785876) terminated by uncaught signal 9
+faultd: kill alarmd pid 1703955
+slm: Component 'sb-alarmd' (pid 1703955) terminated by uncaught signal 9
 alarmd: start #35, serving steadybeat/alarm
-faultd: segv qrsd4 pid 1769496
-slm: Component 'sb-qrsd4' (pid 1769496) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 389618
-faultd: kill qrsd1 pid 1794069
-slm: Component 'sb-qrsd1' (pid 1794069) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 391072
-faultd: kill qrsd1 pid 1826840
-slm: Component 'sb-qrsd1' (pid 1826840) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 392525
-faultd: hang qrsd2 pid 1810444
+faultd: segv qrsd4 pid 1687572
+slm: Component 'sb-qrsd4' (pid 1687572) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 389315
+faultd: kill qrsd1 pid 1712145
+slm: Component 'sb-qrsd1' (pid 1712145) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 390764
+faultd: kill qrsd1 pid 1744916
+slm: Component 'sb-qrsd1' (pid 1744916) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 392213
+faultd: hang qrsd2 pid 1728528
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1810444) terminated by uncaught signal 9
-id 1810444, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 394436
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1728528) terminated by uncaught signal 9
+id 1728528, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 394132
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill qrsd2 pid 1835032
-slm: Component 'sb-qrsd2' (pid 1835032) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 395421
-faultd: kill qrsd3 pid 1814551
-slm: Component 'sb-qrsd3' (pid 1814551) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 396869
-faultd: segv qrsd1 pid 1830933
-slm: Component 'sb-qrsd1' (pid 1830933) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 398322
-faultd: hang qrsd3 pid 1843224
+faultd: kill qrsd2 pid 1753108
+slm: Component 'sb-qrsd2' (pid 1753108) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 395112
+faultd: kill qrsd3 pid 1732631
+slm: Component 'sb-qrsd3' (pid 1732631) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 396563
+faultd: segv qrsd1 pid 1749009
+slm: Component 'sb-qrsd1' (pid 1749009) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 398011
+faultd: hang qrsd3 pid 1761300
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1843224) terminated by uncaught signal 9
-id 1843224, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 400348
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1761300) terminated by uncaught signal 9
+id 1761300, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 400035
 alarmd: bed 3 DETECTOR DOWN off
-faultd: kill qrsd2 pid 1839116
-slm: Component 'sb-qrsd2' (pid 1839116) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 401226
-faultd: kill beatnet pid 1777686
-slm: Component 'sb-beatnet' (pid 1777686) terminated by uncaught signal 9
+faultd: kill qrsd2 pid 1757200
+slm: Component 'sb-qrsd2' (pid 1757200) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 400910
+faultd: kill beatnet pid 1695766
+slm: Component 'sb-beatnet' (pid 1695766) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd2 pid 1855512
-slm: Component 'sb-qrsd2' (pid 1855512) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 404132
-faultd: kill beatnet pid 1859596
-slm: Component 'sb-beatnet' (pid 1859596) terminated by uncaught signal 9
+faultd: kill qrsd2 pid 1855508
+slm: Component 'sb-qrsd2' (pid 1855508) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 403813
+faultd: kill beatnet pid 1859600
+slm: Component 'sb-beatnet' (pid 1859600) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill ecgd pid 1773585
-slm: Component 'sb-ecgd' (pid 1773585) terminated by uncaught signal 9
+faultd: kill ecgd pid 1691660
+slm: Component 'sb-ecgd' (pid 1691660) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #45
 faultd: segv qrsd2 pid 1863702
 slm: Component 'sb-qrsd2' (pid 1863702) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 408490
-faultd: kill qrsd4 pid 1822740
-slm: Component 'sb-qrsd4' (pid 1822740) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 409938
-alarmd: bed 2 TACHY ON (trigger sample 410082, latency 581 ms)
-faultd: segv qrsd3 pid 1851413
-slm: Component 'sb-qrsd3' (pid 1851413) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 411388
-faultd: kill qrsd3 pid 1884180
-slm: Component 'sb-qrsd3' (pid 1884180) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 412841
-alarmd: bed 2 TACHY off
-faultd: segv alarmd pid 1818638
-slm: Component 'sb-alarmd' (pid 1818638) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 408159
+faultd: kill qrsd4 pid 1740819
+slm: Component 'sb-qrsd4' (pid 1740819) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 409608
+alarmd: bed 2 TACHY ON (trigger sample 410082, latency 661 ms)
+faultd: segv qrsd3 pid 1851409
+slm: Component 'sb-qrsd3' (pid 1851409) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 411057
+faultd: kill qrsd3 pid 1884179
+slm: Component 'sb-qrsd3' (pid 1884179) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 412506
+faultd: segv alarmd pid 1736722
+slm: Component 'sb-alarmd' (pid 1736722) terminated by uncaught signal 11
 alarmd: start #36, serving steadybeat/alarm
-faultd: segv ecgd pid 1871884
-slm: Component 'sb-ecgd' (pid 1871884) terminated by uncaught signal 11
+alarmd: bed 2 TACHY off
+faultd: segv ecgd pid 1871888
+slm: Component 'sb-ecgd' (pid 1871888) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #46
-alarmd: bed 2 V-TACH ON (trigger sample 415463, latency 1035 ms)
-alarmd: bed 2 TACHY ON (trigger sample 416159, latency 901 ms)
-faultd: kill ecgd pid 1896462
-slm: Component 'sb-ecgd' (pid 1896462) terminated by uncaught signal 9
+alarmd: bed 2 V-TACH ON (trigger sample 415463, latency 914 ms)
+alarmd: bed 2 TACHY ON (trigger sample 416159, latency 781 ms)
+faultd: kill ecgd pid 1896466
+slm: Component 'sb-ecgd' (pid 1896466) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #47
 faultd: hang qrsd4 pid 1880086
 alarmd: bed 4 DETECTOR DOWN ON
 faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1880086) terminated by uncaught signal 9
 id 1880086, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 419117
+qrsd bed 4: fresh start at sample 418853
 alarmd: bed 4 DETECTOR DOWN off
 alarmd: bed 2 V-TACH off
-faultd: kill ecgd pid 1900556
-slm: Component 'sb-ecgd' (pid 1900556) terminated by uncaught signal 9
+faultd: kill ecgd pid 1900560
+slm: Component 'sb-ecgd' (pid 1900560) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #48
 alarmd: bed 2 TACHY off
-faultd: hang qrsd4 pid 1904654
+faultd: hang qrsd4 pid 1904658
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1904654) terminated by uncaught signal 9
-id 1904654, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 422003
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1904658) terminated by uncaught signal 9
+id 1904658, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 421733
 alarmd: bed 4 DETECTOR DOWN off
-faultd: kill alarmd pid 1892372
-slm: Component 'sb-alarmd' (pid 1892372) terminated by uncaught signal 9
+faultd: kill alarmd pid 1892371
+slm: Component 'sb-alarmd' (pid 1892371) terminated by uncaught signal 9
 alarmd: start #37, serving steadybeat/alarm
-faultd: kill qrsd2 pid 1875985
-slm: Component 'sb-qrsd2' (pid 1875985) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 424438
-faultd: kill qrsd1 pid 1847319
-slm: Component 'sb-qrsd1' (pid 1847319) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 425891
+faultd: kill qrsd2 pid 1875980
+slm: Component 'sb-qrsd2' (pid 1875980) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 424095
+faultd: kill qrsd1 pid 1765399
+slm: Component 'sb-qrsd1' (pid 1765399) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 425543
 faultd: kill ecgd pid 1908758
 slm: Component 'sb-ecgd' (pid 1908758) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #49
-faultd: hang qrsd3 pid 1888277
+faultd: hang qrsd3 pid 1888273
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1888277) terminated by uncaught signal 9
-id 1888277, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 429330
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 1888273) terminated by uncaught signal 9
+id 1888273, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 428983
 alarmd: bed 3 DETECTOR DOWN off
 faultd: segv ecgd pid 1929239
 slm: Component 'sb-ecgd' (pid 1929239) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #50
-faultd: kill ecgd pid 1937429
-slm: Component 'sb-ecgd' (pid 1937429) terminated by uncaught signal 9
+faultd: kill ecgd pid 1937425
+slm: Component 'sb-ecgd' (pid 1937425) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #51
 faultd: kill ecgd pid 1941527
 slm: Component 'sb-ecgd' (pid 1941527) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #52
-faultd: hang qrsd4 pid 1912844
+faultd: hang qrsd4 pid 1912848
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1912844) terminated by uncaught signal 9
-id 1912844, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 435011
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 1912848) terminated by uncaught signal 9
+id 1912848, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 434671
 alarmd: bed 4 DETECTOR DOWN off
-faultd: hang qrsd2 pid 1921044
+faultd: hang qrsd2 pid 1921043
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1921044) terminated by uncaught signal 9
-id 1921044, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 436605
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1921043) terminated by uncaught signal 9
+id 1921043, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 436183
 alarmd: bed 2 DETECTOR DOWN off
 faultd: kill qrsd3 pid 1933334
 slm: Component 'sb-qrsd3' (pid 1933334) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 437492
-alarmd: bed 2 TACHY ON (trigger sample 437909, latency 582 ms)
-alarmd: bed 2 V-TACH ON (trigger sample 437909, latency 584 ms)
-faultd: kill qrsd1 pid 1925137
-slm: Component 'sb-qrsd1' (pid 1925137) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 438944
-faultd: segv alarmd pid 1916942
-slm: Component 'sb-alarmd' (pid 1916942) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 437134
+alarmd: bed 2 TACHY ON (trigger sample 437777, latency 577 ms)
+faultd: kill qrsd1 pid 1925132
+slm: Component 'sb-qrsd1' (pid 1925132) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 438582
+faultd: segv alarmd pid 1916946
+slm: Component 'sb-alarmd' (pid 1916946) terminated by uncaught signal 11
 alarmd: start #38, serving steadybeat/alarm
-faultd: kill qrsd3 pid 1957908
-slm: Component 'sb-qrsd3' (pid 1957908) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 441847
+faultd: kill qrsd3 pid 1957907
+slm: Component 'sb-qrsd3' (pid 1957907) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 441480
 alarmd: bed 2 TACHY off
-alarmd: bed 2 V-TACH off
-faultd: kill qrsd2 pid 1953804
-slm: Component 'sb-qrsd2' (pid 1953804) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 443301
-faultd: hang qrsd2 pid 1974292
+faultd: kill qrsd2 pid 1953808
+slm: Component 'sb-qrsd2' (pid 1953808) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 442928
+faultd: hang qrsd2 pid 1974291
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1974292) terminated by uncaught signal 9
-id 1974292, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 445223
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 1974291) terminated by uncaught signal 9
+id 1974291, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 444858
 alarmd: bed 2 DETECTOR DOWN off
 faultd: segv qrsd4 pid 1949719
 slm: Component 'sb-qrsd4' (pid 1949719) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 446195
-faultd: kill beatnet pid 1867800
-slm: Component 'sb-beatnet' (pid 1867800) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 445825
+faultd: kill beatnet pid 1867796
+slm: Component 'sb-beatnet' (pid 1867796) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: segv beatnet pid 1986583
 slm: Component 'sb-beatnet' (pid 1986583) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill beatnet pid 1990680
-slm: Component 'sb-beatnet' (pid 1990680) terminated by uncaught signal 9
+faultd: kill beatnet pid 1990676
+slm: Component 'sb-beatnet' (pid 1990676) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill alarmd pid 1966097
-slm: Component 'sb-alarmd' (pid 1966097) terminated by uncaught signal 9
+faultd: kill alarmd pid 1966092
+slm: Component 'sb-alarmd' (pid 1966092) terminated by uncaught signal 9
 alarmd: start #39, serving steadybeat/alarm
-faultd: segv ecgd pid 1945621
-slm: Component 'sb-ecgd' (pid 1945621) terminated by uncaught signal 11
+faultd: segv ecgd pid 1945617
+slm: Component 'sb-ecgd' (pid 1945617) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #53
-faultd: kill qrsd4 pid 1982484
-slm: Component 'sb-qrsd4' (pid 1982484) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 454908
+faultd: kill qrsd4 pid 1982483
+slm: Component 'sb-qrsd4' (pid 1982483) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 454520
 faultd: segv qrsd1 pid 1962006
 slm: Component 'sb-qrsd1' (pid 1962006) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 456361
-faultd: kill alarmd pid 1998872
-slm: Component 'sb-alarmd' (pid 1998872) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 455968
+faultd: kill alarmd pid 1998868
+slm: Component 'sb-alarmd' (pid 1998868) terminated by uncaught signal 9
 alarmd: start #40, serving steadybeat/alarm
-faultd: segv ecgd pid 2002961
-slm: Component 'sb-ecgd' (pid 2002961) terminated by uncaught signal 11
+faultd: segv ecgd pid 2002956
+slm: Component 'sb-ecgd' (pid 2002956) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #54
-faultd: hang qrsd4 pid 2007061
+faultd: hang qrsd4 pid 2007057
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 2007061) terminated by uncaught signal 9
-id 2007061, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 461282
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 2007057) terminated by uncaught signal 9
+id 2007057, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 460803
 alarmd: bed 4 DETECTOR DOWN off
 faultd: segv beatnet pid 1994775
 slm: Component 'sb-beatnet' (pid 1994775) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd1 pid 2011156
+faultd: hang qrsd1 pid 2011155
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2011156) terminated by uncaught signal 9
-id 2011156, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 464163
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2011155) terminated by uncaught signal 9
+id 2011155, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 463755
 alarmd: bed 1 DETECTOR DOWN off
-faultd: segv qrsd4 pid 2023441
-slm: Component 'sb-qrsd4' (pid 2023441) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 465066
+faultd: segv qrsd4 pid 2023436
+slm: Component 'sb-qrsd4' (pid 2023436) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 464659
 faultd: kill alarmd pid 2015254
 slm: Component 'sb-alarmd' (pid 2015254) terminated by uncaught signal 9
 alarmd: start #41, serving steadybeat/alarm
-faultd: segv qrsd2 pid 1978380
-slm: Component 'sb-qrsd2' (pid 1978380) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 467966
-faultd: segv ecgd pid 2019352
-slm: Component 'sb-ecgd' (pid 2019352) terminated by uncaught signal 11
+faultd: segv qrsd2 pid 1978384
+slm: Component 'sb-qrsd2' (pid 1978384) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 467561
+faultd: segv ecgd pid 2019348
+slm: Component 'sb-ecgd' (pid 2019348) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #55
-faultd: hang qrsd4 pid 2035732
+faultd: hang qrsd4 pid 2035731
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 2035732) terminated by uncaught signal 9
-id 2035732, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 471354
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 2035731) terminated by uncaught signal 9
+id 2035731, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 470938
 alarmd: bed 4 DETECTOR DOWN off
-faultd: segv qrsd4 pid 2052120
-slm: Component 'sb-qrsd4' (pid 2052120) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 472316
-faultd: kill ecgd pid 2048012
-slm: Component 'sb-ecgd' (pid 2048012) terminated by uncaught signal 9
+faultd: segv qrsd4 pid 2052116
+slm: Component 'sb-qrsd4' (pid 2052116) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 471906
+faultd: kill ecgd pid 2048016
+slm: Component 'sb-ecgd' (pid 2048016) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #56
-faultd: kill qrsd3 pid 1970190
-slm: Component 'sb-qrsd3' (pid 1970190) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 475219
-faultd: segv ecgd pid 2060312
-slm: Component 'sb-ecgd' (pid 2060312) terminated by uncaught signal 11
+faultd: kill qrsd3 pid 1970194
+slm: Component 'sb-qrsd3' (pid 1970194) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 474803
+faultd: segv ecgd pid 2060308
+slm: Component 'sb-ecgd' (pid 2060308) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #57
-faultd: segv qrsd4 pid 2056212
-slm: Component 'sb-qrsd4' (pid 2056212) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 478123
-faultd: kill beatnet pid 2027541
-slm: Component 'sb-beatnet' (pid 2027541) terminated by uncaught signal 9
+faultd: segv qrsd4 pid 2056211
+slm: Component 'sb-qrsd4' (pid 2056211) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 477700
+faultd: kill beatnet pid 2027537
+slm: Component 'sb-beatnet' (pid 2027537) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: kill qrsd2 pid 2043926
 slm: Component 'sb-qrsd2' (pid 2043926) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 481029
-faultd: hang qrsd2 pid 2080789
+qrsd bed 2: fresh start at sample 480599
+faultd: hang qrsd2 pid 2080785
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2080789) terminated by uncaught signal 9
-id 2080789, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 483089
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2080785) terminated by uncaught signal 9
+id 2080785, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 482600
 alarmd: bed 2 DETECTOR DOWN off
-faultd: segv beatnet pid 2076692
-slm: Component 'sb-beatnet' (pid 2076692) terminated by uncaught signal 11
+faultd: segv beatnet pid 2076691
+slm: Component 'sb-beatnet' (pid 2076691) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill alarmd pid 2039825
-slm: Component 'sb-alarmd' (pid 2039825) terminated by uncaught signal 9
+faultd: kill alarmd pid 2039820
+slm: Component 'sb-alarmd' (pid 2039820) terminated by uncaught signal 9
 alarmd: start #42, serving steadybeat/alarm
-faultd: segv beatnet pid 2088981
-slm: Component 'sb-beatnet' (pid 2088981) terminated by uncaught signal 11
+faultd: segv beatnet pid 2088977
+slm: Component 'sb-beatnet' (pid 2088977) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
 faultd: hang qrsd1 pid 2031639
 alarmd: bed 1 DETECTOR DOWN ON
 faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2031639) terminated by uncaught signal 9
 id 2031639, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 488768
+qrsd bed 1: fresh start at sample 488405
 alarmd: bed 1 DETECTOR DOWN off
-faultd: hang qrsd4 pid 2072600
+faultd: hang qrsd4 pid 2072596
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 2072600) terminated by uncaught signal 9
-id 2072600, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 490279
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 2072596) terminated by uncaught signal 9
+id 2072596, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 489699
 alarmd: bed 4 DETECTOR DOWN off
-faultd: kill beatnet pid 2097169
-slm: Component 'sb-beatnet' (pid 2097169) terminated by uncaught signal 9
+faultd: kill beatnet pid 2097164
+slm: Component 'sb-beatnet' (pid 2097164) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv qrsd4 pid 2105367
-slm: Component 'sb-qrsd4' (pid 2105367) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 492636
-faultd: segv qrsd4 pid 2113553
-slm: Component 'sb-qrsd4' (pid 2113553) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 494083
-faultd: segv ecgd pid 2068494
-slm: Component 'sb-ecgd' (pid 2068494) terminated by uncaught signal 11
+faultd: segv qrsd4 pid 2187287
+slm: Component 'sb-qrsd4' (pid 2187287) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 492185
+faultd: segv qrsd4 pid 2195468
+slm: Component 'sb-qrsd4' (pid 2195468) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 493633
+faultd: segv ecgd pid 2068498
+slm: Component 'sb-ecgd' (pid 2068498) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #58
 faultd: kill qrsd2 pid 2084886
 slm: Component 'sb-qrsd2' (pid 2084886) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 496983
-faultd: segv beatnet pid 2109464
-slm: Component 'sb-beatnet' (pid 2109464) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 496531
+faultd: segv beatnet pid 2191380
+slm: Component 'sb-beatnet' (pid 2191380) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-alarmd: bed 1 ASYSTOLE ON (trigger sample 499464, latency 293 ms)
-alarmd: bed 1 ASYSTOLE off
-faultd: segv alarmd pid 2093076
-slm: Component 'sb-alarmd' (pid 2093076) terminated by uncaught signal 11
+faultd: segv alarmd pid 2093075
+slm: Component 'sb-alarmd' (pid 2093075) terminated by uncaught signal 11
 alarmd: start #43, serving steadybeat/alarm
-faultd: kill ecgd pid 2121745
-slm: Component 'sb-ecgd' (pid 2121745) terminated by uncaught signal 9
+alarmd: bed 1 ASYSTOLE ON (trigger sample 499464, latency 285 ms)
+alarmd: bed 1 ASYSTOLE off
+faultd: kill ecgd pid 2203660
+slm: Component 'sb-ecgd' (pid 2203660) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #59
-faultd: hang qrsd4 pid 2117655
+faultd: hang qrsd4 pid 2199575
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 2117655) terminated by uncaught signal 9
-id 2117655, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 503286
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 2199575) terminated by uncaught signal 9
+id 2199575, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 502888
 alarmd: bed 4 DETECTOR DOWN off
-faultd: segv ecgd pid 2138132
-slm: Component 'sb-ecgd' (pid 2138132) terminated by uncaught signal 11
+faultd: segv ecgd pid 2220051
+slm: Component 'sb-ecgd' (pid 2220051) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #60
-faultd: kill qrsd2 pid 2125838
-slm: Component 'sb-qrsd2' (pid 2125838) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 505689
-faultd: kill ecgd pid 2146327
-slm: Component 'sb-ecgd' (pid 2146327) terminated by uncaught signal 9
+faultd: kill qrsd2 pid 2207762
+slm: Component 'sb-qrsd2' (pid 2207762) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 505221
+faultd: kill ecgd pid 2228247
+slm: Component 'sb-ecgd' (pid 2228247) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #61
-faultd: segv alarmd pid 2134040
-slm: Component 'sb-alarmd' (pid 2134040) terminated by uncaught signal 11
-alarmd: start #44, serving steadybeat/alarm
-faultd: segv qrsd1 pid 2101269
-slm: Component 'sb-qrsd1' (pid 2101269) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 510036
-faultd: segv qrsd2 pid 2150420
-slm: Component 'sb-qrsd2' (pid 2150420) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 511486
-faultd: kill qrsd1 pid 2162712
-slm: Component 'sb-qrsd1' (pid 2162712) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 512940
-faultd: segv qrsd3 pid 2064396
-slm: Component 'sb-qrsd3' (pid 2064396) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 514391
-faultd: segv beatnet pid 2129942
-slm: Component 'sb-beatnet' (pid 2129942) terminated by uncaught signal 11
-beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv beatnet pid 2179084
-slm: Component 'sb-beatnet' (pid 2179084) terminated by uncaught signal 11
-beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill alarmd pid 2158615
-slm: Component 'sb-alarmd' (pid 2158615) terminated by uncaught signal 9
-alarmd: start #45, serving steadybeat/alarm
-faultd: segv alarmd pid 2187276
-slm: Component 'sb-alarmd' (pid 2187276) terminated by uncaught signal 11
-alarmd: start #46, serving steadybeat/alarm
-faultd: segv qrsd3 pid 2175000
-slm: Component 'sb-qrsd3' (pid 2175000) terminated by uncaught signal 11
-qrsd bed 3: fresh start at sample 521633
-faultd: kill ecgd pid 2154510
-slm: Component 'sb-ecgd' (pid 2154510) terminated by uncaught signal 9
-ecgd: resumed, 4 beds, driver start #62
-faultd: hang qrsd3 pid 2195468
-alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 2195468) terminated by uncaught signal 9
-id 2195468, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 525093
-alarmd: bed 3 DETECTOR DOWN off
-faultd: hang qrsd3 pid 2203662
-alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 2203662) terminated by uncaught signal 9
-id 2203662, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 526531
-alarmd: bed 3 DETECTOR DOWN off
-faultd: segv qrsd1 pid 2170900
-slm: Component 'sb-qrsd1' (pid 2170900) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 527433
-faultd: kill alarmd pid 2191383
-slm: Component 'sb-alarmd' (pid 2191383) terminated by uncaught signal 9
-alarmd: start #47, serving steadybeat/alarm
-faultd: segv qrsd1 pid 2211854
-slm: Component 'sb-qrsd1' (pid 2211854) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 530336
-alarmd: bed 1 V-TACH ON (trigger sample 531334, latency 830 ms)
-faultd: segv qrsd4 pid 2142225
-slm: Component 'sb-qrsd4' (pid 2142225) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 531789
 faultd: segv alarmd pid 2215956
 slm: Component 'sb-alarmd' (pid 2215956) terminated by uncaught signal 11
-alarmd: start #48, serving steadybeat/alarm
-faultd: segv ecgd pid 2199576
-slm: Component 'sb-ecgd' (pid 2199576) terminated by uncaught signal 11
-ecgd: resumed, 4 beds, driver start #63
-alarmd: bed 1 V-TACH off
-faultd: segv qrsd1 pid 2220055
-slm: Component 'sb-qrsd1' (pid 2220055) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 536133
-faultd: kill beatnet pid 2183190
-slm: Component 'sb-beatnet' (pid 2183190) terminated by uncaught signal 9
+alarmd: start #44, serving steadybeat/alarm
+faultd: segv qrsd1 pid 2183185
+slm: Component 'sb-qrsd1' (pid 2183185) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 509565
+faultd: segv qrsd2 pid 2232339
+slm: Component 'sb-qrsd2' (pid 2232339) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 511014
+faultd: kill qrsd1 pid 2244628
+slm: Component 'sb-qrsd1' (pid 2244628) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 512462
+faultd: segv qrsd3 pid 2064400
+slm: Component 'sb-qrsd3' (pid 2064400) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 513911
+faultd: segv beatnet pid 2211862
+slm: Component 'sb-beatnet' (pid 2211862) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-alarmd: bed 2 TACHY ON (trigger sample 538244, latency 1276 ms)
-faultd: kill ecgd pid 2232340
-slm: Component 'sb-ecgd' (pid 2232340) terminated by uncaught signal 9
+faultd: segv beatnet pid 2261008
+slm: Component 'sb-beatnet' (pid 2261008) terminated by uncaught signal 11
+beatnet: 3717 parameters, serving steadybeat/beatnet
+faultd: kill alarmd pid 2240535
+slm: Component 'sb-alarmd' (pid 2240535) terminated by uncaught signal 9
+alarmd: start #45, serving steadybeat/alarm
+faultd: segv alarmd pid 2269200
+slm: Component 'sb-alarmd' (pid 2269200) terminated by uncaught signal 11
+alarmd: start #46, serving steadybeat/alarm
+faultd: segv qrsd3 pid 2256916
+slm: Component 'sb-qrsd3' (pid 2256916) terminated by uncaught signal 11
+qrsd bed 3: fresh start at sample 521156
+faultd: kill ecgd pid 2236434
+slm: Component 'sb-ecgd' (pid 2236434) terminated by uncaught signal 9
+ecgd: resumed, 4 beds, driver start #62
+faultd: hang qrsd3 pid 2277392
+alarmd: bed 3 DETECTOR DOWN ON
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 2277392) terminated by uncaught signal 9
+id 2277392, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 524606
+alarmd: bed 3 DETECTOR DOWN off
+faultd: hang qrsd3 pid 2285586
+alarmd: bed 3 DETECTOR DOWN ON
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 2285586) terminated by uncaught signal 9
+id 2285586, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 525974
+alarmd: bed 3 DETECTOR DOWN off
+faultd: segv qrsd1 pid 2252819
+slm: Component 'sb-qrsd1' (pid 2252819) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 526952
+faultd: kill alarmd pid 2273303
+slm: Component 'sb-alarmd' (pid 2273303) terminated by uncaught signal 9
+alarmd: start #47, serving steadybeat/alarm
+faultd: segv qrsd1 pid 2293778
+slm: Component 'sb-qrsd1' (pid 2293778) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 529849
+faultd: segv qrsd4 pid 2224140
+slm: Component 'sb-qrsd4' (pid 2224140) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 531298
+faultd: segv alarmd pid 2297875
+slm: Component 'sb-alarmd' (pid 2297875) terminated by uncaught signal 11
+alarmd: start #48, serving steadybeat/alarm
+faultd: segv ecgd pid 2281492
+slm: Component 'sb-ecgd' (pid 2281492) terminated by uncaught signal 11
+ecgd: resumed, 4 beds, driver start #63
+faultd: segv qrsd1 pid 2301975
+slm: Component 'sb-qrsd1' (pid 2301975) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 535643
+faultd: kill beatnet pid 2265110
+slm: Component 'sb-beatnet' (pid 2265110) terminated by uncaught signal 9
+beatnet: 3717 parameters, serving steadybeat/beatnet
+faultd: kill ecgd pid 2314259
+slm: Component 'sb-ecgd' (pid 2314259) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #64
-faultd: hang qrsd1 pid 2236440
+alarmd: bed 2 TACHY ON (trigger sample 538244, latency 1164 ms)
+faultd: hang qrsd1 pid 2318356
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2236440) terminated by uncaught signal 9
-id 2236440, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 540943
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2318356) terminated by uncaught signal 9
+id 2318356, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 540453
 alarmd: bed 1 DETECTOR DOWN off
-faultd: segv alarmd pid 2228241
-slm: Component 'sb-alarmd' (pid 2228241) terminated by uncaught signal 11
+faultd: segv alarmd pid 2310156
+slm: Component 'sb-alarmd' (pid 2310156) terminated by uncaught signal 11
 alarmd: start #49, serving steadybeat/alarm
 alarmd: bed 2 TACHY off
-faultd: kill beatnet pid 2240535
-slm: Component 'sb-beatnet' (pid 2240535) terminated by uncaught signal 9
+faultd: kill beatnet pid 2322455
+slm: Component 'sb-beatnet' (pid 2322455) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill alarmd pid 2252824
-slm: Component 'sb-alarmd' (pid 2252824) terminated by uncaught signal 9
+faultd: kill alarmd pid 2334740
+slm: Component 'sb-alarmd' (pid 2334740) terminated by uncaught signal 9
 alarmd: start #50, serving steadybeat/alarm
-faultd: kill beatnet pid 2256913
-slm: Component 'sb-beatnet' (pid 2256913) terminated by uncaught signal 9
+faultd: kill beatnet pid 2338828
+slm: Component 'sb-beatnet' (pid 2338828) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv beatnet pid 2265112
-slm: Component 'sb-beatnet' (pid 2265112) terminated by uncaught signal 11
+faultd: segv beatnet pid 2347028
+slm: Component 'sb-beatnet' (pid 2347028) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv alarmd pid 2261015
-slm: Component 'sb-alarmd' (pid 2261015) terminated by uncaught signal 11
+faultd: segv alarmd pid 2342935
+slm: Component 'sb-alarmd' (pid 2342935) terminated by uncaught signal 11
 alarmd: start #51, serving steadybeat/alarm
-faultd: hang qrsd4 pid 2224142
+faultd: hang qrsd4 pid 2306066
 alarmd: bed 4 DETECTOR DOWN ON
-faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 2224142) terminated by uncaught signal 9
-id 2224142, kernel: thread 1 SIGWAITINFO
-qrsd bed 4: fresh start at sample 551140
+faultd: watchdog qrsd4 pslm: Component 'sb-qrsd4' (pid 2306066) terminated by uncaught signal 9
+id 2306066, kernel: thread 1 SIGWAITINFO
+qrsd bed 4: fresh start at sample 550632
 alarmd: bed 4 DETECTOR DOWN off
-faultd: segv beatnet pid 2269201
-slm: Component 'sb-beatnet' (pid 2269201) terminated by uncaught signal 11
+faultd: segv beatnet pid 2351116
+slm: Component 'sb-beatnet' (pid 2351116) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv ecgd pid 2244630
-slm: Component 'sb-ecgd' (pid 2244630) terminated by uncaught signal 11
+faultd: segv ecgd pid 2326550
+slm: Component 'sb-ecgd' (pid 2326550) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #65
-faultd: segv qrsd1 pid 2248724
-slm: Component 'sb-qrsd1' (pid 2248724) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 554989
-faultd: kill qrsd2 pid 2166805
-slm: Component 'sb-qrsd2' (pid 2166805) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 556442
-faultd: kill ecgd pid 2285585
-slm: Component 'sb-ecgd' (pid 2285585) terminated by uncaught signal 9
+faultd: segv qrsd1 pid 2330643
+slm: Component 'sb-qrsd1' (pid 2330643) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 554480
+faultd: kill qrsd2 pid 2248721
+slm: Component 'sb-qrsd2' (pid 2248721) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 555928
+faultd: kill ecgd pid 2367500
+slm: Component 'sb-ecgd' (pid 2367500) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #66
-faultd: segv beatnet pid 2281486
-slm: Component 'sb-beatnet' (pid 2281486) terminated by uncaught signal 11
+faultd: segv beatnet pid 2363410
+slm: Component 'sb-beatnet' (pid 2363410) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv qrsd2 pid 2293780
-slm: Component 'sb-qrsd2' (pid 2293780) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 560795
-faultd: segv beatnet pid 2301969
-slm: Component 'sb-beatnet' (pid 2301969) terminated by uncaught signal 11
+faultd: segv qrsd2 pid 2375699
+slm: Component 'sb-qrsd2' (pid 2375699) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 560274
+faultd: segv beatnet pid 2383884
+slm: Component 'sb-beatnet' (pid 2383884) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd1 pid 2289686
+faultd: hang qrsd1 pid 2371606
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2289686) terminated by uncaught signal 9
-id 2289686, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 564244
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2371606) terminated by uncaught signal 9
+id 2371606, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 563592
 alarmd: bed 1 DETECTOR DOWN off
-faultd: kill beatnet pid 2310164
-slm: Component 'sb-beatnet' (pid 2310164) terminated by uncaught signal 9
+faultd: kill beatnet pid 2392083
+slm: Component 'sb-beatnet' (pid 2392083) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv ecgd pid 2297877
-slm: Component 'sb-ecgd' (pid 2297877) terminated by uncaught signal 11
+faultd: segv ecgd pid 2379793
+slm: Component 'sb-ecgd' (pid 2379793) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #67
-faultd: hang qrsd2 pid 2306062
+faultd: hang qrsd2 pid 2387986
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2306062) terminated by uncaught signal 9
-id 2306062, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 568556
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2387986) terminated by uncaught signal 9
+id 2387986, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 568056
 alarmd: bed 2 DETECTOR DOWN off
-faultd: segv qrsd1 pid 2314257
-slm: Component 'sb-qrsd1' (pid 2314257) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 569485
-faultd: hang qrsd1 pid 2412558
+faultd: segv qrsd1 pid 2396172
+slm: Component 'sb-qrsd1' (pid 2396172) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 568965
+faultd: hang qrsd1 pid 2494482
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2412558) terminated by uncaught signal 9
-id 2412558, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 571508
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2494482) terminated by uncaught signal 9
+id 2494482, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 571008
 alarmd: bed 1 DETECTOR DOWN off
-faultd: segv alarmd pid 2273304
-slm: Component 'sb-alarmd' (pid 2273304) terminated by uncaught signal 11
+faultd: segv alarmd pid 2355220
+slm: Component 'sb-alarmd' (pid 2355220) terminated by uncaught signal 11
 alarmd: start #52, serving steadybeat/alarm
-faultd: segv qrsd1 pid 2416657
-slm: Component 'sb-qrsd1' (pid 2416657) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 573834
-faultd: segv ecgd pid 2404372
-slm: Component 'sb-ecgd' (pid 2404372) terminated by uncaught signal 11
+faultd: segv qrsd1 pid 2498572
+slm: Component 'sb-qrsd1' (pid 2498572) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 573310
+faultd: segv ecgd pid 2404371
+slm: Component 'sb-ecgd' (pid 2404371) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #68
-faultd: hang qrsd1 pid 2424856
+faultd: hang qrsd1 pid 2506772
 alarmd: bed 1 DETECTOR DOWN ON
-faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2424856) terminated by uncaught signal 9
-id 2424856, kernel: thread 1 SIGWAITINFO
-qrsd bed 1: fresh start at sample 577207
+faultd: watchdog qrsd1 pslm: Component 'sb-qrsd1' (pid 2506772) terminated by uncaught signal 9
+id 2506772, kernel: thread 1 SIGWAITINFO
+qrsd bed 1: fresh start at sample 576760
 alarmd: bed 1 DETECTOR DOWN off
-faultd: segv alarmd pid 2420750
-slm: Component 'sb-alarmd' (pid 2420750) terminated by uncaught signal 11
+faultd: segv alarmd pid 2502674
+slm: Component 'sb-alarmd' (pid 2502674) terminated by uncaught signal 11
 alarmd: start #53, serving steadybeat/alarm
-alarmd: bed 2 V-TACH ON (trigger sample 578365, latency 555 ms)
-alarmd: bed 2 TACHY ON (trigger sample 578489, latency 610 ms)
-faultd: kill qrsd3 pid 2207756
-slm: Component 'sb-qrsd3' (pid 2207756) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 579631
+alarmd: bed 2 V-TACH ON (trigger sample 578365, latency 566 ms)
+alarmd: bed 2 TACHY ON (trigger sample 578489, latency 622 ms)
+faultd: kill qrsd3 pid 2289680
+slm: Component 'sb-qrsd3' (pid 2289680) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 579102
 alarmd: bed 2 V-TACH off
-faultd: segv qrsd2 pid 2408469
-slm: Component 'sb-qrsd2' (pid 2408469) terminated by uncaught signal 11
-qrsd bed 2: fresh start at sample 581085
-faultd: hang qrsd3 pid 2441230
-alarmd: bed 2 TACHY off
+faultd: segv qrsd2 pid 2490385
+slm: Component 'sb-qrsd2' (pid 2490385) terminated by uncaught signal 11
+qrsd bed 2: fresh start at sample 580551
+faultd: hang qrsd3 pid 2523154
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 2441230) terminated by uncaught signal 9
-id 2441230, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 583004
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 2523154) terminated by uncaught signal 9
+id 2523154, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 582553
 alarmd: bed 3 DETECTOR DOWN off
-faultd: kill ecgd pid 2428945
-slm: Component 'sb-ecgd' (pid 2428945) terminated by uncaught signal 9
+alarmd: bed 2 TACHY off
+faultd: kill ecgd pid 2510860
+slm: Component 'sb-ecgd' (pid 2510860) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #69
-faultd: kill qrsd4 pid 2277399
-slm: Component 'sb-qrsd4' (pid 2277399) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 585428
-faultd: kill ecgd pid 2453518
-slm: Component 'sb-ecgd' (pid 2453518) terminated by uncaught signal 9
+faultd: kill qrsd4 pid 2359319
+slm: Component 'sb-qrsd4' (pid 2359319) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 584895
+faultd: kill ecgd pid 2535442
+slm: Component 'sb-ecgd' (pid 2535442) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #70
-faultd: hang qrsd2 pid 2445324
+faultd: hang qrsd2 pid 2527248
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2445324) terminated by uncaught signal 9
-id 2445324, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 588844
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2527248) terminated by uncaught signal 9
+id 2527248, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 588242
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill qrsd4 pid 2457617
-slm: Component 'sb-qrsd4' (pid 2457617) terminated by uncaught signal 9
-qrsd bed 4: fresh start at sample 589772
-faultd: segv qrsd1 pid 2433044
-slm: Component 'sb-qrsd1' (pid 2433044) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 591222
-faultd: segv qrsd4 pid 2469900
-slm: Component 'sb-qrsd4' (pid 2469900) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 592670
-faultd: kill ecgd pid 2461719
-slm: Component 'sb-ecgd' (pid 2461719) terminated by uncaught signal 9
+faultd: kill qrsd4 pid 2539532
+slm: Component 'sb-qrsd4' (pid 2539532) terminated by uncaught signal 9
+qrsd bed 4: fresh start at sample 589242
+faultd: segv qrsd1 pid 2514963
+slm: Component 'sb-qrsd1' (pid 2514963) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 590690
+faultd: segv qrsd4 pid 2551824
+slm: Component 'sb-qrsd4' (pid 2551824) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 592138
+faultd: kill ecgd pid 2543639
+slm: Component 'sb-ecgd' (pid 2543639) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #71
 faultd: segv beatnet pid 2400278
 slm: Component 'sb-beatnet' (pid 2400278) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill alarmd pid 2437144
-slm: Component 'sb-alarmd' (pid 2437144) terminated by uncaught signal 9
+faultd: kill alarmd pid 2519060
+slm: Component 'sb-alarmd' (pid 2519060) terminated by uncaught signal 9
 alarmd: start #54, serving steadybeat/alarm
-faultd: segv alarmd pid 2490390
-slm: Component 'sb-alarmd' (pid 2490390) terminated by uncaught signal 11
+faultd: segv alarmd pid 2572310
+slm: Component 'sb-alarmd' (pid 2572310) terminated by uncaught signal 11
 alarmd: start #55, serving steadybeat/alarm
-faultd: segv alarmd pid 2494488
-slm: Component 'sb-alarmd' (pid 2494488) terminated by uncaught signal 11
+faultd: segv alarmd pid 2576404
+slm: Component 'sb-alarmd' (pid 2576404) terminated by uncaught signal 11
 alarmd: start #56, serving steadybeat/alarm
-faultd: segv ecgd pid 2482188
-slm: Component 'sb-ecgd' (pid 2482188) terminated by uncaught signal 11
+faultd: segv ecgd pid 2564112
+slm: Component 'sb-ecgd' (pid 2564112) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #72
-faultd: hang qrsd2 pid 2465806
+faultd: hang qrsd2 pid 2547730
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2465806) terminated by uncaught signal 9
-id 2465806, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 603387
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2547730) terminated by uncaught signal 9
+id 2547730, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 602767
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill qrsd1 pid 2474001
-slm: Component 'sb-qrsd1' (pid 2474001) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 604274
-faultd: segv beatnet pid 2486295
-slm: Component 'sb-beatnet' (pid 2486295) terminated by uncaught signal 11
+faultd: kill qrsd1 pid 2555916
+slm: Component 'sb-qrsd1' (pid 2555916) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 603722
+faultd: segv beatnet pid 2568215
+slm: Component 'sb-beatnet' (pid 2568215) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill beatnet pid 2514961
-slm: Component 'sb-beatnet' (pid 2514961) terminated by uncaught signal 9
+faultd: kill beatnet pid 2596876
+slm: Component 'sb-beatnet' (pid 2596876) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv alarmd pid 2498582
-slm: Component 'sb-alarmd' (pid 2498582) terminated by uncaught signal 11
+faultd: segv alarmd pid 2580502
+slm: Component 'sb-alarmd' (pid 2580502) terminated by uncaught signal 11
 alarmd: start #57, serving steadybeat/alarm
-faultd: kill qrsd1 pid 2510862
-slm: Component 'sb-qrsd1' (pid 2510862) terminated by uncaught signal 9
-qrsd bed 1: fresh start at sample 610074
-alarmd: bed 2 V-TACH ON (trigger sample 611033, latency 765 ms)
-faultd: kill beatnet pid 2519063
-slm: Component 'sb-beatnet' (pid 2519063) terminated by uncaught signal 9
+faultd: kill qrsd1 pid 2592786
+slm: Component 'sb-qrsd1' (pid 2592786) terminated by uncaught signal 9
+qrsd bed 1: fresh start at sample 609514
+faultd: kill beatnet pid 2600983
+slm: Component 'sb-beatnet' (pid 2600983) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill beatnet pid 2531342
-slm: Component 'sb-beatnet' (pid 2531342) terminated by uncaught signal 9
+alarmd: bed 2 V-TACH ON (trigger sample 611033, latency 840 ms)
+faultd: kill beatnet pid 2613266
+slm: Component 'sb-beatnet' (pid 2613266) terminated by uncaught signal 9
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill alarmd pid 2523153
-slm: Component 'sb-alarmd' (pid 2523153) terminated by uncaught signal 9
+faultd: kill alarmd pid 2605068
+slm: Component 'sb-alarmd' (pid 2605068) terminated by uncaught signal 9
 alarmd: start #58, serving steadybeat/alarm
 alarmd: bed 2 V-TACH off
-faultd: segv beatnet pid 2535447
-slm: Component 'sb-beatnet' (pid 2535447) terminated by uncaught signal 11
+faultd: segv beatnet pid 2617367
+slm: Component 'sb-beatnet' (pid 2617367) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill ecgd pid 2502680
-slm: Component 'sb-ecgd' (pid 2502680) terminated by uncaught signal 9
+faultd: kill ecgd pid 2584596
+slm: Component 'sb-ecgd' (pid 2584596) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #73
-faultd: kill alarmd pid 2539534
-slm: Component 'sb-alarmd' (pid 2539534) terminated by uncaught signal 9
+faultd: kill alarmd pid 2621458
+slm: Component 'sb-alarmd' (pid 2621458) terminated by uncaught signal 9
 alarmd: start #59, serving steadybeat/alarm
-faultd: hang qrsd3 pid 2449429
+faultd: hang qrsd3 pid 2531345
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 2449429) terminated by uncaught signal 9
-id 2449429, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 620808
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 2531345) terminated by uncaught signal 9
+id 2531345, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 620221
 alarmd: bed 3 DETECTOR DOWN off
-faultd: kill alarmd pid 2551832
-slm: Component 'sb-alarmd' (pid 2551832) terminated by uncaught signal 9
+faultd: kill alarmd pid 2633748
+slm: Component 'sb-alarmd' (pid 2633748) terminated by uncaught signal 9
 alarmd: start #60, serving steadybeat/alarm
-faultd: hang qrsd2 pid 2506764
+faultd: hang qrsd2 pid 2588688
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2506764) terminated by uncaught signal 9
-id 2506764, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 623707
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2588688) terminated by uncaught signal 9
+id 2588688, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 623045
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill ecgd pid 2547735
-slm: Component 'sb-ecgd' (pid 2547735) terminated by uncaught signal 9
+faultd: kill ecgd pid 2629655
+slm: Component 'sb-ecgd' (pid 2629655) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #74
-faultd: segv beatnet pid 2543633
-slm: Component 'sb-beatnet' (pid 2543633) terminated by uncaught signal 11
+faultd: segv beatnet pid 2625548
+slm: Component 'sb-beatnet' (pid 2625548) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv beatnet pid 2572311
-slm: Component 'sb-beatnet' (pid 2572311) terminated by uncaught signal 11
+faultd: segv beatnet pid 2654231
+slm: Component 'sb-beatnet' (pid 2654231) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd2 pid 2564120
+faultd: hang qrsd2 pid 2646036
 alarmd: bed 2 DETECTOR DOWN ON
-faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2564120) terminated by uncaught signal 9
-id 2564120, kernel: thread 1 SIGWAITINFO
-qrsd bed 2: fresh start at sample 629459
+faultd: watchdog qrsd2 pslm: Component 'sb-qrsd2' (pid 2646036) terminated by uncaught signal 9
+id 2646036, kernel: thread 1 SIGWAITINFO
+qrsd bed 2: fresh start at sample 628877
 alarmd: bed 2 DETECTOR DOWN off
-faultd: kill ecgd pid 2568204
-slm: Component 'sb-ecgd' (pid 2568204) terminated by uncaught signal 9
+faultd: kill ecgd pid 2650128
+slm: Component 'sb-ecgd' (pid 2650128) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #75
-faultd: segv qrsd1 pid 2527254
-slm: Component 'sb-qrsd1' (pid 2527254) terminated by uncaught signal 11
-qrsd bed 1: fresh start at sample 631833
-faultd: segv beatnet pid 2576401
-slm: Component 'sb-beatnet' (pid 2576401) terminated by uncaught signal 11
+faultd: segv qrsd1 pid 2609174
+slm: Component 'sb-qrsd1' (pid 2609174) terminated by uncaught signal 11
+qrsd bed 1: fresh start at sample 631236
+faultd: segv beatnet pid 2658316
+slm: Component 'sb-beatnet' (pid 2658316) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: kill qrsd2 pid 2580503
-slm: Component 'sb-qrsd2' (pid 2580503) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 634734
-faultd: kill qrsd2 pid 2596881
-slm: Component 'sb-qrsd2' (pid 2596881) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 636188
-faultd: segv beatnet pid 2592790
-slm: Component 'sb-beatnet' (pid 2592790) terminated by uncaught signal 11
+faultd: kill qrsd2 pid 2662423
+slm: Component 'sb-qrsd2' (pid 2662423) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 634132
+faultd: kill qrsd2 pid 2678796
+slm: Component 'sb-qrsd2' (pid 2678796) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 635581
+faultd: segv beatnet pid 2674710
+slm: Component 'sb-beatnet' (pid 2674710) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv beatnet pid 2605073
-slm: Component 'sb-beatnet' (pid 2605073) terminated by uncaught signal 11
+faultd: segv beatnet pid 2686988
+slm: Component 'sb-beatnet' (pid 2686988) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: segv qrsd4 pid 2478100
-slm: Component 'sb-qrsd4' (pid 2478100) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 640544
-faultd: kill qrsd3 pid 2555918
-slm: Component 'sb-qrsd3' (pid 2555918) terminated by uncaught signal 9
-qrsd bed 3: fresh start at sample 641991
-faultd: kill qrsd2 pid 2600983
-slm: Component 'sb-qrsd2' (pid 2600983) terminated by uncaught signal 9
-qrsd bed 2: fresh start at sample 643439
-faultd: segv qrsd4 pid 2613265
-slm: Component 'sb-qrsd4' (pid 2613265) terminated by uncaught signal 11
-qrsd bed 4: fresh start at sample 644887
-faultd: segv beatnet pid 2609174
-slm: Component 'sb-beatnet' (pid 2609174) terminated by uncaught signal 11
+faultd: segv qrsd4 pid 2560019
+slm: Component 'sb-qrsd4' (pid 2560019) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 639927
+faultd: kill qrsd3 pid 2637842
+slm: Component 'sb-qrsd3' (pid 2637842) terminated by uncaught signal 9
+qrsd bed 3: fresh start at sample 641376
+faultd: kill qrsd2 pid 2682903
+slm: Component 'sb-qrsd2' (pid 2682903) terminated by uncaught signal 9
+qrsd bed 2: fresh start at sample 642823
+faultd: segv qrsd4 pid 2695180
+slm: Component 'sb-qrsd4' (pid 2695180) terminated by uncaught signal 11
+qrsd bed 4: fresh start at sample 644274
+faultd: segv beatnet pid 2691094
+slm: Component 'sb-beatnet' (pid 2691094) terminated by uncaught signal 11
 beatnet: 3717 parameters, serving steadybeat/beatnet
-faultd: hang qrsd3 pid 2617364
+faultd: hang qrsd3 pid 2699283
 alarmd: bed 3 DETECTOR DOWN ON
-faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 2617364) terminated by uncaught signal 9
-id 2617364, kernel: thread 1 SIGWAITINFO
-qrsd bed 3: fresh start at sample 648331
+faultd: watchdog qrsd3 pslm: Component 'sb-qrsd3' (pid 2699283) terminated by uncaught signal 9
+id 2699283, kernel: thread 1 SIGWAITINFO
+qrsd bed 3: fresh start at sample 647741
 alarmd: bed 3 DETECTOR DOWN off

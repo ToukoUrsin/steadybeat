@@ -3,41 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050607">
 <title>Steadybeat · an ECG central station on QNX you can crash</title>
-<meta name="description" content="Four ECG beds monitored by nine QNX processes. Replay the software faults behind real FDA patient-monitor recalls, or crash any part from your browser: only that part restarts, and the beds go on.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23F5B841'/%3E%3C/svg%3E">
+<meta name="description" content="Four ECG beds watched by nine QNX processes. Replay the software fault behind a real FDA recall, and only the failed part restarts while the beds go on.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050607'/%3E%3Cpath d='M3 18h7l3-9 5 15 3-8h8' fill='none' stroke='%2346e07e' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/InterTight-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="top">
   <div class="brand">steadybeat<i>.</i></div>
-  <p class="pitch">Four ECG beds watched by nine QNX processes. Replay the software faults behind real FDA patient-monitor recalls, or crash any part yourself: only the part that failed restarts, and the beds go on. <a class="jump" href="#rc-h">Replay a recall</a> · <a class="jump" href="#break-h">Crash buttons</a></p>
+  <p class="pitch">Four ECG beds watched by nine QNX processes. Replay the software fault behind a real FDA recall, and only the failed part restarts while the beds go on.</p>
   <div id="chip" class="chip" data-state="connecting" role="status" aria-live="polite"><span class="dot"></span><span id="chip-text">Connecting</span></div>
 </header>
 
-<main class="station">
-  <section class="beds" aria-label="Patients">
-    <template id="bed-tpl">
-      <article class="bed">
-        <div class="bed-head">
-          <div class="bed-name"><span class="bed-n"></span> <span class="rec"></span></div>
-          <div class="hr"><b class="hr-v">--</b><span class="hr-u">bpm</span></div>
-          <ul class="alarms" aria-live="polite"></ul>
+<main>
+  <section class="hero" aria-label="Central station">
+    <section class="beds" aria-label="Patients">
+      <template id="bed-tpl">
+        <article class="bed">
+          <div class="bed-head">
+            <div class="bed-name"><span class="bed-n"></span> <span class="rec"></span></div>
+            <ul class="alarms" aria-live="polite"></ul>
+          </div>
+          <div class="trace"><canvas aria-hidden="true"></canvas><span class="trace-note"></span></div>
+          <div class="nums">
+            <div class="hr"><span class="hr-l">HR</span><b class="hr-v">--</b><span class="hr-u">bpm</span></div>
+            <dl class="counts">
+              <div><dt>Beats</dt><dd class="c-beats">0</dd></div>
+              <div><dt>V beats</dt><dd class="c-v">0</dd></div>
+              <div><dt>Detector restarts</dt><dd class="c-res">0</dd></div>
+              <div title="Beat numbers missing from the alarm engine's record"><dt>Beats lost</dt><dd class="c-lost">0</dd></div>
+              <div title="ECG samples the driver could not recover after an outage (zero-filled)"><dt>Samples lost</dt><dd class="c-slost">0</dd></div>
+            </dl>
+          </div>
+        </article>
+      </template>
+      <p class="legend">Marks above each trace: <b>N</b> normal, <b class="v">V</b> ventricular, <b>S</b> supraventricular, <b>F</b> fusion, <b>Q</b> unclassified beat. Everyone on this page shares one QNX system. <span id="viewers"></span></p>
+    </section>
+
+    <section class="stage" id="stage" data-view="cta" aria-labelledby="cta-h">
+      <div class="cta" id="cta">
+        <div class="cta-quote">
+          <h2 id="cta-h" class="cta-k">What the FDA wrote</h2>
+          <blockquote id="cta-q"><p class="q">&nbsp;</p><cite class="q-cite">&nbsp;</cite></blockquote>
         </div>
-        <div class="trace"><canvas aria-hidden="true"></canvas><span class="trace-note"></span></div>
-        <dl class="counts">
-          <div><dt>Beats</dt><dd class="c-beats">0</dd></div>
-          <div><dt>V beats</dt><dd class="c-v">0</dd></div>
-          <div><dt>Detector restarts</dt><dd class="c-res">0</dd></div>
-          <div title="Beat numbers missing from the alarm engine's record"><dt>Beats lost</dt><dd class="c-lost">0</dd></div>
-          <div title="ECG samples the driver could not recover after an outage (zero-filled)"><dt>Samples lost</dt><dd class="c-slost">0</dd></div>
-        </dl>
-      </article>
-    </template>
-    <p class="legend">Marks above each trace: <b>N</b> normal, <b>V</b> ventricular, <b>S</b> supraventricular, <b>F</b> fusion, <b>Q</b> unclassified beat. Everyone on this page shares one QNX system. <span id="viewers"></span></p>
+        <div class="cta-act">
+          <p class="cta-what" id="cta-what">&nbsp;</p>
+          <button id="hero-btn" class="btn btn-hero" disabled>Replay this recall on QNX</button>
+          <p class="cta-note" id="cta-note" aria-live="polite"></p>
+          <button class="link-btn" id="hero-rec" type="button">Or watch the recorded comparison, no QNX needed</button>
+        </div>
+      </div>
+      <div class="twin-slot" id="hero-twin"></div>
+    </section>
   </section>
 
+  <div class="station">
   <aside class="side">
     <section class="break" aria-labelledby="break-h">
       <h2 id="break-h">Break it</h2>
@@ -61,10 +84,23 @@
 
   <section class="recalls" aria-labelledby="rc-h">
     <h2 id="rc-h">Replay a real recall</h2>
-    <p class="lede">Patient monitors and central stations have been recalled because one software fault took the whole system down: <span id="rc-count">fourteen</span> such recalls are below, in the FDA's own words. Each card plants that kind of fault, marked as planted in the source, into one QNX process of this station. Press it and see what the rest of the station does.</p>
+    <p class="lede">Patient monitors and central stations have been recalled because one software fault took the whole system down. Below are <span id="rc-count">the</span> recalls of that kind, in the FDA's own words. Each card plants that kind of fault, marked as planted in the source, into one QNX process of this station. Press it and see what the rest of the station does.</p>
     <div class="rc-live" id="rc-live" hidden aria-live="polite"></div>
+    <div class="twin-slot" id="rc-twin" hidden></div>
     <div class="rc-grid" id="rc-grid"></div>
     <p class="hint" id="rc-method"></p>
+    <section class="replays" id="replays" aria-labelledby="rp-h">
+      <h2 id="rp-h">Every replay we ran</h2>
+      <p class="rp-cap" id="rp-cap">Loading the recorded runs…</p>
+      <ul class="rp-key" aria-label="How to read the tiles">
+        <li><span>Each pair of tiles is one seed: <b>left</b>, this station (nine processes); <b>right</b>, the same code as one process</span></li>
+        <li><i class="rp-t ok" aria-hidden="true"></i>no harm</li>
+        <li><i class="rp-t amb" aria-hidden="true"></i>beats missed or relabelled (count)</li>
+        <li><i class="rp-t red" aria-hidden="true" style="--k:.35"></i><i class="rp-t red" aria-hidden="true" style="--k:1"></i>a bed without a detector (bed-seconds)</li>
+      </ul>
+      <div class="rp-grid" id="rp-grid"></div>
+      <p class="hint rp-src" id="rp-src"></p>
+    </section>
   </section>
 
   <div class="lower">
@@ -72,11 +108,13 @@
     <h2 id="probe-h">The internet-facing process can only ask</h2>
     <p class="lede">gatewayd is the only process that talks to this page. At start it drops to uid 101 and locks away every QNX ability (procmgr_ability). It then tries three harmful things on purpose. The first two would fail for any ordinary user; fork() is allowed to every user and fails only because the ability is gone. Everything this page can change, it asks faultd for, and faultd allows only the demo's faults and patient controls.</p>
     <dl class="probe-res">
-      <div><dt>Kill the alarm engine</dt><dd id="probe-kill">…</dd></div>
-      <div><dt>Open bed 1's ECG for writing</dt><dd id="probe-open">…</dd></div>
-      <div><dt>Start a new process, fork()</dt><dd id="probe-fork">…</dd></div>
+      <div class="pr-head" aria-hidden="true"><span></span><span>This station, live</span><span>Same code as one process, recorded</span></div>
+      <div><dt>Kill the alarm engine</dt><dd id="probe-kill">…</dd><dd class="pr-mono" data-k="kill">…</dd></div>
+      <div><dt>Open bed 1's ECG for writing</dt><dd id="probe-open">…</dd><dd class="pr-mono" data-k="open">…</dd></div>
+      <div><dt>Start a new process, fork()</dt><dd id="probe-fork">…</dd><dd class="pr-mono" data-k="fork">…</dd></div>
     </dl>
-    <button id="probe-btn" class="btn">Run the probe again</button>
+    <p class="hint pr-src" id="probe-src"></p>
+    <button id="probe-btn" class="btn btn-ghost">Run the probe again</button>
   </section>
   <section class="evidence" aria-labelledby="ev-h">
     <h2 id="ev-h">Measured, not claimed</h2>
@@ -88,6 +126,7 @@
     <p class="con-note">The VM's serial console, read only, filtered to Steadybeat's processes and what SLM reports about them. Times are the server's.</p>
     <pre id="console" class="console" tabindex="0" aria-label="QNX serial console, read only"></pre>
   </section>
+  </div>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -95,6 +134,7 @@
   <p><strong>Not a medical device.</strong> A research demo whose alarm rules are modelled on IEC 60601-2-27. ECG: MIT-BIH Arrhythmia Database (Moody &amp; Mark 2001; Goldberger et al. 2000, PhysioNet), ODC-By 1.0, played back in real time.</p>
   <p>Runs QNX SDP 8.0 (x86-64) in QEMU. Built by Touko Ursin with AI agents (Claude). <a href="https://github.com/ToukoUrsin/steadybeat">Source</a></p>
 </footer>
+<script src="/twin.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

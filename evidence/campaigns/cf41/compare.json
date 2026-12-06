@@ -3,19 +3,19 @@
   "beds": [
    {
     "bed": 1,
-    "ref_beats": 2947,
-    "found": 2947,
+    "ref_beats": 2946,
+    "found": 2946,
     "missed": 0,
     "extra": 0,
-    "same_label": 2947
+    "same_label": 2946
    },
    {
     "bed": 2,
-    "ref_beats": 3000,
-    "found": 3000,
+    "ref_beats": 2998,
+    "found": 2998,
     "missed": 0,
     "extra": 0,
-    "same_label": 3000
+    "same_label": 2998
    },
    {
     "bed": 3,
@@ -27,19 +27,19 @@
    },
    {
     "bed": 4,
-    "ref_beats": 2275,
-    "found": 2275,
+    "ref_beats": 2274,
+    "found": 2274,
     "missed": 0,
     "extra": 0,
-    "same_label": 2275
+    "same_label": 2274
    }
   ],
   "total": {
-   "ref_beats": 10214,
-   "found": 10214,
+   "ref_beats": 10210,
+   "found": 10210,
    "missed": 0,
    "extra": 0,
-   "same_label": 10214
+   "same_label": 10210
   }
  },
  "evidence/campaigns/cf41/no-resume": {
@@ -47,42 +47,42 @@
    {
     "bed": 1,
     "ref_beats": 2947,
-    "found": 2812,
-    "missed": 135,
-    "extra": 1,
-    "same_label": 2411
+    "found": 2822,
+    "missed": 125,
+    "extra": 2,
+    "same_label": 2422
    },
    {
     "bed": 2,
     "ref_beats": 2999,
-    "found": 2832,
-    "missed": 167,
-    "extra": 0,
-    "same_label": 2690
+    "found": 2840,
+    "missed": 159,
+    "extra": 3,
+    "same_label": 2704
    },
    {
     "bed": 3,
     "ref_beats": 1992,
-    "found": 1901,
-    "missed": 91,
-    "extra": 6,
-    "same_label": 1806
+    "found": 1900,
+    "missed": 92,
+    "extra": 13,
+    "same_label": 1816
    },
    {
     "bed": 4,
-    "ref_beats": 2275,
-    "found": 2160,
-    "missed": 115,
+    "ref_beats": 2274,
+    "found": 2163,
+    "missed": 111,
     "extra": 0,
-    "same_label": 2150
+    "same_label": 2149
    }
   ],
   "total": {
-   "ref_beats": 10213,
-   "found": 9705,
-   "missed": 508,
-   "extra": 7,
-   "same_label": 9057
+   "ref_beats": 10212,
+   "found": 9725,
+   "missed": 487,
+   "extra": 18,
+   "same_label": 9091
   }
  }
 }

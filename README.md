@@ -46,10 +46,11 @@ Simplified from the alarm categories of IEC 60601-2-27; the thresholds are commo
 | Alarm | Raised when | Cleared when |
 |---|---|---|
 | ASYSTOLE | no QRS for 4 s while the lead is on | a new QRS, or the lead comes off |
-| V-TACH | 4 V beats in a row faster than 100 bpm (the alarm shows the run's rate) | 8 non-V beats in a row, or 10 s without such a run |
-| BRADY | heart rate (mean of the last 8 RR intervals) below 50 bpm | 55 bpm or more, and on for at least 10 s |
-| TACHY | heart rate above 140 bpm | 130 bpm or less, and on for at least 10 s |
+| V-TACH | 4 V beats in a row faster than 100 bpm (the alarm shows the run's rate) | 8 non-V beats in a row, 10 s without such a run, or the lead comes off |
+| BRADY | heart rate (mean of the last 8 RR intervals) below 50 bpm | 55 bpm or more and on for at least 10 s, or the lead comes off |
+| TACHY | heart rate above 140 bpm | 130 bpm or less and on for at least 10 s, or the lead comes off |
 | LEAD OFF (technical) | the signal has been flat for 1 s | the signal moves again, measured over at least 1 s of the current detector |
+| CLASSIFIER DOWN (technical) | the beat classifier (beatnet) did not answer for a beat; the detector labels that beat `?` after waiting | beatnet answers again |
 | DETECTOR DOWN (technical) | a detector has not reported for 1.5 s | it reports again (faultd has killed it and SLM restarted it) |
 | SIGNAL DOWN (technical) | the detector reports, but no new samples have reached it for 2 s | new samples arrive |
 
@@ -60,7 +61,7 @@ Simplified from the alarm categories of IEC 60601-2-27; the thresholds are commo
 - **beatnet** is stateless. While it is down, qrsd holds each beat for up to 3 s and retries; after that the beat is reported as unclassified ('?') rather than lost.
 - **alarmd** keeps active alarms, beat history and checkpoints in shared memory and picks them up again on restart.
 - **A hung detector** is caught by alarmd's watchdog: no update for 1.5 s raises DETECTOR DOWN and asks faultd to SIGKILL it, so SLM restarts it. Before killing, faultd asks the QNX kernel for the state of every thread of that process (`DCMD_PROC_TIDSTATUS` on `/proc/PID/as`). A detector that is only waiting for CPU or blocked on a server that is itself restarting (READY, RUNNING, SEND or REPLY) is spared for up to 10 s; only a really stuck one is killed. On a slow machine this is the difference between one restart and a cascade of needless ones.
-- **A hung alarmd or ecgd** is caught by faultd's own watchdog: both say hello to faultd once a second, and after 3 s of silence faultd applies the same kernel check and kills it. The page has a Hang button for alarmd: the detectors wait on it, SLM starts a new one about 3 s later, and the new one picks up the shared-memory state with no beat missing.
+- **A hung alarmd, ecgd or gatewayd** is caught by faultd's own watchdog: each says hello to faultd once a second, and after 3 s of silence faultd applies the same kernel check and kills it (gatewayd holds no patient data, so it is replaced even when it is only starved of CPU: that costs the page one reconnect). The page has a Hang button for alarmd: the detectors wait on it, SLM starts a new one about 3 s later, and the new one picks up the shared-memory state with no beat missing.
 
 ### The internet-facing process cannot hurt a patient
 
@@ -68,7 +69,7 @@ Simplified from the alarm categories of IEC 60601-2-27; the thresholds are commo
 
 ## Replay a real recall
 
-The case for a microkernel here is not hypothetical. The FDA's recall database lists patient monitors and central stations whose software took the whole system down. In the FDA's words: GE Dash 4000 monitors "may simultaneously restart ... if ... a network overload occurs for a prolonged time"; a Mindray Panorama central station "may ... spontaneously restart. This may occur after about 49 days of continuous operation. On restart, monitoring will be lost for about 2.5 minutes"; a Mindray BeneVision DMS "may intermittently freeze and require a manual reboot"; on Dräger's Infinity Acute Care System "cybersecurity vulnerabilities may cause device to reboot, lose alarm functionality"; Philips IntelliVue Information Center iX stations "will enter a reboot loop". [data/recalls.json](data/recalls.json) holds 14 such recalls with the FDA's full text and a link to each FDA record; [tools/fda_recalls.py](tools/fda_recalls.py) fetches them from the openFDA API.
+The case for a microkernel here is not hypothetical. The FDA's recall database lists patient monitors and central stations whose software took the whole system down. In the FDA's words: GE Dash 4000 monitors "may simultaneously restart ... if ... a network overload occurs for a prolonged time"; a Mindray Panorama central station "may ... spontaneously restart. This may occur after about 49 days of continuous operation. On restart, monitoring will be lost for about 2.5 minutes"; a Mindray BeneVision DMS "may intermittently freeze and require a manual reboot"; on Dräger's Infinity Acute Care System "cybersecurity vulnerabilities may cause device to reboot, lose alarm functionality"; Philips IntelliVue Information Center iX stations "will enter a reboot loop". [web/recalls.json](web/recalls.json) holds 14 such recalls with the FDA's full text and a link to each FDA record; [tools/fda_recalls.py](tools/fda_recalls.py) fetches them from the openFDA API.
 
 Steadybeat replays each kind of fault against itself, live on the page (press **Replay on QNX** on a card) and in a measured campaign. The defects are planted on purpose and marked `PLANTED DEFECT` in the source:
 
@@ -76,7 +77,7 @@ Steadybeat replays each kind of fault against itself, live on the page (press **
 |---|---|---|
 | flood: network overload, memory exhaustion (5) | `gatewayd` | it keeps a 64 KB copy of every request it cannot parse and never frees it; 400 malformed requests use up its memory limit (what it maps at start + 16 MB, the same headroom in both builds) and it crashes |
 | rollover: a 32-bit millisecond clock wraps after 49.7 days (3) | `gatewayd` | its uptime clock is set to 3 s before the wrap; an assert that does not allow for the wrap aborts it |
-| freeze (2) | `gatewayd` | its JSON parser loops forever on a `\u` escape; faultd hears no heartbeat, the kernel reports the thread running, so faultd waits 10 s and kills it |
+| freeze (2) | `gatewayd` | its JSON parser loops forever on a `\u` escape; faultd hears no heartbeat for 3 s and kills it (the page's clients reconnect after 3 s of silence) |
 | scribble: memory corruption, an exploited network process (2) | `gatewayd` | a fault model, not an exploit: 1,000 random 8-byte writes into every writable mapping of the process |
 | loop: crash loop from saved state (2) | `qrsd` (one bed) | its 32-bit monitoring clock is part of the checkpoint it resumes from; set to 3 s before the wrap, it aborts, resumes the same clock, aborts again |
 
@@ -86,19 +87,20 @@ Steadybeat replays each kind of fault against itself, live on the page (press **
 
 | Fault (mean per run) | 9 processes: blind bed-s | missed | labelled differently | 1 process: blind bed-s | missed | labelled differently | station restarts |
 |---|---|---|---|---|---|---|---|
-| flood (400 requests) | 0.0 | 0.0 | 0.0 | 4.8 | 0.0 | 0.0 | 1.0 |
-| rollover (gatewayd) | 0.0 | 0.0 | 0.0 | 4.9 | 0.0 | 0.0 | 1.0 |
-| freeze (gatewayd) | 0.0 | 0.0 | 0.0 | 4.8 | 0.0 | 0.0 | 1.0 |
-| scribble (1,000 writes) | 0.0 | 0.0 | 0.0 | 1.0 | 17.6 | 5.5 | 0.3 |
-| loop (one bed) | 0.0 | 1.7 | 3.3 | 12.3 | 8.9 | 12.6 | 3.0 |
+| flood (400 requests) | 0.0 | 0.0 | 0.0 | 4.7 | 0.0 | 0.0 | 1.0 |
+| rollover (gatewayd) | 0.0 | 0.0 | 0.0 | 4.8 | 0.0 | 0.0 | 1.0 |
+| freeze (gatewayd) | 0.0 | 0.0 | 0.0 | 4.9 | 0.0 | 0.0 | 1.0 |
+| scribble (1,000 writes) | 0.0 | 0.0 | 0.0 | 0.9 | 15.7 | 10.5 | 0.2 |
+| loop (one bed) | 0.0 | 1.7 | 4.1 | 12.2 | 8.8 | 12.7 | 3.0 |
 | no fault (5 runs each) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 |
 
 *Labelled differently*: beat class differs from an uninterrupted replay of the same recording.
 
 What the numbers say, and what they do not:
 - With one process, a fault in the network code restarts the ECG driver, the four detectors, the classifier and the alarm engine with it: every bed goes without a detector for about a second each time. The restart is fast and loses no beats because of this project's own checkpoints, which the one-process build also has. A monitor without them would lose much more (see the counterfactual below).
-- Memory corruption is the worst case for one process: in 4 of 10 runs a bed silently missed 43 beats, and in a fifth 43 beats got a different label, with no crash and no gap in the detectors' updates; in one more run the station crashed and restarted 3 times. In the nine-process build the network process can write 656 KB, all of it its own (from QNX's own map of the process, `DCMD_PROC_MAPINFO`); in the one-process build the same code can write 5,724 KB, 380 KB of it the ECG rings and alarm state.
+- Memory corruption is the worst case for one process: in 6 of 10 runs it changed what the detectors reported. In 3 runs a bed missed 43 to 71 beats, in 3 more 9 to 36 beats got a different label, and 4 of these 6 runs had no crash and no gap in the detectors' updates: nothing told anyone. In the nine-process build the network process can write 656 KB, all of it its own (from QNX's own map of the process, `DCMD_PROC_MAPINFO`), and no run changed a beat; in the one-process build the same code can write 5,724 KB, 380 KB of it the ECG rings and alarm state.
 - Separate processes do not fix a crash loop whose cause is in the saved state: the detector resumes the bad clock every time. What ends it is alarmd's crash-loop breaker: after 3 resumes within 30 s from the same few seconds of signal it refuses the checkpoint, and the detector starts fresh from the live signal, which costs that one bed a few beats (1.7 on average). With one process the same breaker trips, but every loop iteration restarts the whole station.
+- The page itself is served by gatewayd, so a fault in gatewayd also pauses the data reaching the page, in both builds. Longest pause (mean per run, 9 processes vs 1 process): flood 0.0 vs 1.8 s, rollover 0.0 vs 2.0 s, freeze 2.6 vs 4.9 s, scribble 0.3 vs 0.4 s, loop 0.0 vs 3.8 s. A frozen gatewayd is replaced by faultd's watchdog after 3 s without a heartbeat; the beds inside QNX are monitored throughout in the nine-process build, and the page says so while it waits.
 
 ## Measured, not claimed
 
@@ -106,17 +108,17 @@ Every number below is produced by scripts in this repo and collected in [web/num
 
 | What | Result | Source |
 |---|---|---|
-| Replays of the faults behind 14 FDA patient-monitor recalls, 50 runs per build (see [Replay a real recall](#replay-a-real-recall)) | **0.0 bed-s without a working detector; 17 of 11,218 annotated beats missed**. The same code as one process, same checkpoints: 278.3 bed-s, 265 of 11,383 missed | [evidence/recalls/](evidence/recalls/) |
+| Replays of the faults behind 14 FDA patient-monitor recalls, 50 runs per build (see [Replay a real recall](#replay-a-real-recall)) | **0.0 bed-s without a working detector; 17 of 11,449 annotated beats missed**. The same code as one process, same checkpoints: 275.1 bed-s, 245 of 11,403 missed | [evidence/recalls/](evidence/recalls/) |
 | Patient data the internet-facing process can write | 0 KB (it can write 656 KB, all its own); one process: 5,724 KB, 380 KB of it ECG rings and alarm state | [evidence/recalls/summary.json](evidence/recalls/summary.json) |
 | Beat detection on QNX, all 48 MIT-BIH records (109,494 annotated beats, 150 ms match window) | sensitivity 99.77%, positive predictivity 99.74% | [evidence/qnx-detector/qrs-all.json](evidence/qnx-detector/qrs-all.json) |
 | Same, the 22 DS2 records only | sensitivity 99.78%, positive predictivity 99.75% | [qrs-ds2.json](evidence/qnx-detector/qrs-ds2.json) |
 | Ventricular (V) beats, classifier trained on DS1, scored on DS2 | sensitivity 90.0%, positive predictivity 81.2% | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
 | Supraventricular (S) beats, same split | sensitivity 33.3%, positive predictivity 30.8% (weak; no alarm uses S) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) |
 | Fusion (F) beats, same split | sensitivity 27.6%, positive predictivity 6.7% (weak: most F labels are given to normal beats; no alarm uses F) | [class-ds2.json](evidence/qnx-detector/class-ds2.json) `confusion` |
-| Fault campaign on the final build: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s, and a quarter of them joined 0.3 s later by a second fault on another process | **1,113 faults (223 paired); 20,428 of 20,428 beats identical** to an uninterrupted replay (4 beds, the same 4 recordings in both runs); 0 missing, 0 different, 0 ECG samples lost. Faults are external signals, not memory corruption; the replayed front-end keeps a 30 s ring, so a driver back within that loses no samples by design | [evidence/campaigns/s51](evidence/campaigns/s51/), [s52](evidence/campaigns/s52/) |
-| Counterfactual: 445 faults (seed 41, one at a time, 30 min, the final build) on detectors that restart fresh (`qrsd -n`) instead of resuming | **508 of 10,213 beats missed** and 648 labelled differently; the same 445 faults with resume: 0 missed, 0 different | [evidence/campaigns/cf41/](evidence/campaigns/cf41/) |
+| Fault campaign on the final build: 2 fresh boots, 30 min each, a random SIGSEGV, SIGKILL or hang every 4 s, and a quarter of them joined 0.3 s later by a second fault on another process | **1,113 faults (223 paired); 20,423 of 20,423 beats identical** to an uninterrupted replay (4 beds, the same 4 recordings in both runs); 0 missing, 0 different, 0 ECG samples lost. When the faults starved the network process, faultd's watchdog replaced it (undefined times); the client reconnected and asked for everything after the last beat it had. Faults are external signals, not memory corruption; the replayed front-end keeps a 30 s ring, so a driver back within that loses no samples by design | [evidence/campaigns/s51](evidence/campaigns/s51/), [s52](evidence/campaigns/s52/) |
+| Counterfactual: 445 faults (seed 41, one at a time, 30 min, the final build) on detectors that restart fresh (`qrsd -n`) instead of resuming | **487 of 10,212 beats missed** and 634 labelled differently; the same 445 faults with resume: 0 missed, 0 different | [evidence/campaigns/cf41/](evidence/campaigns/cf41/) |
 | Faults by target | alarmd hang 98, alarmd kill 70, alarmd segv 91, beatnet kill 90, beatnet segv 81, ecgd kill 84, ecgd segv 78, qrsd hang 166, qrsd kill 186, qrsd segv 169 | campaign.json `faults_by_kind` |
-| Alarm delay while being crashed | slowest of 46 alarms: 1,936 ms from the triggering beat to the alarm (alarms wait while alarmd itself is hung, until faultd's watchdog replaces it) | campaign.json `alarm_latencies_ms` |
+| Alarm delay while being crashed | slowest of 46 alarms: 3,278 ms from the triggering beat to the alarm (alarms wait while alarmd itself is hung, until faultd's watchdog replaces it) | campaign.json `alarm_latencies_ms` |
 | Earlier runs (single faults, before the alarmd watchdog) | 886 faults; 20,426 of 20,426 beats identical | [evidence/campaigns/s41](evidence/campaigns/s41/), [s42](evidence/campaigns/s42/) |
 | Least privilege (gatewayd, uid 101, abilities dropped) | SIGKILL to alarmd: EPERM; open /dev/ecg/1 for writing: EACCES; fork(): EPERM | campaign.json `probe`, live on the page |
 

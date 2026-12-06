@@ -39,26 +39,30 @@ Path=1 - Intel 82371SB
 ---> Mounting file systems
 Startup complete
 QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
-faultd: serving steadybeat/fault
-
+
 To exit QEMU, type <ctrl>a x
 
-[?7h# Process count:19
-alarmd: start #1, serving steadybeat/alarm
+[?7hfaultd: serving steadybeat/fault
+Process count:19
+# alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
 ecgd: started, 4 beds, driver start #1
+qrsd bed 1: fresh start at sample 76
+qrsd bed 2: fresh start at sample 81
+qrsd bed 3: fresh start at sample 82
+qrsd bed 4: fresh start at sample 84
 gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17096 KB
-qrsd bed 1: fresh start at sample 50
-qrsd bed 2: fresh start at sample 51
-qrsd bed 3: fresh start at sample 56
-qrsd bed 4: fresh start at sample 56
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 172049)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 751 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 139281)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 139281)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 139281)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 835 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 139281)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 139281)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
 alarmd: bed 2 TACHY off
-faultd: watchdog gatewayd pid 192524 silent 10116 ms, kernel: thread 1 READY
-slm: Component 'sb-gatewayd' (pid 192524) terminated by uncaught signal 9
+faultd: watchdog gatewayd pid 192530 silent 3352 ms, kernel: thread 1 READY
+slm: Component 'sb-gatewayd' (pid 192530) terminated by uncaught signal 9
 gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17096 KB
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 172049)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 879 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 139281)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 763 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 590 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 674 ms)

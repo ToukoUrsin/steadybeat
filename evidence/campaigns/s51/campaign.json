@@ -5,6 +5,7 @@
  "pairs": 0.25,
  "faults": 548,
  "paired_faults": 103,
+ "reconnects": 4528,
  "faults_by_kind": {
   "qrsd:segv": 90,
   "ecgd:segv": 34,
@@ -17,16 +18,16 @@
   "alarmd:kill": 39,
   "beatnet:kill": 45
  },
- "acks_ok": 548,
+ "acks_ok": 540,
  "beds": {
   "1": {
    "record": "208",
    "det_starts": [
-    49
+    119
    ],
-   "beats_qnx": 2947,
-   "beats_ref_in_range": 2947,
-   "identical": 2947,
+   "beats_qnx": 2946,
+   "beats_ref_in_range": 2946,
+   "identical": 2946,
    "missing": 0,
    "different": 0,
    "diff_examples": [],
@@ -276,7 +277,7 @@
      "type": "ASYSTOLE",
      "on": 1,
      "trigger": 499464,
-     "latency_ms": 211,
+     "latency_ms": 244,
      "value": 0
     },
     {
@@ -369,41 +370,41 @@
     }
    ],
    "alarm_latencies_ms": [
-    211
+    244
    ],
    "snap": {
     "t": "snap",
     "b": 1,
     "ok": 1,
-    "hr": 96,
+    "hr": 99,
     "active": 0,
-    "beats_total": 2947,
+    "beats_total": 2946,
     "v_total": 943,
-    "n": 650983,
+    "n": 650805,
     "raised": 1,
     "on_time": 1,
-    "max_latency_ms": 211,
+    "max_latency_ms": 244,
     "unclassified": 0,
     "gaps": 0,
     "dups": 0,
     "alarmd_starts": 126,
     "qrsd_starts": 61,
     "resumed": 60,
-    "det_start": 49,
-    "blind_ms": 175394,
-    "max_gap_ms": 8233,
+    "det_start": 119,
+    "blind_ms": 174528,
+    "max_gap_ms": 4255,
     "breaker_trips": 0
    },
    "info": {
     "t": "info",
     "b": 1,
     "record": "208",
-    "head": 650891,
+    "head": 650633,
     "rec_start": 0,
     "rec_len": 650000,
     "lost": 0,
     "noise": 0,
-    "driver_starts": 80,
+    "driver_starts": 79,
     "gen": 1
    },
    "lost_ranges": [],
@@ -412,11 +413,11 @@
   "2": {
    "record": "203",
    "det_starts": [
-    51
+    123
    ],
-   "beats_qnx": 3000,
-   "beats_ref_in_range": 3000,
-   "identical": 3000,
+   "beats_qnx": 2998,
+   "beats_ref_in_range": 2998,
+   "identical": 2998,
    "missing": 0,
    "different": 0,
    "diff_examples": [],
@@ -426,7 +427,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 2949,
-     "latency_ms": 751,
+     "latency_ms": 753,
      "value": 142
     },
     {
@@ -442,7 +443,7 @@
      "type": "V-TACH",
      "on": 1,
      "trigger": 17087,
-     "latency_ms": 860,
+     "latency_ms": 946,
      "value": 198
     },
     {
@@ -458,7 +459,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 21295,
-     "latency_ms": 571,
+     "latency_ms": 657,
      "value": 146
     },
     {
@@ -474,7 +475,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 40050,
-     "latency_ms": 874,
+     "latency_ms": 960,
      "value": 148
     },
     {
@@ -490,7 +491,7 @@
      "type": "V-TACH",
      "on": 1,
      "trigger": 108989,
-     "latency_ms": 569,
+     "latency_ms": 597,
      "value": 182
     },
     {
@@ -498,7 +499,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 109648,
-     "latency_ms": 738,
+     "latency_ms": 767,
      "value": 149
     },
     {
@@ -522,7 +523,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 146307,
-     "latency_ms": 729,
+     "latency_ms": 719,
      "value": 143
     },
     {
@@ -586,7 +587,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 231265,
-     "latency_ms": 893,
+     "latency_ms": 832,
      "value": 143
     },
     {
@@ -594,7 +595,7 @@
      "type": "V-TACH",
      "on": 1,
      "trigger": 231265,
-     "latency_ms": 893,
+     "latency_ms": 832,
      "value": 175
     },
     {
@@ -666,7 +667,7 @@
      "type": "V-TACH",
      "on": 1,
      "trigger": 267255,
-     "latency_ms": 1116,
+     "latency_ms": 1112,
      "value": 214
     },
     {
@@ -690,7 +691,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 267759,
-     "latency_ms": 1748,
+     "latency_ms": 1353,
      "value": 144
     },
     {
@@ -714,7 +715,7 @@
      "type": "V-TACH",
      "on": 1,
      "trigger": 273282,
-     "latency_ms": 919,
+     "latency_ms": 1092,
      "value": 187
     },
     {
@@ -730,7 +731,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 330116,
-     "latency_ms": 1356,
+     "latency_ms": 1250,
      "value": 145
     },
     {
@@ -778,7 +779,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 363986,
-     "latency_ms": 784,
+     "latency_ms": 712,
      "value": 144
     },
     {
@@ -810,7 +811,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 410082,
-     "latency_ms": 573,
+     "latency_ms": 696,
      "value": 146
     },
     {
@@ -826,7 +827,7 @@
      "type": "V-TACH",
      "on": 1,
      "trigger": 415463,
-     "latency_ms": 1026,
+     "latency_ms": 937,
      "value": 177
     },
     {
@@ -834,7 +835,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 416159,
-     "latency_ms": 764,
+     "latency_ms": 803,
      "value": 144
     },
     {
@@ -858,7 +859,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 437777,
-     "latency_ms": 558,
+     "latency_ms": 602,
      "value": 149
     },
     {
@@ -890,7 +891,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 538244,
-     "latency_ms": 1292,
+     "latency_ms": 1199,
      "value": 142
     },
     {
@@ -922,7 +923,7 @@
      "type": "V-TACH",
      "on": 1,
      "trigger": 578365,
-     "latency_ms": 546,
+     "latency_ms": 587,
      "value": 186
     },
     {
@@ -930,7 +931,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 578489,
-     "latency_ms": 601,
+     "latency_ms": 643,
      "value": 146
     },
     {
@@ -954,7 +955,7 @@
      "type": "V-TACH",
      "on": 1,
      "trigger": 611033,
-     "latency_ms": 766,
+     "latency_ms": 955,
      "value": 185
     },
     {
@@ -964,81 +965,65 @@
      "trigger": -1,
      "latency_ms": -1,
      "value": 96
-    },
-    {
-     "id": 68,
-     "type": "DETECTOR DOWN",
-     "on": 1,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
-    },
-    {
-     "id": 69,
-     "type": "DETECTOR DOWN",
-     "on": 0,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
     }
    ],
    "alarm_latencies_ms": [
-    751,
-    860,
-    571,
-    874,
-    569,
-    738,
-    729,
-    893,
-    893,
-    1116,
-    1748,
-    919,
-    1356,
-    784,
-    573,
-    1026,
-    764,
-    558,
-    1292,
-    546,
-    601,
-    766
+    753,
+    946,
+    657,
+    960,
+    597,
+    767,
+    719,
+    832,
+    832,
+    1112,
+    1353,
+    1092,
+    1250,
+    712,
+    696,
+    937,
+    803,
+    602,
+    1199,
+    587,
+    643,
+    955
    ],
    "snap": {
     "t": "snap",
     "b": 2,
     "ok": 1,
-    "hr": 73,
+    "hr": 72,
     "active": 0,
-    "beats_total": 3000,
+    "beats_total": 2998,
     "v_total": 517,
-    "n": 651013,
+    "n": 650901,
     "raised": 22,
     "on_time": 22,
-    "max_latency_ms": 1748,
+    "max_latency_ms": 1353,
     "unclassified": 0,
     "gaps": 0,
     "dups": 0,
     "alarmd_starts": 126,
-    "qrsd_starts": 55,
-    "resumed": 54,
-    "det_start": 51,
-    "blind_ms": 163068,
-    "max_gap_ms": 3800,
+    "qrsd_starts": 54,
+    "resumed": 53,
+    "det_start": 123,
+    "blind_ms": 163098,
+    "max_gap_ms": 3600,
     "breaker_trips": 0
    },
    "info": {
     "t": "info",
     "b": 2,
     "record": "203",
-    "head": 650891,
+    "head": 650633,
     "rec_start": 0,
     "rec_len": 650000,
     "lost": 0,
     "noise": 0,
-    "driver_starts": 80,
+    "driver_starts": 79,
     "gen": 1
    },
    "lost_ranges": [],
@@ -1047,7 +1032,7 @@
   "3": {
    "record": "119",
    "det_starts": [
-    52
+    125
    ],
    "beats_qnx": 1992,
    "beats_ref_in_range": 1992,
@@ -1354,7 +1339,7 @@
     "active": 0,
     "beats_total": 1992,
     "v_total": 448,
-    "n": 650899,
+    "n": 650797,
     "raised": 0,
     "on_time": 0,
     "max_latency_ms": 0,
@@ -1362,23 +1347,23 @@
     "gaps": 0,
     "dups": 0,
     "alarmd_starts": 126,
-    "qrsd_starts": 65,
-    "resumed": 64,
-    "det_start": 52,
-    "blind_ms": 170903,
-    "max_gap_ms": 3600,
+    "qrsd_starts": 64,
+    "resumed": 63,
+    "det_start": 125,
+    "blind_ms": 169197,
+    "max_gap_ms": 4299,
     "breaker_trips": 0
    },
    "info": {
     "t": "info",
     "b": 3,
     "record": "119",
-    "head": 650892,
+    "head": 650633,
     "rec_start": 0,
     "rec_len": 650000,
     "lost": 0,
     "noise": 0,
-    "driver_starts": 80,
+    "driver_starts": 79,
     "gen": 1
    },
    "lost_ranges": [],
@@ -1387,11 +1372,11 @@
   "4": {
    "record": "100",
    "det_starts": [
-    53
+    132
    ],
-   "beats_qnx": 2275,
-   "beats_ref_in_range": 2275,
-   "identical": 2275,
+   "beats_qnx": 2274,
+   "beats_ref_in_range": 2274,
+   "identical": 2274,
    "missing": 0,
    "different": 0,
    "diff_examples": [],
@@ -1494,7 +1479,7 @@
     },
     {
      "id": 12,
-     "type": "CLASSIFIER DOWN",
+     "type": "DETECTOR DOWN",
      "on": 1,
      "trigger": -1,
      "latency_ms": -1,
@@ -1502,7 +1487,7 @@
     },
     {
      "id": 13,
-     "type": "CLASSIFIER DOWN",
+     "type": "DETECTOR DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
@@ -1779,22 +1764,6 @@
      "trigger": -1,
      "latency_ms": -1,
      "value": 0
-    },
-    {
-     "id": 48,
-     "type": "DETECTOR DOWN",
-     "on": 1,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
-    },
-    {
-     "id": 49,
-     "type": "DETECTOR DOWN",
-     "on": 0,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
     }
    ],
    "alarm_latencies_ms": [],
@@ -1804,9 +1773,9 @@
     "ok": 1,
     "hr": 91,
     "active": 0,
-    "beats_total": 2275,
-    "v_total": 2,
-    "n": 650944,
+    "beats_total": 2274,
+    "v_total": 1,
+    "n": 650897,
     "raised": 0,
     "on_time": 0,
     "max_latency_ms": 0,
@@ -1816,21 +1785,21 @@
     "alarmd_starts": 126,
     "qrsd_starts": 82,
     "resumed": 81,
-    "det_start": 53,
-    "blind_ms": 182866,
-    "max_gap_ms": 5154,
+    "det_start": 132,
+    "blind_ms": 180755,
+    "max_gap_ms": 4892,
     "breaker_trips": 0
    },
    "info": {
     "t": "info",
     "b": 4,
     "record": "100",
-    "head": 650892,
+    "head": 650633,
     "rec_start": 0,
     "rec_len": 650000,
     "lost": 0,
     "noise": 0,
-    "driver_starts": 80,
+    "driver_starts": 79,
     "gen": 1
    },
    "lost_ranges": [],
@@ -1846,7 +1815,7 @@
   "abilities_dropped": 1,
   "kill": {
    "target": "alarmd",
-   "pid": 192526,
+   "pid": 3289106,
    "result": "EPERM"
   },
   "open": {
@@ -1867,94 +1836,94 @@
    "crashes": 0,
    "watchdog": 0,
    "seen_ms": 0,
-   "start_ms": 1808130
+   "start_ms": 1807480
   },
   {
    "name": "beatnet",
    "bed": 0,
-   "pid": 3047448,
-   "starts": 86,
-   "crashes": 85,
+   "pid": 3362834,
+   "starts": 84,
+   "crashes": 84,
    "watchdog": 0,
-   "seen_ms": 81,
-   "start_ms": 16096
-  },
-  {
-   "name": "qrsd",
-   "bed": 1,
-   "pid": 3010572,
-   "starts": 61,
-   "crashes": 60,
-   "watchdog": 20,
-   "seen_ms": 146,
-   "start_ms": 39947
-  },
-  {
-   "name": "qrsd",
-   "bed": 2,
-   "pid": 3031058,
-   "starts": 55,
-   "crashes": 54,
-   "watchdog": 13,
-   "seen_ms": 1062,
-   "start_ms": 27863
-  },
-  {
-   "name": "qrsd",
-   "bed": 3,
-   "pid": 3002390,
-   "starts": 65,
-   "crashes": 64,
-   "watchdog": 18,
-   "seen_ms": 379,
-   "start_ms": 43979
-  },
-  {
-   "name": "qrsd",
-   "bed": 4,
-   "pid": 3051534,
-   "starts": 82,
-   "crashes": 81,
-   "watchdog": 24,
-   "seen_ms": 1055,
-   "start_ms": 12055
+   "seen_ms": 272,
+   "start_ms": 17288
   },
   {
    "name": "alarmd",
    "bed": 0,
-   "pid": 3039255,
+   "pid": 3354646,
    "starts": 126,
    "crashes": 125,
    "watchdog": 48,
-   "seen_ms": 919,
-   "start_ms": 19919
+   "seen_ms": 311,
+   "start_ms": 21111
+  },
+  {
+   "name": "qrsd",
+   "bed": 1,
+   "pid": 3325966,
+   "starts": 61,
+   "crashes": 60,
+   "watchdog": 20,
+   "seen_ms": 121,
+   "start_ms": 41122
+  },
+  {
+   "name": "qrsd",
+   "bed": 2,
+   "pid": 3346449,
+   "starts": 54,
+   "crashes": 54,
+   "watchdog": 12,
+   "seen_ms": 654,
+   "start_ms": 29055
+  },
+  {
+   "name": "qrsd",
+   "bed": 3,
+   "pid": 3317772,
+   "starts": 64,
+   "crashes": 64,
+   "watchdog": 18,
+   "seen_ms": 143,
+   "start_ms": 45144
+  },
+  {
+   "name": "qrsd",
+   "bed": 4,
+   "pid": 3366936,
+   "starts": 82,
+   "crashes": 81,
+   "watchdog": 24,
+   "seen_ms": 65,
+   "start_ms": 13266
   },
   {
    "name": "ecgd",
    "bed": 0,
-   "pid": 3055637,
-   "starts": 80,
-   "crashes": 79,
+   "pid": 3371031,
+   "starts": 79,
+   "crashes": 78,
    "watchdog": 0,
-   "seen_ms": 536,
-   "start_ms": 7536
+   "seen_ms": 744,
+   "start_ms": 8744
   },
   {
    "name": "gatewayd",
    "bed": 0,
-   "pid": 192531,
-   "starts": 1,
+   "pid": 3293204,
+   "starts": 32,
    "crashes": 0,
-   "watchdog": 0,
-   "seen_ms": 200,
-   "start_ms": 1806902
+   "watchdog": 31,
+   "seen_ms": 401,
+   "start_ms": 50475
   }
  ],
  "summary": {
-  "beats": 10214,
-  "identical": 10214,
+  "beats": 10210,
+  "identical": 10210,
   "missing": 0,
   "different": 0,
-  "max_alarm_latency_ms": 1748
+  "max_alarm_latency_ms": 1353
  }
 }

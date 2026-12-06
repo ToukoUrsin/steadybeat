@@ -37,6 +37,7 @@ function startQemu() {
   st.qemuStarts++;
   st.console = [];
   st.events = [];
+  for (const b in st.beats) st.beats[b] = [];   // a new QNX numbers beats from 0 again
   broadcast('boot', { at: st.bootStartedAt });
   try { fs.unlinkSync(SERIAL); } catch {}
   // nice: the emulated QNX gets whatever CPU the web server does not need
@@ -65,6 +66,16 @@ function pushConsole(line) {
   if (d && d[1] === 'gatewayd' && recall.frozen) recall.frozen = false;
   const q = line.match(/Component 'sb-([a-z]+)(\d?)' \(pid \d+\) terminated/);
   if (q) { const k = q[1] + ':' + (q[2] || 0); deaths[k] = (deaths[k] || 0) + 1; }
+  const w = line.match(/^alarmd: bed (\d): detector asked to resume from sample (\d+) .*checkpoint withheld/);
+  if (w) withheldAt[w[1]] = +w[2];
+  const f = line.match(/^qrsd bed (\d): fresh start at sample (\d+)/);
+  if (f && withheldAt[f[1]] != null) {
+    const n = Math.max(0, +f[2] - withheldAt[f[1]]);
+    skipped[f[1]] += n;
+    delete withheldAt[f[1]];
+    broadcast('note', { cls: 'bad', text: 'qrsd ' + f[1] + ' starts fresh at sample ' + (+f[2]).toLocaleString('en-US') + ': the ' + n.toLocaleString('en-US') +
+      ' samples (' + (n / 360).toFixed(1) + ' s) after its last checkpoint are never examined, and any beat in them is missed. Bed ' + f[1] + "'s Samples lost counts them." });
+  }
   st.console.push(entry);
   if (st.console.length > CONSOLE_KEEP) st.console.shift();
   broadcast('console', entry);
@@ -107,7 +118,8 @@ function setLive(v) {
   if (!v && gwDown) { clearTimeout(gwDownTimer); gwDown = null; }
   if (st.live === v) return;
   st.live = v;
-  if (v) { for (const k in deaths) delete deaths[k]; for (let b = 1; b <= 4; b++) { beatSeen[b].last = null; beatSeen[b].acc = 0; } }
+  if (v) { for (const k in deaths) delete deaths[k]; for (const k in ecgLast) delete ecgLast[k]; gwLastGood = 0;
+    for (let b = 1; b <= 4; b++) { skipped[b] = 0; delete withheldAt[b]; } for (let b = 1; b <= 4; b++) { beatSeen[b].last = null; beatSeen[b].acc = 0; } }
   st.liveSince = v ? Date.now() : 0;
   broadcast('live', { live: v, since: st.liveSince, bootMs: v ? st.liveSince - st.bootStartedAt : 0 });
 }
@@ -117,6 +129,38 @@ const hist = { 1: [], 2: [], 3: [], 4: [] };   // [time, beats seen, detector re
 // detector restarts: counted from SLM's own death reports (a fresh start after the crash-loop breaker resets qrsd's own count).
 const beatSeen = { 1: { last: null, acc: 0 }, 2: { last: null, acc: 0 }, 3: { last: null, acc: 0 }, 4: { last: null, acc: 0 } };
 const deaths = {};   // 'qrsd:1', 'ecgd:0', ...: restarts since QNX came up, from SLM's death reports
+// samples a detector never examined: when alarmd's crash-loop breaker withholds a checkpoint at sample C and the
+// detector starts fresh at sample X, the X - C samples in between are skipped (from the two console lines)
+const skipped = { 1: 0, 2: 0, 3: 0, 4: 0 }, withheldAt = {};
+
+// The page server checks everything gatewayd sends before it reaches a browser. A corrupted gatewayd (the
+// scribble recall) can keep running and send nonsense; nonsense must not reach the display.
+const ecgLast = {};
+let gwBad = 0, gwBadNoted = 0, gwLastGood = 0;
+const fin = (x, lo, hi) => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi;
+function sane(v, depth = 0) {
+  if (typeof v === 'number') return fin(v, -1e15, 1e15);
+  if (typeof v === 'string') return v.length <= 4096;
+  if (v === null || typeof v === 'boolean') return true;
+  if (depth > 4) return false;
+  if (Array.isArray(v)) return v.length <= 4096 && v.every((x) => sane(x, depth + 1));
+  if (typeof v === 'object') return Object.keys(v).length <= 256 && Object.values(v).every((x) => sane(x, depth + 1));
+  return false;
+}
+function validGw(m) {
+  if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.t !== 'string') return false;
+  if ('b' in m && !(Number.isInteger(m.b) && m.b >= 1 && m.b <= 4)) return false;
+  if (m.t === 'ecg') {
+    if (!fin(m.i, 0, 2 ** 40) || !Array.isArray(m.s) || m.s.length > 4096 || !m.s.every((v) => Number.isInteger(v) && v >= -32768 && v <= 32767)) return false;
+    // sample numbers only move forward a little at a time; a jump of minutes is corruption (a new baseline
+    // is taken only after 10 s of nothing else)
+    const L = ecgLast[m.b], now = Date.now();
+    if (L && Math.abs(m.i - L.i) > 2 * 360 * 120 && now - L.at < 10000) return false;
+    ecgLast[m.b] = { i: m.i, at: now };
+    return true;
+  }
+  return sane(m);
+}
 function handleGw(m) {
   switch (m.t) {
     case 'hello': st.hello = m; break;
@@ -137,6 +181,11 @@ function handleGw(m) {
       if (rb && rb.pending) { rb.beats = m.beats_total; rb.v = m.v_total; rb.pending = false; }
       if (rb) { m.beats_total = Math.max(0, m.beats_total - rb.beats); m.v_total = Math.max(0, m.v_total - rb.v); }
       const a = st.beats[m.b];
+      // a gatewayd that lost its place sends the latest beats and alarms again: keep each id once
+      const lb = a.length ? a[a.length - 1][0] : -1;
+      m.beats = (m.beats || []).filter((b) => b[0] > lb);
+      const le = st.events.reduce((x, e) => (e.b === m.b && e.id > x ? e.id : x), -1);
+      m.events = (m.events || []).filter((e) => e.id > le);
       for (const b of m.beats) { a.push(b); if (a.length > BEATS_KEEP) a.shift(); }
       for (const e of m.events) {
         st.events.push({ ...e, b: m.b, at: m.at });
@@ -147,7 +196,7 @@ function handleGw(m) {
         const t = m.beats_total || 0;
         bs.acc += bs.last == null ? 0 : t >= bs.last ? t - bs.last : t;
         bs.last = t;
-        m.beats_seen = bs.acc; m.restarts = deaths['qrsd:' + m.b] || 0;
+        m.beats_seen = bs.acc; m.restarts = deaths['qrsd:' + m.b] || 0; m.skipped = skipped[m.b];
       }
       const { beats, events, ...rest } = m;
       st.snap[m.b] = rest;
@@ -182,16 +231,27 @@ function gwBack(s) {
   if (recall && !recall.result) recall.gapMs = Math.max(recall.gapMs, ms);
   broadcast('gw', { up: true, ms });
 }
-// a gatewayd that is alive but sends nothing (memory scribbled into a state nobody planned for):
-// restart QNX, the same as a power cycle
+// a gatewayd that is alive but sends nothing (memory scribbled into a state nobody planned for).
+// First, like any display client: no data for 3 s, drop the connection and connect again (a fresh
+// accept in gatewayd, and its own stall check then gets a clean start). Last resort after 60 s:
+// restart QNX, the same as a power cycle.
+const GW_RECONNECT_MS = 3000;
+let gwReconnectAt = 0;
 setInterval(() => {
-  if (st.live && qemu && gwLastMsg && Date.now() - gwLastMsg > GW_SILENT_MS) {
+  const now = Date.now();
+  if (gw && st.live && qemu && gwLastGood && now - gwLastGood > GW_RECONNECT_MS && now - gwReconnectAt > GW_RECONNECT_MS) {
+    gwReconnectAt = now;
+    pushConsole('host: no data from gatewayd for ' + ((now - gwLastGood) / 1000).toFixed(1) + ' s, reconnecting');
+    gw.destroy();
+  }
+  const last = Math.max(gwLastGood, gwLastMsg && !gwLastGood ? gwLastMsg : 0);
+  if (st.live && qemu && last && Date.now() - last > GW_SILENT_MS) {
     console.log('gatewayd silent, restarting QEMU');
     pushConsole('host: no data from gatewayd for 60 s, restarting QNX');
-    gwLastMsg = 0;
+    gwLastMsg = 0; gwLastGood = 0;
     qemu.kill('SIGKILL');
   }
-}, 5000);
+}, 1000);
 function connectGw() {
   const s = net.connect(GW_PORT, '127.0.0.1');
   let buf = '', first = true;
@@ -205,6 +265,21 @@ function connectGw() {
       let m;
       try { m = JSON.parse(line); } catch (e) { console.log('bad line', line.slice(0, 120)); continue; }
       gwLastMsg = Date.now();
+      if (!validGw(m)) {
+        gwBad++;
+        if (recall && !recall.result) recall.badMsgs = (recall.badMsgs || 0) + 1;
+        if (gwLastMsg - gwBadNoted > 5000) {
+          gwBadNoted = gwLastMsg;
+          broadcast('note', { cls: 'bad', text: 'The page server dropped ' + gwBad + ' message' + (gwBad === 1 ? '' : 's') + ' from gatewayd that failed its checks (impossible sample numbers or values). The beds inside QNX are not affected.' });
+          gwBad = 0;
+        }
+        continue;
+      }
+      if (m.t === 'ecg' || (m.t === 'snap' && m.ok)) {
+        // the longest pause in data reaching this page during a replay (a frozen or restarting gatewayd)
+        if (recall && !recall.result && gwLastGood) recall.gapMs = Math.max(recall.gapMs, gwLastMsg - gwLastGood);
+        gwLastGood = gwLastMsg;
+      }
       if (first) { first = false; if (st.live) gwBack(s); }
       setLive(true);
       handleGw(m);
@@ -245,8 +320,14 @@ function pump() {
   if (pumpTimer || !queue.length) return;
   pumpTimer = setTimeout(() => {
     pumpTimer = null;
+    // a frozen or restarting gatewayd reads nothing: hold the queue until it is back (at most 25 s)
+    if (queue[0] && (gwDown || (recall && recall.frozen && !recall.result)) && Date.now() - queue[0].at < 25000) {
+      pumpTimer = setTimeout(() => { pumpTimer = null; pump(); }, 500);
+      return;
+    }
     const q = queue.shift();
-    if (q && gw && st.live) { sendCmd(q.cmd); lastCmd = Date.now(); }
+    if (q && gw && st.live && !gwDown) { sendCmd(q.cmd); lastCmd = Date.now(); }
+    else if (q) broadcast('note', { cls: 'bad', text: 'Not sent: a command waited 25 s for gatewayd and was dropped.' });
     pump();
   }, Math.max(0, lastCmd + CMD_GAP_MS - Date.now()));
 }
@@ -263,7 +344,7 @@ function bedNow() {
   for (let b = 1; b <= 4; b++) {
     const s = st.snap[b] || {};
     o[b] = { blind_ms: s.blind_ms || 0, beats: s.beats_seen || 0, qrsd_starts: s.qrsd_starts || 0,
-      breaker_trips: s.breaker_trips || 0, alarmd_starts: s.alarmd_starts || 0, max_gap_ms: s.max_gap_ms || 0 };
+      breaker_trips: s.breaker_trips || 0, skipped: s.skipped || 0, alarmd_starts: s.alarmd_starts || 0, max_gap_ms: s.max_gap_ms || 0 };
   }
   return o;
 }
@@ -300,11 +381,11 @@ function finishRecall(r) {
   for (let b = 1; b <= 4; b++) {
     const a = after[b], z = r.before[b];
     beds[b] = { blind_s: Math.max(0, a.blind_ms - z.blind_ms) / 1000, beats: Math.max(0, a.beats - z.beats),
-      qrsd_restarts: r.deaths['qrsd' + b] || 0, breaker_trips: Math.max(0, a.breaker_trips - z.breaker_trips) };
+      qrsd_restarts: r.deaths['qrsd' + b] || 0, breaker_trips: Math.max(0, a.breaker_trips - z.breaker_trips), skipped: Math.max(0, a.skipped - z.skipped) };
   }
   const dd = r.deaths, n = (k) => dd[k] || 0;
   r.result = { live: st.live, beds, pre: r.pre, clinical_restarts: n('ecgd') + n('alarmd') + n('beatnet') + n('qrsd1') + n('qrsd2') + n('qrsd3') + n('qrsd4'),
-    alarmd_restarts: n('alarmd'), gatewayd_restarts: n('gatewayd'), display_gap_s: r.gapMs / 1000 };
+    alarmd_restarts: n('alarmd'), gatewayd_restarts: n('gatewayd'), display_gap_s: r.gapMs / 1000, dropped_msgs: r.badMsgs || 0 };
   broadcast('recall', recallView());
 }
 function recallView() {
@@ -350,7 +431,7 @@ function command(body, ip) {
     leadTimers[bed] = setTimeout(() => { leadTimers[bed] = null; if (gw && st.live) sendCmd({ cmd: 'noise', bed, mode: 0 }, { auto: true }); }, LEAD_OFF_MS);
   }
   cmd.id = ++cmdId;
-  queue.push({ cmd, ip });
+  queue.push({ cmd, ip, at: Date.now() });
   pump();
   return { ok: true, id: cmd.id, queued: queue.length - (pumpTimer ? 1 : 0) };
 }

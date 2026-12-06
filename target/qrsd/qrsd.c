@@ -132,8 +132,11 @@ static int resume(int fd, const sb_ecg_info_t *info) {
         printf("qrsd bed %d: alarmd's crash-loop breaker refused the checkpoint, starting fresh\n", g_bed);
         return 0;
     }
+    /* whatever happens next, keep numbering beats where the last detector stopped:
+       a fresh start that counted from 0 again would look like old beats to alarmd */
+    if (rep.ok && rep.ck.valid) g_next_id = rep.ck.next_beat_id;
     if (!rep.ok || !rep.ck.valid || rep.ck.gen != info->gen) return 0;
-    if (g_noresume) { g_next_id = rep.ck.next_beat_id; return 0; }
+    if (g_noresume) return 0;
     /* we need the raw samples of the pending beats (classification windows) again */
     int64_t from = rep.ck.npending ? rep.ck.pending_r[0] : rep.ck.q.n;
     from -= BF_PRE + 8;

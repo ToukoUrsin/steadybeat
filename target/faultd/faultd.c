@@ -141,7 +141,9 @@ static int crash(const sb_crash_t *m, int *pid_out) {
 /* faultd's own watchdog, for the two servers everything else waits on and for the network
    process. alarmd watches the detectors; faultd watches alarmd, ecgd and gatewayd through
    their once-a-second hello. Same rule as for a detector: silent and not runnable is hung;
-   runnable (a busy loop looks the same as a busy CPU) is spared for up to 10 s. */
+   runnable (a busy loop looks the same as a busy CPU) is spared for up to 10 s. Except
+   gatewayd: it holds no patient state, so killing it when it was only starved costs one
+   reconnect, while sparing a spinning one leaves every display blank for 10 s. */
 #define SERVER_SILENT_NS 3000000000ull
 static void watch_servers(void) {
     static const char *watched[] = {"alarmd", "ecgd", "gatewayd"};
@@ -154,7 +156,7 @@ static void watch_servers(void) {
         if (silent < SERVER_SILENT_NS) continue;
         if (kill(c->pid, 0) < 0) continue;              /* already dead: SLM is restarting it */
         int run = runnable(c->pid);
-        if (run == 1 && silent < 10000000000ull) continue;
+        if (run == 1 && i != 2 && silent < 10000000000ull) continue;
         printf("faultd: watchdog %s pid %d silent %d ms, kernel: %s\n", watched[i], c->pid,
                (int)(silent / 1000000ull), run >= 0 ? g_states : "unknown");
         fflush(stdout);

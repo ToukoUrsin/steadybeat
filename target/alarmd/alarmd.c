@@ -222,6 +222,13 @@ static void on_update(int bedno, const sb_update_t *u) {
     b->flat_since = u->flat_since;
     if (u->flat_since >= 0) b->flat_last = u->n;
     raise_if(b, SB_AL_LEADOFF, u->flat_since >= 0, u->flat_since >= 0 ? u->flat_since + SB_FS : -1, 0);
+    if (u->flat_since >= 0) {
+        /* no signal, so no rhythm: the rate and rhythm alarms from before the lead came off are not current */
+        b->rr_n = 0; b->hr = 0; b->vrun = 0; b->nonv = 0;
+        clear_if(b, SB_AL_VTACH, 1, 0);
+        clear_if(b, SB_AL_TACHY, 1, 0);
+        clear_if(b, SB_AL_BRADY, 1, 0);
+    }
     /* a restarted detector needs a second of samples before it can say the signal is back */
     clear_if(b, SB_AL_LEADOFF, u->flat_since < 0 && u->n - b->restart_n >= SB_FS, 0);
     raise_if(b, SB_AL_CLASSIFIER_DOWN, !u->classifier_ok, -1, 0);

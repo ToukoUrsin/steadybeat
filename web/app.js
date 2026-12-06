@@ -3,6 +3,8 @@
 const FS = 360, LAG = 1.5 * FS, WIN = 6 * FS, RING = 8192;
 const ALARMS = ['ASYSTOLE', 'V-TACH', 'BRADY', 'TACHY', 'DETECTOR DOWN', 'CLASSIFIER DOWN', 'SIGNAL DOWN', 'LEAD OFF'];
 const TECH = new Set(['DETECTOR DOWN', 'CLASSIFIER DOWN', 'SIGNAL DOWN', 'LEAD OFF']);
+// IEC 60601-1-8 priorities: high (red), medium (yellow); technical alarms are shown outlined in cyan
+const HIGH = new Set(['ASYSTOLE', 'V-TACH']), MEDIUM = new Set(['BRADY', 'TACHY']);
 const PROCS = [
   ['ecgd', 0, 'ECG driver, /dev/ecg/1-4'],
   ['qrsd', 1, 'beat detector'], ['qrsd', 2, 'beat detector'],
@@ -91,10 +93,11 @@ function recDesc(name) { const r = RECS.find((x) => x.name === name); return r ?
 
 function setButtons() {
   const off = mode !== 'live';
-  document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn').forEach((b) => {
+  document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn, #hero-btn').forEach((b) => {
     b.disabled = off;
-    if (off) b.title = 'Available once QNX has booted';
+    if (off) b.title = 'Available once QNX has booted'; else b.removeAttribute('title');
   });
+  heroBtn();
 }
 
 async function post(body, btn, retry = 2) {
@@ -104,11 +107,21 @@ async function post(body, btn, retry = 2) {
     const r = await fetch('/api/cmd', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json();
     // someone else's command got in first: try again shortly instead of dropping the click
-    if (!j.ok && j.error === 'one at a time' && retry > 0) { setTimeout(() => post(body, null, retry - 1), 450); return; }
+    if (!j.ok && j.error === 'one at a time' && retry > 0) { setTimeout(() => post(body, null, retry - 1), 450); return j; }
     if (!j.ok) log(j.error === 'busy' ? 'Busy: many commands are waiting for QNX. Try again in a second.' : 'Not sent: ' + j.error + '.', 'bad');
-  } catch { log('Not sent: the server did not answer.', 'bad'); }
+    return j;
+  } catch { log('Not sent: the server did not answer.', 'bad'); return { ok: false, error: 'the server did not answer' }; }
 }
 $('#probe-btn').addEventListener('click', (e) => post({ cmd: 'probe' }, e.currentTarget));
+
+// ---------- stale data: gatewayd is connected but nothing arrives (a frozen gatewayd) ----------
+let lastData = 0;
+setInterval(() => {
+  if (mode !== 'live' || gwDownAt || !lastData) return;
+  const chip = $('#chip'), quiet = Date.now() - lastData;
+  if (quiet > 2000) { chip.dataset.state = 'gw'; $('#chip-text').textContent = 'No data from gatewayd for ' + Math.floor(quiet / 1000) + ' s · beds still monitored in QNX'; }
+  else if (chip.dataset.state === 'gw') { chip.dataset.state = 'live'; $('#chip-text').textContent = 'Live from QNX'; }
+}, 500);
 
 // ---------- event log ----------
 const logEl = $('#log');
@@ -158,9 +171,20 @@ function consoleLine(e) {
   feedFromConsole(e);
 }
 // what the feed says about a console line (the console is the record of what happened)
+const twinSeen = new Set();
 function feedFromConsole(e) {
   const L = e.line, t = e.t;
   let m;
+  // the twin's live side: when each process died and came back (server clock)
+  const tk = t + '|' + L;
+  if (window.Twin && !twinSeen.has(tk)) {
+    twinSeen.add(tk);
+    if ((m = L.match(/Component 'sb-([a-z]+)(\d?)' \(pid \d+\) terminated/))) Twin.down(m[1] + ':' + (m[2] || 0), t);
+    else if ((m = L.match(/^qrsd bed (\d): (?:resumed from checkpoint|fresh start|alarmd's crash-loop breaker)/))) Twin.back('qrsd:' + m[1], t);
+    else if ((m = L.match(/^ecgd: resumed/))) Twin.back('ecgd:0', t);
+    else if ((m = L.match(/^alarmd: start #(\d+)/)) && +m[1] > 1) Twin.back('alarmd:0', t);
+    if (twinSeen.size > 2000) twinSeen.clear();
+  }
   if ((m = L.match(/^alarmd: bed (\d) (.+?) (ON|off)\b/))) alarmT[m[1] + '|' + m[2] + '|' + (m[3] === 'ON' ? 1 : 0)] = t;
   const back = (key) => { delete downSince[key]; if (!e.old) markDown(key, false); };
   if ((m = L.match(/Component 'sb-([a-z]+)(\d?)' \(pid (\d+)\) terminated (?:by uncaught signal (\d+)|unexpectedly)/))) {
@@ -215,6 +239,7 @@ function onEcg(m) {
     o.ring[slot] = m.s[k]; o.have[slot] = i;
   }
   const last = m.i + 2 * (m.s.length - 1);
+  if (o.latest > 0 && Math.abs(last - o.latest) > 2 * FS * 600) return;   // never draw minutes of nothing (the server checks too)
   if (last > o.latest) o.latest = last;
   // playback clock, kept LAG samples behind the newest sample
   const now = performance.now(), target = o.latest - LAG;
@@ -227,7 +252,9 @@ function onSnap(m) {
   const o = beds[m.b]; if (!o) return;
   if (!m.ok) { o.snapDown = true; renderBed(o); return; }
   o.snapDown = false;
-  for (const [id, r, cls] of m.beats || []) if (id > o.lastBeatId) { o.beats.push({ id, r, cls }); o.lastBeatId = id; }
+  const tw = mode === 'live' && m.at && window.Twin;
+  if (tw) { Twin.clock(m.at); Twin.snap(m.at); }
+  for (const [id, r, cls] of m.beats || []) if (id > o.lastBeatId) { o.beats.push({ id, r, cls }); o.lastBeatId = id; if (tw) Twin.beat(m.b, m.at, cls); }
   if (o.beats.length > 120) o.beats.splice(0, o.beats.length - 120);
   o.snap = m;
   if (mode === 'live') for (const e of m.events || []) onEvent(m.b, e, m.at);
@@ -255,6 +282,7 @@ function onInfo(m) {
   const o = beds[m.b]; if (!o) return;
   o.info = m;
   $('.rec', o.el).textContent = 'MIT-BIH ' + m.record;
+  if (window.Twin) Twin.record(m.b, m.record);
   syncRec(m.b);
 }
 function onStatus(m) {
@@ -312,8 +340,8 @@ function onAck(m) {
 }
 function handle(type, m) {
   switch (type) {
-    case 'ecg': onEcg(m); break;
-    case 'snap': onSnap(m); break;
+    case 'ecg': lastData = Date.now(); onEcg(m); if (mode === 'live' && window.Twin) Twin.snap(Twin.now()); break;
+    case 'snap': lastData = Date.now(); onSnap(m); break;
     case 'info': onInfo(m); break;
     case 'status': onStatus(m); break;
     case 'probe': onProbe(m); break;
@@ -352,74 +380,79 @@ function renderBed(o) {
       const li = document.createElement('li');
       li.textContent = n;
       if (TECH.has(n) || n.startsWith('ALARM ENGINE')) li.className = 'tech';
+      else if (HIGH.has(n)) li.className = 'hi';
+      else if (MEDIUM.has(n)) li.className = 'med';
       if (n.endsWith(' · cleared')) li.className = 'tech cleared';
       ul.appendChild(li);
     }
     if (!names.length && s) { const li = document.createElement('li'); li.className = 'ok'; li.textContent = 'No alarms'; ul.appendChild(li); }
   }
   el.classList.toggle('alarm', names.some((n) => !TECH.has(n) && !n.startsWith('ALARM') && !n.endsWith(' · cleared')));
+  el.classList.toggle('alarm-hi', names.some((n) => HIGH.has(n)));
+  el.classList.toggle('alarm-tech', names.some((n) => (TECH.has(n) || n.startsWith('ALARM ENGINE')) && !n.endsWith(' · cleared')));
   if (s) {
     $('.c-beats', el).textContent = s.beats_total.toLocaleString('en-US');
     $('.c-v', el).textContent = s.v_total.toLocaleString('en-US');
     $('.c-res', el).textContent = s.restarts != null ? s.restarts : Math.max(0, s.qrsd_starts - 1);
     $('.c-lost', el).textContent = s.gaps;
-    $('.c-slost', el).textContent = o.info ? o.info.lost : 0;
+    $('.c-slost', el).textContent = ((o.info ? o.info.lost : 0) + (s.skipped || 0)).toLocaleString('en-US');
   }
 }
 
-const CLS_COLOR = { V: '#c22f0e', N: '#5d5c58', '?': '#7f5600' };
-function draw() {
-  const now = performance.now();
+// a central station's sweep: the trace is written left to right over the old one, with a gap ahead of the pen
+const CLS_COLOR = { V: '#ff5a4a', N: '#8d979f', '?': '#ffd23f' }, TRACE = '#46e07e';
+let lastDraw = 0;
+function draw(now) {
+  requestAnimationFrame(draw);
+  if (now - lastDraw < 30) return;   // about 30 fps is plenty for a monitor
+  lastDraw = now;
   for (let b = 1; b <= 4; b++) {
     const o = beds[b], cv = o.cv;
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) continue;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const c = cv.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, w, h);
-    // ECG paper: 0.2 s major lines
-    c.strokeStyle = 'rgba(23,24,26,0.06)'; c.lineWidth = 1; c.beginPath();
-    const right = o.clockI === null ? 0 : Math.min(o.clockI + (now - o.clockT) * FS / 1000, o.latest);
-    const win = w < 320 ? 4 * FS : WIN;   // narrow tiles (phones): 4 s instead of 6
-    const left = right - win, px = w / win;
-    for (let g = Math.ceil(left / 72) * 72; g <= right; g += 72) { const x = Math.round((g - left) * px) + 0.5; c.moveTo(x, 0); c.lineTo(x, h); }
-    for (let y = h / 2 % 18; y < h; y += 18) { c.moveTo(0, Math.round(y) + 0.5); c.lineTo(w, Math.round(y) + 0.5); }
-    c.stroke();
     if (o.clockI === null) continue;
+    const right = Math.floor(Math.min(o.clockI + (now - o.clockT) * FS / 1000, o.latest));
+    const win = w < 320 ? 4 * FS : WIN;   // narrow tiles (phones): 4 s instead of 6
+    const gap = Math.round(0.3 * FS), left = right - win + gap, px = w / win;
+    const xOf = (i) => (((i % win) + win) % win) * px;
     // vertical range: grows at once to fit the visible signal, shrinks slowly (no clipped peaks, no jumpy rescaling)
     let cnt = 0, lo = Infinity, hi = -Infinity;
     for (let i = (Math.ceil(left) >> 1) << 1; i <= right; i += 2) { const sl = (i >> 1) % RING; if (o.have[sl] === i) { const v = o.ring[sl]; if (v < lo) lo = v; if (v > hi) hi = v; cnt++; } }
-    if (!cnt) { const note = $('.trace-note', o.el); note.textContent = 'no signal'; continue; }
+    const note = $('.trace-note', o.el);
+    if (!cnt) { if (note.textContent !== 'no signal') note.textContent = 'no signal'; continue; }
     const minSpan = 1.2 * o.gain, mid = (lo + hi) / 2;
     if (hi - lo < minSpan) { lo = mid - minSpan / 2; hi = mid + minSpan / 2; }
     o.lo = o.lo === undefined || lo < o.lo ? lo : o.lo + (lo - o.lo) * 0.02;
     o.hi = o.hi === undefined || hi > o.hi ? hi : o.hi + (hi - o.hi) * 0.02;
-    const top = 24, bot = h - 6;
+    const top = 18, bot = h - 4;
     const yOf = (v) => top + (bot - top) * (o.hi - v) / (o.hi - o.lo);
-    c.strokeStyle = '#17181a'; c.lineWidth = 1.4; c.lineJoin = 'round'; c.beginPath();
-    let pen = false, tail = 0;
+    c.strokeStyle = TRACE; c.lineWidth = 1.6; c.lineJoin = 'round'; c.beginPath();
+    let pen = false, tail = 0, px0 = -1;
     for (let i = (Math.ceil(left) >> 1) << 1; i <= right; i += 2) {
       const sl = (i >> 1) % RING;
       if (o.have[sl] !== i) { pen = false; tail++; continue; }
       tail = 0;
-      const x = (i - left) * px, y = yOf(o.ring[sl]);
+      const x = xOf(i), y = yOf(o.ring[sl]);
+      if (x < px0) pen = false;   // the pen wrapped to the left edge
+      px0 = x;
       if (pen) c.lineTo(x, y); else { c.moveTo(x, y); pen = true; }
     }
     c.stroke();
-    $('.trace-note', o.el).textContent = tail > 90 ? 'no signal' : '';
-    const fade = c.createLinearGradient(0, 0, 16, 0); fade.addColorStop(0, '#f4f1ea'); fade.addColorStop(1, '#f4f1ea00');
-    c.fillStyle = fade; c.fillRect(0, top - 2, 16, h - top + 2);
+    const nt = tail > 90 ? 'no signal' : '';
+    if (note.textContent !== nt) note.textContent = nt;
     // beat labels
-    c.font = '500 11px "IBM Plex Mono", monospace'; c.textAlign = 'center';
+    c.font = '500 11px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     for (const bt of o.beats) {
       if (bt.r < left || bt.r > right || o.have[(bt.r >> 1) % RING] !== bt.r - (bt.r & 1)) continue;
-      const x = (bt.r - left) * px;
-      c.fillStyle = CLS_COLOR[bt.cls] || '#5d5c58';
-      c.fillText(bt.cls, x, 11);
+      c.fillStyle = CLS_COLOR[bt.cls] || '#c9d1d8';
+      c.fillText(bt.cls, xOf(bt.r), 12);
     }
   }
-  requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
 
@@ -463,6 +496,7 @@ function connect() {
   const es = new EventSource('/events');
   es.addEventListener('init', (ev) => {
     const d = JSON.parse(ev.data);
+    if (d.now && window.Twin) Twin.clock(d.now);
     viewers(d.viewers);
     resetBeds();
     if (d.live) {
@@ -489,6 +523,7 @@ function connect() {
   es.addEventListener('viewers', (ev) => viewers(JSON.parse(ev.data).n));
   es.addEventListener('gw', (ev) => onGw(JSON.parse(ev.data)));
   es.addEventListener('recall', (ev) => onRecall(JSON.parse(ev.data)));
+  es.addEventListener('note', (ev) => { if (mode === 'live') { const m = JSON.parse(ev.data); log(m.text, m.cls || ''); } });
   for (const t of ['ecg', 'snap', 'info', 'status', 'probe', 'hello', 'cmd', 'ack', 'console']) {
     es.addEventListener(t, (ev) => { if (mode === 'live' || t === 'console') handle(t, JSON.parse(ev.data)); });
   }
@@ -516,10 +551,11 @@ function onGw(m) {
   if (!m.up) {
     gwDownAt = m.at || Date.now();
     if (mode === 'live') { $('#chip-text').textContent = 'Network gateway restarting · beds still monitored in QNX'; $('#chip').dataset.state = 'gw'; }
-    document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn').forEach((b) => { b.disabled = true; });
+    document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn, #hero-btn').forEach((b) => { b.disabled = true; });
     log('gatewayd is gone, and this page with it. The beds are still monitored inside QNX.', 'bad');
   } else {
     gwDownAt = 0;
+    if (window.Twin) Twin.back('gatewayd:0', Twin.now());
     if (mode === 'live') { $('#chip-text').textContent = 'Live from QNX'; $('#chip').dataset.state = 'live'; }
     setButtons();
     markDown('gatewayd:0', false);
@@ -541,19 +577,23 @@ const RC = {
   loop: { title: 'Crash loop from saved state', lead: 'Z-1783-2014',
     what: 'A bed\'s detector (qrsd) keeps a 32-bit clock in the checkpoint it resumes from after a crash. The button sets it to 3 s before the wrap: qrsd aborts, resumes the same clock, aborts again.' },
 };
+// each recall's product, shortened from the FDA record's product field; the firm comes from the record itself
 const SHORT = {
-  'Z-0520-2019': 'GE Dash 4000', 'Z-0583-2019': 'GE B20', 'Z-0213-2009': 'GE Mobile Care Server / CIC Pro', 'Z-0280-2008': 'GE CIC Pro central station',
-  'Z-0809-2025': 'Spacelabs Xhibit telemetry receiver', 'Z-0701-2016': 'Mindray Panorama central station', 'Z-0918-2025': 'GE Portrait Core Services',
-  'Z-0363-2011': 'GE Transport Pro', 'Z-1254-2021': 'Mindray BeneVision DMS', 'Z-2760-2016': 'Invivo patient data system',
-  'Z-0258-2020': 'Dräger Infinity Acute Care System', 'Z-2878-2026': 'GE Portrait Core Services', 'Z-0213-2026': 'GE Carescape Central Station',
-  'Z-1783-2014': 'Philips IntelliVue Information Center iX',
+  'Z-0520-2019': 'Dash 4000 patient monitors', 'Z-0583-2019': 'B20 patient monitors', 'Z-0213-2009': 'Mobile Care Server and CIC Pro', 'Z-0280-2008': 'CIC Pro central station',
+  'Z-0809-2025': 'Xhibit telemetry receiver', 'Z-0701-2016': 'Panorama patient monitoring network', 'Z-0918-2025': 'Portrait Core Services',
+  'Z-0363-2011': 'Transport Pro monitor', 'Z-1254-2021': 'BeneVision Distributed Monitoring System', 'Z-2760-2016': 'patient data system',
+  'Z-0258-2020': 'Infinity Acute Care System', 'Z-2878-2026': 'Portrait Core Services', 'Z-0213-2026': 'Carescape Central Station',
+  'Z-1783-2014': 'IntelliVue Information Center iX',
 };
+function firm(r) { const m = /dba (.+)$/.exec(r.firm || ''); return (m ? m[1] : r.firm || '').replace(/,?\s*(LLC|Inc\.?|Private Ltd\.?)$/, '').trim(); }
+function device(r) { return [firm(r), SHORT[r.number]].filter(Boolean).join(', '); }
 let NUM = null, RECALLS = [];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 function recallCards() {
   const grid = $('#rc-grid'); if (!grid || !RECALLS.length) return;
   $('#rc-count').textContent = RECALLS.length;
+  heroCta();
   grid.innerHTML = '';
   for (const cls of Object.keys(RC)) {
     const c = RC[cls], recs = RECALLS.filter((r) => r.class === cls);
@@ -562,9 +602,9 @@ function recallCards() {
     const card = document.createElement('article');
     card.className = 'rc';
     let h = '<h3>' + esc(c.title) + '</h3>';
-    if (lead) h += '<blockquote>“' + esc(lead.reason) + '”<cite>' + esc(SHORT[lead.number] || lead.firm) + ', ' + lead.date.slice(0, 4) +
+    if (lead) h += '<blockquote>“' + esc(lead.reason) + '”<cite>' + esc(device(lead)) + ', ' + lead.date.slice(0, 4) +
       ' · <a href="' + esc(lead.fda_url) + '" target="_blank" rel="noopener">FDA recall ' + esc(lead.number) + '</a></cite></blockquote>';
-    if (others.length) h += '<p class="also">Also: ' + others.map((r) => '<a href="' + esc(r.fda_url) + '" target="_blank" rel="noopener">' + esc(SHORT[r.number] || r.firm) + ' (' + r.date.slice(0, 4) + ')</a>').join(', ') + '</p>';
+    if (others.length) h += '<p class="also">Also: ' + others.map((r) => '<a href="' + esc(r.fda_url) + '" target="_blank" rel="noopener">' + esc(device(r) || r.number) + ' (' + r.date.slice(0, 4) + ')</a>').join(', ') + '</p>';
     h += '<p class="what"><strong>Planted here:</strong> ' + esc(c.what) + '</p>';
     const m = NUM && NUM.recalls && NUM.recalls.classes[cls];
     if (m) {
@@ -573,19 +613,154 @@ function recallCards() {
         '<span>Same code, one process</span><b class="bad">' + f1(b.blind_bed_s) + ' bed-s blind' + (b.ann_missed ? ', ' + f1(b.ann_missed) + ' beats missed' : '') +
         (b.station_restarts >= 1 ? ', station restarted' : b.station_restarts ? ', station restarted ' + f1(b.station_restarts) + ' times per run' : '') + '</b><span></span><span class="also">mean of ' + a.n + ' runs each, same defect, same machine</span></div>';
     }
-    h += '<button class="btn rc-btn" data-cls="' + cls + '">Replay on QNX</button>';
+    h += '<div class="rc-acts"><button class="btn rc-btn" data-cls="' + cls + '">Replay on QNX</button>' +
+      '<button type="button" class="link-btn rc-rec" data-cls="' + cls + '"' + (TWIN && !TWIN.classes[cls] ? ' hidden' : '') + '>See the recorded comparison</button></div>';
     card.innerHTML = h;
-    $('.rc-btn', card).addEventListener('click', (e) => post({ cmd: 'recall', cls }, e.currentTarget, 0));
+    $('.rc-btn', card).addEventListener('click', (e) => { rcMine = true; rcOrigin = 'card'; post({ cmd: 'recall', cls }, e.currentTarget, 0); });
+    $('.rc-rec', card).addEventListener('click', () => { Twin.showRec(cls, 'card', c.title); });
     grid.appendChild(card);
   }
   setButtons();
   if (NUM && NUM.recalls) $('#rc-method').innerHTML = NUM.recalls.method_html || '';
 }
 fetch('/recalls.json').then((r) => r.json()).then((j) => { RECALLS = j.recalls; recallCards(); }).catch(() => {});
-let rcTimer = null;
+
+// ---------- every replay we ran (all numbers from replays.json) ----------
+const RUNS_GH = 'https://github.com/ToukoUrsin/steadybeat/tree/main/evidence/recalls/runs/';
+let REPLAYS = null;
+const harmOf = (r) => (r.blind_bed_s > 0 ? 'red' : (r.missed || 0) + (r.label_changed || 0) > 0 ? 'amb' : 'ok');
+function replayGrid() {
+  const grid = $('#rp-grid'); if (!grid || !REPLAYS) return;
+  const runs = REPLAYS.filter((r) => r && r.run && r.cls && r.build);
+  const known = Object.keys(RC), seen = [...new Set(runs.map((r) => r.cls))];
+  const order = known.filter((c) => seen.includes(c)).concat(seen.filter((c) => !known.includes(c) && c !== 'control')).concat(seen.includes('control') ? ['control'] : []);
+  const seeds = [...new Set(runs.map((r) => r.seed))].sort((a, b) => a - b);
+  const maxBlind = Math.max(0, ...runs.map((r) => r.blind_bed_s || 0));
+  const name = (c) => c === 'control' ? 'Control, no fault planted' : RC[c] ? RC[c].title : c;
+  const side = { micro: 'this station (nine processes)', mono: 'the same code as one process' };
+  const harmed = (list) => list.filter((r) => harmOf(r) !== 'ok').length;
+  // the caption, from the data
+  const by = (b) => runs.filter((r) => r.build === b);
+  const cap = $('#rp-cap');
+  cap.innerHTML = '<b>' + runs.length + '</b> recorded runs, every one below. A bed lost its detector, or a beat was missed or relabelled, in ' +
+    '<b class="' + (harmed(by('micro')) ? 'bad' : 'ok') + '">' + harmed(by('micro')) + ' of ' + by('micro').length + '</b> runs of this station and ' +
+    '<b class="' + (harmed(by('mono')) ? 'bad' : 'ok') + '">' + harmed(by('mono')) + ' of ' + by('mono').length + '</b> runs of the same code as one process.';
+  let h = '<div class="rp-row rp-head" aria-hidden="true"><span class="rp-cls">Seed</span><div class="rp-cells" style="--n:' + seeds.length + '">' + seeds.map((s) => '<span>' + s + '</span>').join('') + '</div></div>';
+  for (const cls of order) {
+    const rows = runs.filter((r) => r.cls === cls);
+    const mi = rows.filter((r) => r.build === 'micro'), mo = rows.filter((r) => r.build === 'mono');
+    const play = TWIN && TWIN.classes && TWIN.classes[cls];
+    h += '<div class="rp-row" role="group" aria-label="' + esc(name(cls)) + '"><div class="rp-cls">' +
+      (play ? '<button type="button" class="link-btn rp-play" data-cls="' + esc(cls) + '" title="See the recorded comparison">' + esc(name(cls)) + '</button>' : '<span class="rp-name">' + esc(name(cls)) + '</span>') +
+      '<span class="rp-n">harm in <b class="' + (harmed(mi) ? 'bad' : 'ok') + '">' + harmed(mi) + '/' + mi.length + '</b> vs <b class="' + (harmed(mo) ? 'bad' : 'ok') + '">' + harmed(mo) + '/' + mo.length + '</b></span></div>' +
+      '<div class="rp-cells" style="--n:' + seeds.length + '">';
+    for (const s of seeds) {
+      const pair = ['micro', 'mono'].map((b) => rows.find((r) => r.build === b && r.seed === s));
+      if (!pair[0] && !pair[1]) { h += '<span class="rp-pair rp-none"></span>'; continue; }
+      h += '<span class="rp-pair">' + pair.map((r, k) => {
+        if (!r) return '<span class="rp-t rp-miss" title="not run"></span>';
+        const hm = harmOf(r), bad = (r.missed || 0) + (r.label_changed || 0);
+        const label = r.run + ', ' + side[r.build] + ': ' + f1(r.blind_bed_s || 0) + ' bed-seconds without a detector, ' + (r.beds_blind || 0) + ' beds blind, ' +
+          (r.missed || 0) + ' beats missed, ' + (r.label_changed || 0) + ' relabelled, screen gap ' + f1(r.display_gap_s || 0) + ' s, ' + (r.station_restarts || 0) + ' station restarts';
+        const v = hm === 'red' ? f1(r.blind_bed_s) : hm === 'amb' ? String(bad) : '';
+        const k2 = hm === 'red' && maxBlind ? Math.max(0.18, Math.sqrt(r.blind_bed_s / maxBlind)).toFixed(2) : '';
+        return '<a class="rp-t ' + hm + ' b-' + r.build + '" href="' + RUNS_GH + encodeURIComponent(r.run) + '" target="_blank" rel="noopener" title="' + esc(label) + '" aria-label="' + esc(label) + '"' + (k2 ? ' style="--k:' + k2 + '"' : '') + '>' + v + '</a>';
+      }).join('') + '</span>';
+    }
+    h += '</div></div>';
+  }
+  grid.innerHTML = h;
+  $('#rp-src').innerHTML = 'Each tile links to its run: the KVM recording and serial log in <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">evidence/recalls/runs</a>. Numbers from <a href="/replays.json">replays.json</a>, made by tools/make_twin.py.';
+  for (const b of grid.querySelectorAll('.rp-play')) b.addEventListener('click', () => {
+    const c = b.dataset.cls;
+    Twin.showRec(c, 'card', name(c)).then(() => { const el = $('#rc-twin'); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+  });
+}
+fetch('/replays.json').then((r) => r.json()).then((j) => { REPLAYS = j.runs || []; replayGrid(); }).catch(() => { const c = $('#rp-cap'); if (c) c.textContent = 'The list of recorded runs did not load.'; });
+
+// ---------- the first screen: one recall in the FDA's words, one button ----------
+var heroLeft = 0, heroSeen = true, TWIN = null;
+function heroCta() {
+  const lead = RECALLS.find((r) => r.number === RC.flood.lead) || RECALLS.find((r) => r.class === 'flood');
+  if (!lead) return;
+  $('#cta-q').innerHTML = '<p class="q">“' + esc(lead.reason) + '”</p><cite class="q-cite">' + esc(device(lead)) + ', ' + lead.date.slice(0, 4) +
+    ' · <a href="' + esc(lead.fda_url) + '" target="_blank" rel="noopener">FDA recall ' + esc(lead.number) + '</a></cite>';
+  const mono = TWIN && TWIN.classes && TWIN.classes.flood && TWIN.classes.flood.mono;
+  $('#cta-what').innerHTML = (mono && mono.summary && mono.summary.station_restarts > 0 ? 'Built as one process, the same code <b>restarts the whole station</b> on this fault (recorded with KVM). ' : '') +
+    'Flood this station\'s network process, gatewayd, the way the network flooded those monitors, and watch which part restarts.';
+}
+function heroBtn(left = heroLeft) {
+  heroLeft = left;
+  const b = $('#hero-btn'), n = $('#cta-note');
+  if (!b) return;
+  if (mode !== 'live' || gwDownAt) {
+    b.disabled = true; b.textContent = 'Replay this recall on QNX';
+    n.textContent = mode === 'live' ? 'The network gateway is restarting. The beds are still monitored inside QNX.' : 'QNX is booting. The replay opens when it is up; the recorded comparison works now.';
+    return;
+  }
+  const running = rcCur && !rcCur.result;
+  b.disabled = left > 0;
+  b.textContent = left > 0 ? (running ? 'Replay running · ' + left + ' s' : 'Next replay in ' + left + ' s') : 'Replay this recall on QNX';
+  if (!n.dataset.err) n.textContent = left > 0 && running ? 'One replay at a time, for everyone watching.' : '';
+}
+$('#hero-btn').addEventListener('click', async (e) => {
+  const n = $('#cta-note');
+  delete n.dataset.err;
+  rcOrigin = 'hero';
+  const j = await post({ cmd: 'recall', cls: 'flood' }, e.currentTarget, 0);
+  if (j && !j.ok) { rcOrigin = null; n.dataset.err = 1; n.textContent = 'Not started: ' + j.error + '.'; setTimeout(() => { delete n.dataset.err; }, 6000); }
+});
+$('#hero-rec').addEventListener('click', () => Twin.showRec('flood', 'hero', RC.flood.title));
+if ('IntersectionObserver' in window) new IntersectionObserver((es) => { for (const e of es) heroSeen = e.isIntersecting; }, { threshold: 0.35 }).observe($('#stage'));
+Twin.init();
+Twin.ready.then((j) => { TWIN = j; probeRec(); recallCards(); replayGrid(); });
+
+// a replay, any visitor's, shows as the twin where this visitor is looking
+function twinFor(r) {
+  const running = !r.result && Twin.now() - r.at < r.ms + 2000;
+  if (r.id !== twinId && running) {
+    twinId = r.id;
+    const where = rcOrigin || (heroSeen ? 'hero' : 'card');
+    rcOrigin = null;
+    Twin.showLive(r, where, (RC[r.cls] || { title: r.cls }).title + (r.bed ? ', bed ' + r.bed : ''));
+  }
+  if (r.result && r.id === twinId) {
+    const x = r.result, clin = x.clinical_restarts;
+    Twin.result('<b>Result:</b> ' + (r.cls === 'loop' ? 'only bed ' + r.bed + '\'s detector went down; the other beds and the alarm engine went on.'
+      : clin ? clin + ' restarts of clinical processes.' : 'the ECG driver, the four detectors, the classifier and the alarm engine went on, 0 restarts.') +
+      ' Longest pause in data reaching this page: ' + f1(x.display_gap_s) + ' s. <a href="#rc-live">Full result</a>');
+  }
+}
+
+// the probe, recorded in the one-process build (twin.json, the flood run)
+function probeRec() {
+  const run = TWIN && TWIN.classes && TWIN.classes.flood && TWIN.classes.flood.mono;
+  if (!run || !run.probe) return;
+  for (const dd of document.querySelectorAll('.pr-mono')) {
+    const v = run.probe[dd.dataset.k];
+    dd.textContent = !v ? '–' : v === 'OK' || v === 'EOK' ? 'ALLOWED' : 'refused, ' + v;
+    dd.classList.toggle('bad', v === 'OK' || v === 'EOK');
+  }
+  $('#probe-src').innerHTML = 'Recorded column: the one-process build of the same code, which runs the same probe, recorded with KVM in run <code>' + esc(run.run) +
+    '</code>. Source: <a href="https://github.com/ToukoUrsin/steadybeat/blob/main/evidence/recalls/runs/' + encodeURIComponent(run.run) + '/trial.json" target="_blank" rel="noopener">evidence/recalls/runs/' + esc(run.run) + '/trial.json</a>';
+}
+let rcTimer = null, rcMine = false, rcCur = null, rcOrigin = null, twinId = null;
+// replay buttons say when the next replay can start (one at a time for everyone, then 10 s)
+setInterval(() => {
+  const left = rcCur ? Math.ceil((rcCur.at + rcCur.ms + 10000 - Date.now()) / 1000) : 0;
+  document.querySelectorAll('.rc-btn').forEach((b) => {
+    if (mode !== 'live' || gwDownAt) return;
+    b.disabled = left > 0;
+    b.textContent = left > 0 ? (rcCur.result ? 'Next replay in ' + left + ' s' : 'Replay running · ' + left + ' s') : 'Replay on QNX';
+  });
+  heroBtn(left);
+}, 500);
 function onRecall(r) {
   const el = $('#rc-live'); if (!el || !r) return;
+  rcCur = r;
+  twinFor(r);
   el.hidden = false;
+  if (rcMine && !r.result) { rcMine = false; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
   clearInterval(rcTimer);
   const c = RC[r.cls] || { title: r.cls };
   if (!r.result) {
@@ -607,8 +782,11 @@ function onRecall(r) {
     : clin ? clin + ' restarts of clinical processes.' : 'The ECG driver, the four detectors, the classifier and the alarm engine went on: 0 restarts.') + '</p>';
   h += '<table><tr><th>Bed</th><th>Beats, ' + sec + ' s before</th><th>Beats, ' + sec + ' s during</th><th>Detector restarts</th><th>Crash-loop breaker</th></tr>' +
     beds.map(([b, v]) => '<tr><td>' + b + '</td><td>' + (pre[b] ? pre[b].beats : '-') + '</td><td>' + v.beats + '</td><td>' + v.qrsd_restarts + '</td><td>' + (v.breaker_trips ? 'tripped' : '-') + '</td></tr>').join('') + '</table>';
-  h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · this page without data: ' + f1(x.display_gap_s) + ' s</p>';
   const m = NUM && NUM.recalls && NUM.recalls.classes[r.cls];
+  if (beds.some(([, v]) => v.skipped)) h += '<p>Samples never examined (the detector started fresh after its checkpoint was refused): ' + beds.filter(([, v]) => v.skipped).map(([b, v]) => 'bed ' + b + ' ' + v.skipped.toLocaleString('en-US') + ' (' + f1(v.skipped / FS) + ' s)').join(', ') + '.</p>';
+  h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · longest pause in data reaching this page: <b>' + f1(x.display_gap_s) + ' s</b>' +
+    (m ? ' (measured with KVM: this build ' + f1(m.micro.display_gap_s) + ' s, one process ' + f1(m.mono.display_gap_s) + ' s; the beds inside QNX are monitored either way)' : '') + '</p>';
+  if (x.dropped_msgs) h += '<p class="bad">' + x.dropped_msgs + ' messages from the corrupted gatewayd failed the page server\'s checks and were dropped.</p>';
   if (m) h += '<p>The same defect in the one-process build of the same code, measured with KVM: ' + (m.mono.station_restarts >= 1 ? 'the whole station restarts, ' : m.mono.station_restarts ? 'the whole station restarted ' + f1(m.mono.station_restarts) + ' times per run on average, ' : '') + '<b class="bad">' + f1(m.mono.blind_bed_s) + ' bed-s</b> without a working detector on average' + (m.mono.ann_missed ? ', ' + f1(m.mono.ann_missed) + ' beats missed' : '') + (m.mono.label_changed ? ', ' + f1(m.mono.label_changed) + ' beats labelled differently' : '') + '. This build: ' + f1(m.micro.blind_bed_s) + ' bed-s.</p>';
   if (!x.live) h += '<p class="bad">QNX restarted during this replay.</p>';
   el.innerHTML = h;

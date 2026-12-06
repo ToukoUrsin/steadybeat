@@ -54,6 +54,21 @@
 #define UID_GATEWAY 101
 
 static int g_client = -1;
+/* gatewayd's hello to faultd means "I am doing my job", not just "my loop runs": with a client
+   connected it says hello only while it is delivering snapshots that alarmd answered. A gatewayd
+   whose memory was scribbled into a state that still loops but no longer delivers goes silent,
+   and faultd's watchdog replaces it. */
+#define GW_STALL_NS 8000000000ull
+static uint64_t g_sent_ns, g_snap_ok_ns;
+/* per bed: when alarmd last had nothing new for us, or we forwarded what it had. alarmd counting
+   new beats or alarms that never come back to us (say, a scribbled "since" cursor) is a stall too. */
+static uint64_t g_flow_ns[SB_NBEDS];
+static long long g_bt_seen[SB_NBEDS], g_al_seen[SB_NBEDS];
+static int stalled(uint64_t now) {
+    if (now - g_sent_ns >= GW_STALL_NS || now - g_snap_ok_ns >= GW_STALL_NS) return 1;
+    for (int b = 0; b < SB_NBEDS; b++) if (now - g_flow_ns[b] >= GW_STALL_NS) return 1;
+    return 0;
+}
 static int g_alarm = -1, g_fault = -1;
 static int g_ecg[SB_NBEDS] = {-1, -1, -1, -1};
 static int g_gain[SB_NBEDS];
@@ -78,6 +93,7 @@ static void flush_out(void) {
         if (w <= 0) { close(g_client); g_client = -1; break; }
         off += (int)w;
     }
+    if (off == g_outn) g_sent_ns = sb_now_ns();
     g_outn = 0;
 }
 
@@ -235,6 +251,15 @@ static void send_snaps(void) {
             outf("{\"t\":\"snap\",\"b\":%d,\"ok\":0}\n", b + 1);
             continue;
         }
+        g_snap_ok_ns = sb_now_ns();
+        int newb = (long long)r.beats_total > g_bt_seen[b], newa = (long long)r.alarms_raised > g_al_seen[b];
+        if ((!newb || r.nbeats > 0) && (!newa || r.nevents > 0)) g_flow_ns[b] = g_snap_ok_ns;
+        /* new beats or alarms counted but none sent to us: our cursor is wrong, ask for the latest
+           again (the client drops what it already has, by id) */
+        if (newb && r.nbeats == 0) g_since_beat[b] = -1;
+        if (newa && r.nevents == 0) g_since_event[b] = -1;
+        g_bt_seen[b] = (long long)r.beats_total;
+        g_al_seen[b] = (long long)r.alarms_raised;
         outf("{\"t\":\"snap\",\"b\":%d,\"ok\":1,\"hr\":%d,\"active\":%u,\"beats_total\":%lld,\"v_total\":%lld,"
              "\"n\":%lld,\"raised\":%lld,\"on_time\":%lld,\"max_latency_ms\":%d,\"unclassified\":%lld,"
              "\"gaps\":%lld,\"dups\":%lld,\"alarmd_starts\":%u,\"qrsd_starts\":%u,\"resumed\":%u,\"det_start\":%lld,"
@@ -452,6 +477,8 @@ int main(void) {
             if (c >= 0) {
                 if (g_client >= 0) close(g_client);
                 g_client = c;
+                g_sent_ns = g_snap_ok_ns = sb_now_ns();
+                for (int b = 0; b < SB_NBEDS; b++) { g_flow_ns[b] = g_sent_ns; g_bt_seen[b] = g_al_seen[b] = -1; }
                 setsockopt(c, IPPROTO_TCP, TCP_NODELAY, &one, sizeof one);
                 struct timeval tv = {.tv_sec = 1};
                 setsockopt(c, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv);
@@ -500,6 +527,7 @@ int main(void) {
         if (now - last_snap > 190000000ull) { send_snaps(); last_snap = now; }
         if (now - last_status > 1000000000ull) { send_status(); send_info(); last_status = now; }
         flush_out();
-        sb_hello("gatewayd", 0);
+        now = sb_now_ns();
+        if (g_client < 0 || !stalled(now)) sb_hello("gatewayd", 0);
     }
 }

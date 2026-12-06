@@ -75,14 +75,21 @@ def send(obj_or_line):
     except OSError:
         pass
 
+last_data = time.time()
+RECONNECT_S = 3.0   # like the page server: no data for 3 s, drop the connection and connect again
+
 def handle(m):
+    global last_data
     t = m.get("t")
     now = time.time() - t0
+    if t == "ecg" or (t == "snap" and m.get("ok")):
+        last_data = time.time()
     if t == "snap" and m.get("ok"):
         b = m["b"]
         frames.append(now)
         for bid, r, cls, sb in m["beats"]:
-            beats[b][bid] = (r, cls)
+            if bid not in beats[b]:
+                beats[b][bid] = (r, cls, round(now, 2))   # arrival time: the twin view on the page replays it
             since_beat[b] = max(since_beat[b], bid)
         for e in m["events"]:
             events[b][e["id"]] = dict(e, seen=round(now, 2))
@@ -135,6 +142,10 @@ while time.time() < end:
         t_inj = time.time()
         note(f"inject {a.cls} {injected}")
     try:
+        if time.time() - last_data > RECONNECT_S:
+            last_data = time.time()
+            note("no data for 3 s, reconnecting")
+            raise OSError("silent")
         d = s.recv(1 << 16)
         if not d:
             raise OSError("eof")
@@ -172,7 +183,7 @@ for m in re.finditer(r"ecgd: bed (\d) lost samples (\d+)-(\d+)", serial):
     lost[int(m.group(1))].append((int(m.group(2)), int(m.group(3))))
 WIN = 54
 res = {"build": a.build, "cls": a.cls, "seed": a.seed, "pre": a.pre, "post": a.post, "injected": injected,
-       "connects": connects, "probes": probes, "display_gap_s": round(gaps(frames, ti, ti + a.post), 2), "beds": {}, "log": log}
+       "connects": connects, "probes": probes, "frames": [round(x, 2) for x in frames], "display_gap_s": round(gaps(frames, ti, ti + a.post), 2), "beds": {}, "log": log}
 for b in range(1, 5):
     if not snaps[b] or b not in info:
         res["beds"][b] = {"error": "no data"}
@@ -193,6 +204,7 @@ for b in range(1, 5):
     ref = [x for x in ref if n_inj <= x[0] <= end_n]
     q = sorted(v for v in got.values() if n_inj - WIN <= v[0] <= end_n + WIN)
     used, matched, same, j0 = set(), 0, 0, 0
+    relabel, missed_n = set(), []
     for r, c in ref:
         while j0 < len(q) and q[j0][0] < r - WIN:
             j0 += 1
@@ -204,6 +216,10 @@ for b in range(1, 5):
                 best = j
         if best is not None:
             used.add(best); matched += 1; same += q[best][1] == c
+            if q[best][1] != c:
+                relabel.add(best)
+        else:
+            missed_n.append(r)
     # also against the MIT-BIH reference annotations (cardiologists' labels, not made by this build)
     BEAT = set("NLRBAaJSVrFejnE/fQ?")
     ann = []
@@ -228,7 +244,13 @@ for b in range(1, 5):
         "extra": len(q) - len(used), "label_changed": matched - same,
         "lost_samples": sum(y - x for x, y in lost[b]),
         "ann_beats": len(apos), "ann_found": afound, "ann_missed": len(apos) - afound,
-        "beats": [[v[0], v[1]] for v in q],
+        # each beat: sample, label, arrival time, and 1 = matches the uninterrupted run, 0 = extra, 2 = label changed
+        "beats": [[v[0], v[1], v[2], 2 if j in relabel else 1 if j in used else 0] for j, v in enumerate(q)],
+        # where the beats this run missed should have been, as seconds after the injection (sample time)
+        "missed_t": [round((r - n_inj) / 360.0, 2) for r in missed_n],
+        # every beat that reached the network client, from the start of the run: [arrival time, label]
+        "arrivals": sorted([v[2], v[1]] for v in got.values()),
+        "timeline": [[x[0], x[1], x[3], x[4]] for x in snaps[b]],   # (t, blind_ms so far, qrsd starts, alarmd starts) per update
         "alarms": [{"type": e["type"], "latency_ms": e["latency_ms"]} for e in sorted(ev, key=lambda e: e["id"])],
     }
 bd = [v for v in res["beds"].values() if "blind_s" in v]
