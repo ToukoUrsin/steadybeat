@@ -11,78 +11,78 @@
    },
    {
     "bed": 2,
-    "ref_beats": 3001,
-    "found": 3001,
+    "ref_beats": 3000,
+    "found": 3000,
     "missed": 0,
     "extra": 0,
-    "same_label": 3001
+    "same_label": 3000
    },
    {
     "bed": 3,
-    "ref_beats": 1994,
-    "found": 1994,
+    "ref_beats": 1992,
+    "found": 1992,
     "missed": 0,
     "extra": 0,
-    "same_label": 1994
+    "same_label": 1992
    },
    {
     "bed": 4,
-    "ref_beats": 2276,
-    "found": 2276,
+    "ref_beats": 2275,
+    "found": 2275,
     "missed": 0,
     "extra": 0,
-    "same_label": 2276
+    "same_label": 2275
    }
   ],
   "total": {
-   "ref_beats": 10218,
-   "found": 10218,
+   "ref_beats": 10214,
+   "found": 10214,
    "missed": 0,
    "extra": 0,
-   "same_label": 10218
+   "same_label": 10214
   }
  },
  "evidence/campaigns/cf41/no-resume": {
   "beds": [
    {
     "bed": 1,
-    "ref_beats": 2948,
-    "found": 2784,
-    "missed": 164,
-    "extra": 6,
-    "same_label": 2280
+    "ref_beats": 2947,
+    "found": 2812,
+    "missed": 135,
+    "extra": 1,
+    "same_label": 2411
    },
    {
     "bed": 2,
-    "ref_beats": 3001,
-    "found": 2780,
-    "missed": 221,
-    "extra": 4,
-    "same_label": 2661
+    "ref_beats": 2999,
+    "found": 2832,
+    "missed": 167,
+    "extra": 0,
+    "same_label": 2690
    },
    {
     "bed": 3,
-    "ref_beats": 1994,
-    "found": 1885,
-    "missed": 109,
-    "extra": 13,
-    "same_label": 1768
+    "ref_beats": 1992,
+    "found": 1901,
+    "missed": 91,
+    "extra": 6,
+    "same_label": 1806
    },
    {
     "bed": 4,
-    "ref_beats": 2276,
-    "found": 2136,
-    "missed": 140,
-    "extra": 1,
-    "same_label": 2126
+    "ref_beats": 2275,
+    "found": 2160,
+    "missed": 115,
+    "extra": 0,
+    "same_label": 2150
    }
   ],
   "total": {
-   "ref_beats": 10219,
-   "found": 9585,
-   "missed": 634,
-   "extra": 24,
-   "same_label": 8835
+   "ref_beats": 10213,
+   "found": 9705,
+   "missed": 508,
+   "extra": 7,
+   "same_label": 9057
   }
  }
 }

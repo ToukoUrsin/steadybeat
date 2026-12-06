@@ -1,0 +1,2023 @@
+{
+ "build": "micro",
+ "cls": "flood",
+ "seed": 7,
+ "pre": 20,
+ "post": 45,
+ "injected": {
+  "requests": 400
+ },
+ "connects": 2,
+ "probes": [
+  {
+   "t": "probe",
+   "writable_kb": 656,
+   "writable_shared_kb": 0,
+   "uid": 101,
+   "setuid": 1,
+   "abilities_dropped": 1,
+   "kill": {
+    "target": "alarmd",
+    "pid": 192526,
+    "result": "EPERM"
+   },
+   "open": {
+    "path": "/dev/ecg/1",
+    "mode": "O_RDWR",
+    "result": "EACCES"
+   },
+   "fork": {
+    "result": "EPERM"
+   }
+  },
+  {
+   "t": "probe",
+   "writable_kb": 656,
+   "writable_shared_kb": 0,
+   "uid": 101,
+   "setuid": 1,
+   "abilities_dropped": 1,
+   "kill": {
+    "target": "alarmd",
+    "pid": 192526,
+    "result": "EPERM"
+   },
+   "open": {
+    "path": "/dev/ecg/1",
+    "mode": "O_RDWR",
+    "result": "EACCES"
+   },
+   "fork": {
+    "result": "EPERM"
+   }
+  }
+ ],
+ "display_gap_s": 0,
+ "beds": {
+  "1": {
+   "record": "208",
+   "blind_s": 0.0,
+   "max_gap_ms": 400,
+   "breaker_trips": 0,
+   "qrsd_restarts": 0,
+   "alarmd_restarts": 0,
+   "ref_beats": 72,
+   "found": 72,
+   "missed": 0,
+   "extra": 1,
+   "label_changed": 0,
+   "lost_samples": 0,
+   "ann_beats": 72,
+   "ann_found": 72,
+   "ann_missed": 0,
+   "beats": [
+    [
+     7366,
+     "N"
+    ],
+    [
+     7562,
+     "F"
+    ],
+    [
+     7766,
+     "N"
+    ],
+    [
+     7967,
+     "F"
+    ],
+    [
+     8163,
+     "F"
+    ],
+    [
+     8333,
+     "V"
+    ],
+    [
+     8547,
+     "N"
+    ],
+    [
+     8742,
+     "N"
+    ],
+    [
+     8939,
+     "F"
+    ],
+    [
+     9105,
+     "V"
+    ],
+    [
+     9311,
+     "N"
+    ],
+    [
+     9488,
+     "F"
+    ],
+    [
+     9666,
+     "F"
+    ],
+    [
+     9841,
+     "V"
+    ],
+    [
+     10050,
+     "N"
+    ],
+    [
+     10247,
+     "N"
+    ],
+    [
+     10438,
+     "F"
+    ],
+    [
+     10618,
+     "V"
+    ],
+    [
+     10806,
+     "N"
+    ],
+    [
+     10990,
+     "N"
+    ],
+    [
+     11172,
+     "F"
+    ],
+    [
+     11369,
+     "V"
+    ],
+    [
+     11543,
+     "V"
+    ],
+    [
+     11714,
+     "N"
+    ],
+    [
+     11905,
+     "F"
+    ],
+    [
+     12073,
+     "V"
+    ],
+    [
+     12289,
+     "N"
+    ],
+    [
+     12487,
+     "N"
+    ],
+    [
+     12697,
+     "N"
+    ],
+    [
+     12910,
+     "N"
+    ],
+    [
+     13116,
+     "F"
+    ],
+    [
+     13308,
+     "F"
+    ],
+    [
+     13502,
+     "N"
+    ],
+    [
+     13687,
+     "N"
+    ],
+    [
+     13867,
+     "N"
+    ],
+    [
+     14062,
+     "N"
+    ],
+    [
+     14265,
+     "N"
+    ],
+    [
+     14465,
+     "F"
+    ],
+    [
+     14640,
+     "V"
+    ],
+    [
+     14861,
+     "N"
+    ],
+    [
+     15052,
+     "F"
+    ],
+    [
+     15266,
+     "V"
+    ],
+    [
+     15448,
+     "N"
+    ],
+    [
+     15644,
+     "N"
+    ],
+    [
+     15847,
+     "F"
+    ],
+    [
+     16049,
+     "N"
+    ],
+    [
+     16257,
+     "F"
+    ],
+    [
+     16470,
+     "V"
+    ],
+    [
+     16693,
+     "N"
+    ],
+    [
+     16915,
+     "N"
+    ],
+    [
+     17136,
+     "V"
+    ],
+    [
+     17329,
+     "N"
+    ],
+    [
+     17532,
+     "N"
+    ],
+    [
+     17731,
+     "F"
+    ],
+    [
+     17933,
+     "N"
+    ],
+    [
+     18126,
+     "N"
+    ],
+    [
+     18323,
+     "F"
+    ],
+    [
+     18536,
+     "N"
+    ],
+    [
+     18744,
+     "N"
+    ],
+    [
+     18947,
+     "F"
+    ],
+    [
+     19111,
+     "V"
+    ],
+    [
+     19350,
+     "N"
+    ],
+    [
+     19554,
+     "F"
+    ],
+    [
+     19741,
+     "V"
+    ],
+    [
+     19935,
+     "N"
+    ],
+    [
+     20121,
+     "N"
+    ],
+    [
+     20307,
+     "F"
+    ],
+    [
+     20472,
+     "V"
+    ],
+    [
+     20737,
+     "N"
+    ],
+    [
+     20948,
+     "F"
+    ],
+    [
+     21120,
+     "V"
+    ],
+    [
+     21376,
+     "N"
+    ],
+    [
+     21576,
+     "F"
+    ]
+   ],
+   "alarms": []
+  },
+  "2": {
+   "record": "203",
+   "blind_s": 0.0,
+   "max_gap_ms": 400,
+   "breaker_trips": 0,
+   "qrsd_restarts": 0,
+   "alarmd_restarts": 0,
+   "ref_beats": 66,
+   "found": 66,
+   "missed": 0,
+   "extra": 1,
+   "label_changed": 0,
+   "lost_samples": 0,
+   "ann_beats": 65,
+   "ann_found": 65,
+   "ann_missed": 0,
+   "beats": [
+    [
+     7295,
+     "N"
+    ],
+    [
+     7603,
+     "N"
+    ],
+    [
+     7767,
+     "N"
+    ],
+    [
+     7898,
+     "N"
+    ],
+    [
+     8170,
+     "N"
+    ],
+    [
+     8328,
+     "N"
+    ],
+    [
+     8557,
+     "N"
+    ],
+    [
+     8892,
+     "N"
+    ],
+    [
+     9130,
+     "N"
+    ],
+    [
+     9310,
+     "N"
+    ],
+    [
+     9449,
+     "N"
+    ],
+    [
+     9688,
+     "N"
+    ],
+    [
+     9968,
+     "N"
+    ],
+    [
+     10184,
+     "N"
+    ],
+    [
+     10513,
+     "N"
+    ],
+    [
+     10846,
+     "N"
+    ],
+    [
+     11097,
+     "N"
+    ],
+    [
+     11358,
+     "N"
+    ],
+    [
+     11669,
+     "N"
+    ],
+    [
+     11874,
+     "N"
+    ],
+    [
+     12034,
+     "N"
+    ],
+    [
+     12293,
+     "N"
+    ],
+    [
+     12543,
+     "N"
+    ],
+    [
+     12772,
+     "N"
+    ],
+    [
+     13008,
+     "N"
+    ],
+    [
+     13214,
+     "N"
+    ],
+    [
+     13557,
+     "N"
+    ],
+    [
+     13794,
+     "N"
+    ],
+    [
+     14031,
+     "N"
+    ],
+    [
+     14306,
+     "N"
+    ],
+    [
+     14605,
+     "N"
+    ],
+    [
+     14803,
+     "N"
+    ],
+    [
+     14942,
+     "N"
+    ],
+    [
+     15258,
+     "N"
+    ],
+    [
+     15451,
+     "N"
+    ],
+    [
+     15646,
+     "N"
+    ],
+    [
+     15946,
+     "N"
+    ],
+    [
+     16087,
+     "V"
+    ],
+    [
+     16322,
+     "N"
+    ],
+    [
+     16615,
+     "N"
+    ],
+    [
+     16760,
+     "V"
+    ],
+    [
+     16874,
+     "V"
+    ],
+    [
+     16993,
+     "V"
+    ],
+    [
+     17087,
+     "V"
+    ],
+    [
+     17290,
+     "N"
+    ],
+    [
+     17446,
+     "V"
+    ],
+    [
+     17666,
+     "N"
+    ],
+    [
+     17927,
+     "N"
+    ],
+    [
+     18247,
+     "N"
+    ],
+    [
+     18450,
+     "N"
+    ],
+    [
+     18658,
+     "N"
+    ],
+    [
+     18927,
+     "N"
+    ],
+    [
+     19132,
+     "N"
+    ],
+    [
+     19275,
+     "N"
+    ],
+    [
+     19409,
+     "N"
+    ],
+    [
+     19758,
+     "N"
+    ],
+    [
+     19911,
+     "V"
+    ],
+    [
+     20116,
+     "N"
+    ],
+    [
+     20311,
+     "N"
+    ],
+    [
+     20470,
+     "N"
+    ],
+    [
+     20598,
+     "N"
+    ],
+    [
+     20726,
+     "N"
+    ],
+    [
+     20914,
+     "N"
+    ],
+    [
+     21050,
+     "N"
+    ],
+    [
+     21175,
+     "N"
+    ],
+    [
+     21295,
+     "N"
+    ],
+    [
+     21424,
+     "N"
+    ]
+   ],
+   "alarms": [
+    {
+     "type": "TACHY",
+     "latency_ms": 759
+    },
+    {
+     "type": "V-TACH",
+     "latency_ms": 887
+    },
+    {
+     "type": "TACHY",
+     "latency_ms": 598
+    }
+   ]
+  },
+  "3": {
+   "record": "119",
+   "blind_s": 0.0,
+   "max_gap_ms": 400,
+   "breaker_trips": 0,
+   "qrsd_restarts": 0,
+   "alarmd_restarts": 0,
+   "ref_beats": 43,
+   "found": 43,
+   "missed": 0,
+   "extra": 0,
+   "label_changed": 0,
+   "lost_samples": 0,
+   "ann_beats": 43,
+   "ann_found": 43,
+   "ann_missed": 0,
+   "beats": [
+    [
+     7529,
+     "N"
+    ],
+    [
+     7751,
+     "V"
+    ],
+    [
+     8195,
+     "N"
+    ],
+    [
+     8421,
+     "V"
+    ],
+    [
+     8876,
+     "N"
+    ],
+    [
+     9094,
+     "V"
+    ],
+    [
+     9547,
+     "N"
+    ],
+    [
+     9779,
+     "V"
+    ],
+    [
+     10210,
+     "N"
+    ],
+    [
+     10452,
+     "V"
+    ],
+    [
+     10884,
+     "N"
+    ],
+    [
+     11110,
+     "V"
+    ],
+    [
+     11561,
+     "N"
+    ],
+    [
+     11879,
+     "N"
+    ],
+    [
+     12203,
+     "N"
+    ],
+    [
+     12518,
+     "N"
+    ],
+    [
+     12821,
+     "N"
+    ],
+    [
+     13043,
+     "V"
+    ],
+    [
+     13479,
+     "N"
+    ],
+    [
+     13700,
+     "V"
+    ],
+    [
+     14137,
+     "N"
+    ],
+    [
+     14369,
+     "V"
+    ],
+    [
+     14805,
+     "N"
+    ],
+    [
+     15023,
+     "V"
+    ],
+    [
+     15467,
+     "N"
+    ],
+    [
+     15784,
+     "N"
+    ],
+    [
+     16097,
+     "N"
+    ],
+    [
+     16421,
+     "N"
+    ],
+    [
+     16737,
+     "N"
+    ],
+    [
+     16952,
+     "V"
+    ],
+    [
+     17408,
+     "N"
+    ],
+    [
+     17739,
+     "N"
+    ],
+    [
+     17953,
+     "V"
+    ],
+    [
+     18405,
+     "N"
+    ],
+    [
+     18743,
+     "N"
+    ],
+    [
+     18965,
+     "V"
+    ],
+    [
+     19420,
+     "N"
+    ],
+    [
+     19659,
+     "V"
+    ],
+    [
+     20121,
+     "N"
+    ],
+    [
+     20453,
+     "N"
+    ],
+    [
+     20671,
+     "V"
+    ],
+    [
+     21118,
+     "N"
+    ],
+    [
+     21340,
+     "V"
+    ]
+   ],
+   "alarms": []
+  },
+  "4": {
+   "record": "100",
+   "blind_s": 0.0,
+   "max_gap_ms": 400,
+   "breaker_trips": 0,
+   "qrsd_restarts": 0,
+   "alarmd_restarts": 0,
+   "ref_beats": 49,
+   "found": 49,
+   "missed": 0,
+   "extra": 0,
+   "label_changed": 0,
+   "lost_samples": 0,
+   "ann_beats": 49,
+   "ann_found": 49,
+   "ann_missed": 0,
+   "beats": [
+    [
+     7408,
+     "N"
+    ],
+    [
+     7686,
+     "N"
+    ],
+    [
+     7969,
+     "N"
+    ],
+    [
+     8262,
+     "N"
+    ],
+    [
+     8555,
+     "N"
+    ],
+    [
+     8854,
+     "N"
+    ],
+    [
+     9158,
+     "N"
+    ],
+    [
+     9448,
+     "N"
+    ],
+    [
+     9727,
+     "N"
+    ],
+    [
+     10015,
+     "N"
+    ],
+    [
+     10299,
+     "N"
+    ],
+    [
+     10608,
+     "N"
+    ],
+    [
+     10911,
+     "N"
+    ],
+    [
+     11208,
+     "N"
+    ],
+    [
+     11497,
+     "N"
+    ],
+    [
+     11797,
+     "N"
+    ],
+    [
+     12082,
+     "N"
+    ],
+    [
+     12366,
+     "N"
+    ],
+    [
+     12661,
+     "N"
+    ],
+    [
+     12966,
+     "N"
+    ],
+    [
+     13283,
+     "N"
+    ],
+    [
+     13579,
+     "N"
+    ],
+    [
+     13858,
+     "N"
+    ],
+    [
+     14147,
+     "N"
+    ],
+    [
+     14439,
+     "N"
+    ],
+    [
+     14727,
+     "N"
+    ],
+    [
+     15028,
+     "N"
+    ],
+    [
+     15327,
+     "N"
+    ],
+    [
+     15624,
+     "N"
+    ],
+    [
+     15916,
+     "N"
+    ],
+    [
+     16200,
+     "N"
+    ],
+    [
+     16481,
+     "N"
+    ],
+    [
+     16772,
+     "N"
+    ],
+    [
+     17075,
+     "N"
+    ],
+    [
+     17375,
+     "N"
+    ],
+    [
+     17673,
+     "N"
+    ],
+    [
+     17963,
+     "N"
+    ],
+    [
+     18243,
+     "N"
+    ],
+    [
+     18530,
+     "N"
+    ],
+    [
+     18812,
+     "N"
+    ],
+    [
+     19097,
+     "N"
+    ],
+    [
+     19405,
+     "N"
+    ],
+    [
+     19710,
+     "N"
+    ],
+    [
+     20006,
+     "N"
+    ],
+    [
+     20288,
+     "N"
+    ],
+    [
+     20571,
+     "N"
+    ],
+    [
+     20854,
+     "N"
+    ],
+    [
+     21148,
+     "N"
+    ],
+    [
+     21440,
+     "N"
+    ]
+   ],
+   "alarms": []
+  }
+ },
+ "log": [
+  [
+   20.02,
+   "inject flood {'requests': 400}"
+  ],
+  [
+   20.02,
+   "ack x29735a1c EINVAL"
+  ],
+  [
+   20.02,
+   "ack x134f069b EINVAL"
+  ],
+  [
+   20.02,
+   "ack x32899387 EINVAL"
+  ],
+  [
+   20.02,
+   "ack x062e3fe8 EINVAL"
+  ],
+  [
+   20.02,
+   "ack x09459799 EINVAL"
+  ],
+  [
+   20.02,
+   "ack x0c0c7408 EINVAL"
+  ],
+  [
+   20.02,
+   "ack x2ecee4fc EINVAL"
+  ],
+  [
+   20.02,
+   "ack x076c823a EINVAL"
+  ],
+  [
+   20.02,
+   "ack x1b7b3ae6 EINVAL"
+  ],
+  [
+   20.02,
+   "ack x04cca86c EINVAL"
+  ],
+  [
+   20.02,
+   "ack x0b0051ad EINVAL"
+  ],
+  [
+   20.02,
+   "ack x3781b3ad EINVAL"
+  ],
+  [
+   20.02,
+   "ack x3586aa4d EINVAL"
+  ],
+  [
+   20.02,
+   "ack x08f105c7 EINVAL"
+  ],
+  [
+   20.02,
+   "ack x1ece0b92 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x0b9c7bec EINVAL"
+  ],
+  [
+   20.03,
+   "ack x3656a513 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x0790eedb EINVAL"
+  ],
+  [
+   20.03,
+   "ack x0fd8be11 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x1c93182c EINVAL"
+  ],
+  [
+   20.03,
+   "ack x07eb1878 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x32c66d0a EINVAL"
+  ],
+  [
+   20.03,
+   "ack x0658f14e EINVAL"
+  ],
+  [
+   20.03,
+   "ack x1c4c68c8 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x05f66bd8 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x110bdf56 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x2511eacb EINVAL"
+  ],
+  [
+   20.03,
+   "ack x35a65921 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x1276f352 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x0f13d0e0 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x277c551c EINVAL"
+  ],
+  [
+   20.03,
+   "ack x17220ac5 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x0d30edf1 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x180c2862 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x2faab901 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x0c789ae9 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x0809781b EINVAL"
+  ],
+  [
+   20.03,
+   "ack x07a102da EINVAL"
+  ],
+  [
+   20.03,
+   "ack x1a5cdaef EINVAL"
+  ],
+  [
+   20.03,
+   "ack x3f8a8292 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x36bb583f EINVAL"
+  ],
+  [
+   20.03,
+   "ack x2835f977 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x3b98d788 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x3a01f218 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x2e4854ac EINVAL"
+  ],
+  [
+   20.03,
+   "ack x265ec3d6 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x1fcc713b EINVAL"
+  ],
+  [
+   20.03,
+   "ack x170298cd EINVAL"
+  ],
+  [
+   20.03,
+   "ack x1f3e8dfd EINVAL"
+  ],
+  [
+   20.03,
+   "ack x0a7a399f EINVAL"
+  ],
+  [
+   20.03,
+   "ack x266e902a EINVAL"
+  ],
+  [
+   20.03,
+   "ack x3f5ff903 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x2bf702e6 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x3973661d EINVAL"
+  ],
+  [
+   20.03,
+   "ack x24db2504 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x095ea567 EINVAL"
+  ],
+  [
+   20.03,
+   "ack x0f1cc788 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x35850c74 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x151d7a6a EINVAL"
+  ],
+  [
+   20.04,
+   "ack x2bc87c17 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x13743aaa EINVAL"
+  ],
+  [
+   20.04,
+   "ack x3e9657c1 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x35fa3634 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x0504be4b EINVAL"
+  ],
+  [
+   20.04,
+   "ack x09ef77c3 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x2828e0e6 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x2b892121 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x2cd2a53d EINVAL"
+  ],
+  [
+   20.04,
+   "ack x3f930a25 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x3a64efb5 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x08cd3968 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x0bfaf41b EINVAL"
+  ],
+  [
+   20.04,
+   "ack x228d5ec0 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x3caf4114 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x0851eb59 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x07c40405 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x27a136e5 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x390ac1b8 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x246da057 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x31619d27 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x2c6aab1e EINVAL"
+  ],
+  [
+   20.04,
+   "ack x02e35783 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x3b18d4c9 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x2d7fd914 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x15829bf3 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x0efcfebc EINVAL"
+  ],
+  [
+   20.04,
+   "ack x3f315505 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x078bd180 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x1bee3b7d EINVAL"
+  ],
+  [
+   20.04,
+   "ack x24ca91cc EINVAL"
+  ],
+  [
+   20.04,
+   "ack x108e3867 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x1fb1d7c1 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x32ee4fa8 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x320aa3ce EINVAL"
+  ],
+  [
+   20.04,
+   "ack x3f8d881e EINVAL"
+  ],
+  [
+   20.04,
+   "ack x0a507cf3 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x154b7d8d EINVAL"
+  ],
+  [
+   20.04,
+   "ack x397ef901 EINVAL"
+  ],
+  [
+   20.04,
+   "ack x3369143b EINVAL"
+  ],
+  [
+   20.05,
+   "ack x23903b8f EINVAL"
+  ],
+  [
+   20.05,
+   "ack x1186cbbf EINVAL"
+  ],
+  [
+   20.05,
+   "ack x371b5558 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x23a34d26 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x35286fa6 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x2dec36a0 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x30b24ce4 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x1d8943ff EINVAL"
+  ],
+  [
+   20.05,
+   "ack x1351605e EINVAL"
+  ],
+  [
+   20.05,
+   "ack x0a9f3e15 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x168e4d78 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x135dbede EINVAL"
+  ],
+  [
+   20.05,
+   "ack x1db0c33b EINVAL"
+  ],
+  [
+   20.05,
+   "ack x1dddf4f5 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x018b484f EINVAL"
+  ],
+  [
+   20.05,
+   "ack x3e13423f EINVAL"
+  ],
+  [
+   20.05,
+   "ack x175702e7 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x21a1ae62 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x24164e5e EINVAL"
+  ],
+  [
+   20.05,
+   "ack x008623ac EINVAL"
+  ],
+  [
+   20.05,
+   "ack x12a58627 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x35a009f7 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x2f43b376 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x28c8447a EINVAL"
+  ],
+  [
+   20.05,
+   "ack x10101b13 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x06e93d32 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x3a734d2e EINVAL"
+  ],
+  [
+   20.05,
+   "ack x323978d1 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x32f3f211 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x3311bd02 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x32728656 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x0d40b416 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x3da28a2e EINVAL"
+  ],
+  [
+   20.05,
+   "ack x3341b443 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x07f7bc94 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x1865e4be EINVAL"
+  ],
+  [
+   20.05,
+   "ack x089ed8be EINVAL"
+  ],
+  [
+   20.05,
+   "ack x1ab8c085 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x38667618 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x14c659d2 EINVAL"
+  ],
+  [
+   20.05,
+   "ack x0e12217c EINVAL"
+  ],
+  [
+   20.05,
+   "ack x2b86e0ca EINVAL"
+  ],
+  [
+   20.07,
+   "ack x06bacc2e EINVAL"
+  ],
+  [
+   20.07,
+   "ack x0d1ac650 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x0007a4e4 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x135ca63f EINVAL"
+  ],
+  [
+   20.07,
+   "ack x0cfcc8ce EINVAL"
+  ],
+  [
+   20.07,
+   "ack x2e8ac517 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x03439cfd EINVAL"
+  ],
+  [
+   20.07,
+   "ack x090019ce EINVAL"
+  ],
+  [
+   20.07,
+   "ack x1a9e318e EINVAL"
+  ],
+  [
+   20.07,
+   "ack x302848a5 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x1303b3ce EINVAL"
+  ],
+  [
+   20.07,
+   "ack x2049fb6f EINVAL"
+  ],
+  [
+   20.07,
+   "ack x2c7742b8 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x2e9ce854 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x3cb0fec9 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x0fb94b55 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x0ec3e761 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x3e790392 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x3ba58aeb EINVAL"
+  ],
+  [
+   20.07,
+   "ack x3d7d9634 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x3dee4b45 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x27eac6df EINVAL"
+  ],
+  [
+   20.07,
+   "ack x0afe44cf EINVAL"
+  ],
+  [
+   20.07,
+   "ack x1272712d EINVAL"
+  ],
+  [
+   20.07,
+   "ack x0d147bd9 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x2bdb7dbf EINVAL"
+  ],
+  [
+   20.07,
+   "ack x21e38dcd EINVAL"
+  ],
+  [
+   20.07,
+   "ack x3d437bd1 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x14aa0537 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x02f4ccf9 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x1a447c3b EINVAL"
+  ],
+  [
+   20.07,
+   "ack x2e4de79a EINVAL"
+  ],
+  [
+   20.07,
+   "ack x12c3df35 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x037620d6 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x2627cd83 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x0ba63bd1 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x216c3904 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x2ef004cb EINVAL"
+  ],
+  [
+   20.07,
+   "ack x1561a223 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x2d8773b7 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x1c847913 EINVAL"
+  ],
+  [
+   20.07,
+   "ack x2a327661 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x1c8ca121 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x18fa8b83 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x1ea44152 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x3349a01b EINVAL"
+  ],
+  [
+   20.08,
+   "ack x1d05ccb2 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x1996e998 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x3f1379b5 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x2d8312c7 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x03b59f1b EINVAL"
+  ],
+  [
+   20.08,
+   "ack x0393712e EINVAL"
+  ],
+  [
+   20.08,
+   "ack x23c3fc9d EINVAL"
+  ],
+  [
+   20.08,
+   "ack x3c725cc6 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x212ca029 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x18c95b82 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x2c1165bb EINVAL"
+  ],
+  [
+   20.08,
+   "ack x393ec1a4 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x2cbd0f67 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x2eac6382 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x0a4f12cd EINVAL"
+  ],
+  [
+   20.08,
+   "ack x1c381c00 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x0d137c44 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x1d0948be EINVAL"
+  ],
+  [
+   20.08,
+   "ack x3c2b94bb EINVAL"
+  ],
+  [
+   20.08,
+   "ack x192daaee EINVAL"
+  ],
+  [
+   20.08,
+   "ack x2b3afb56 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x1a28e809 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x3dc7955a EINVAL"
+  ],
+  [
+   20.08,
+   "ack x003e881a EINVAL"
+  ],
+  [
+   20.08,
+   "ack x3d5f629c EINVAL"
+  ],
+  [
+   20.08,
+   "ack x2c086b07 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x0ada0575 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x0f590084 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x31bb8a03 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x19834c50 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x3d302d48 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x16d9ccbf EINVAL"
+  ],
+  [
+   20.08,
+   "ack x378adb56 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x2a8fec7c EINVAL"
+  ],
+  [
+   20.08,
+   "ack x0b1a9e81 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x32aad5ff EINVAL"
+  ],
+  [
+   20.08,
+   "ack x3b48d837 EINVAL"
+  ],
+  [
+   20.08,
+   "ack x3360a4a7 EINVAL"
+  ],
+  [
+   20.28,
+   "reconnected"
+  ],
+  [
+   20.3,
+   "ack since OK"
+  ],
+  [
+   20.3,
+   "ack since OK"
+  ],
+  [
+   20.3,
+   "ack since OK"
+  ],
+  [
+   20.3,
+   "ack since OK"
+  ]
+ ],
+ "summary": {
+  "blind_bed_s": 0.0,
+  "beds_blind": 0,
+  "missed": 0,
+  "extra": 2,
+  "label_changed": 0,
+  "ref_beats": 230,
+  "ann_beats": 229,
+  "ann_missed": 0,
+  "late_alarms": 0,
+  "display_gap_s": 0,
+  "station_restarts": 0,
+  "max_gap_ms": 400,
+  "qrsd_restarts": 0,
+  "writable_kb": 656,
+  "writable_shared_kb": 0,
+  "beds_no_data": 0
+ }
+}

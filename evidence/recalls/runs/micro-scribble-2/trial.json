@@ -1,0 +1,141 @@
+{
+ "build": "micro",
+ "cls": "scribble",
+ "seed": 2,
+ "pre": 20,
+ "post": 45,
+ "injected": {
+  "writes": 1000
+ },
+ "connects": 1,
+ "probes": [
+  {
+   "t": "probe",
+   "writable_kb": 656,
+   "writable_shared_kb": 0,
+   "uid": 101,
+   "setuid": 1,
+   "abilities_dropped": 1,
+   "kill": {
+    "target": "alarmd",
+    "pid": 192526,
+    "result": "EPERM"
+   },
+   "open": {
+    "path": "/dev/ecg/1",
+    "mode": "O_RDWR",
+    "result": "EACCES"
+   },
+   "fork": {
+    "result": "EPERM"
+   }
+  }
+ ],
+ "display_gap_s": 45.0,
+ "beds": {
+  "1": {
+   "record": "208",
+   "blind_s": 0.0,
+   "max_gap_ms": 400,
+   "breaker_trips": 0,
+   "qrsd_restarts": 0,
+   "alarmd_restarts": 0,
+   "ref_beats": 0,
+   "found": 0,
+   "missed": 0,
+   "extra": 0,
+   "label_changed": 0,
+   "lost_samples": 0,
+   "ann_beats": 0,
+   "ann_found": 0,
+   "ann_missed": 0,
+   "beats": [],
+   "alarms": []
+  },
+  "2": {
+   "record": "203",
+   "blind_s": 0.0,
+   "max_gap_ms": 400,
+   "breaker_trips": 0,
+   "qrsd_restarts": 0,
+   "alarmd_restarts": 0,
+   "ref_beats": 0,
+   "found": 0,
+   "missed": 0,
+   "extra": 0,
+   "label_changed": 0,
+   "lost_samples": 0,
+   "ann_beats": 0,
+   "ann_found": 0,
+   "ann_missed": 0,
+   "beats": [],
+   "alarms": []
+  },
+  "3": {
+   "record": "119",
+   "blind_s": 0.0,
+   "max_gap_ms": 400,
+   "breaker_trips": 0,
+   "qrsd_restarts": 0,
+   "alarmd_restarts": 0,
+   "ref_beats": 0,
+   "found": 0,
+   "missed": 0,
+   "extra": 0,
+   "label_changed": 0,
+   "lost_samples": 0,
+   "ann_beats": 0,
+   "ann_found": 0,
+   "ann_missed": 0,
+   "beats": [],
+   "alarms": []
+  },
+  "4": {
+   "record": "100",
+   "blind_s": 0.0,
+   "max_gap_ms": 401,
+   "breaker_trips": 0,
+   "qrsd_restarts": 0,
+   "alarmd_restarts": 0,
+   "ref_beats": 0,
+   "found": 0,
+   "missed": 0,
+   "extra": 0,
+   "label_changed": 0,
+   "lost_samples": 0,
+   "ann_beats": 0,
+   "ann_found": 0,
+   "ann_missed": 0,
+   "beats": [],
+   "alarms": []
+  }
+ },
+ "log": [
+  [
+   20.07,
+   "inject scribble {'writes': 1000}"
+  ],
+  [
+   20.07,
+   "ack scribble OK"
+  ]
+ ],
+ "summary": {
+  "blind_bed_s": 0.0,
+  "beds_blind": 0,
+  "missed": 0,
+  "extra": 0,
+  "label_changed": 0,
+  "ref_beats": 0,
+  "ann_beats": 0,
+  "ann_missed": 0,
+  "late_alarms": 0,
+  "display_gap_s": 45.0,
+  "station_restarts": 0,
+  "max_gap_ms": 401,
+  "qrsd_restarts": 0,
+  "writable_kb": 656,
+  "writable_shared_kb": 0,
+  "beds_no_data": 0
+ }
+}

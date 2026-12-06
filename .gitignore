@@ -6,3 +6,5 @@ __pycache__/
 node_modules/
 /image/vm/
 /eval/out/
+/image/vm-mono/
+/image/vm-nr/

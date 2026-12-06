@@ -1,0 +1,1 @@
+{"blind_bed_s": 5.12, "beds_blind": 4, "missed": 0, "extra": 1, "label_changed": 0, "ref_beats": 227, "ann_beats": 227, "ann_missed": 0, "late_alarms": 0, "display_gap_s": 10.92, "station_restarts": 1, "max_gap_ms": 1781, "qrsd_restarts": 4, "writable_kb": 5724, "writable_shared_kb": 380, "beds_no_data": 0}

@@ -204,12 +204,31 @@ for b in range(1, 5):
                 best = j
         if best is not None:
             used.add(best); matched += 1; same += q[best][1] == c
+    # also against the MIT-BIH reference annotations (cardiologists' labels, not made by this build)
+    BEAT = set("NLRBAaJSVrFejnE/fQ?")
+    ann = []
+    for l in open(f"{a.ecg}/{rec}.ref"):
+        p = l.split()
+        if len(p) >= 2 and p[1] in BEAT:
+            ann.append(int(p[0]))
+    rs, rl = info[b]["rec_start"], info[b]["rec_len"]
+    apos = []
+    for m in range((n_inj - rs) // rl, (end_n - rs) // rl + 1):
+        apos += [rs + m * rl + x for x in ann if n_inj <= rs + m * rl + x <= end_n]
+    qp = [v[0] for v in q]
+    import bisect
+    afound = 0
+    for x in apos:
+        k = bisect.bisect_left(qp, x - WIN)
+        afound += k < len(qp) and qp[k] <= x + WIN
     ev = [e for e in events[b].values() if e["on"] and e["seen"] >= ti]
     res["beds"][b] = {
         "record": rec, "blind_s": round(blind, 2), "max_gap_ms": s1[5], "breaker_trips": s1[2] - s0[2], "qrsd_restarts": s1[3] - s0[3],
         "alarmd_restarts": s1[4] - s0[4], "ref_beats": len(ref), "found": matched, "missed": len(ref) - matched,
         "extra": len(q) - len(used), "label_changed": matched - same,
         "lost_samples": sum(y - x for x, y in lost[b]),
+        "ann_beats": len(apos), "ann_found": afound, "ann_missed": len(apos) - afound,
+        "beats": [[v[0], v[1]] for v in q],
         "alarms": [{"type": e["type"], "latency_ms": e["latency_ms"]} for e in sorted(ev, key=lambda e: e["id"])],
     }
 bd = [v for v in res["beds"].values() if "blind_s" in v]
@@ -218,6 +237,7 @@ res["summary"] = {
     "beds_blind": sum(1 for v in bd if v["blind_s"] > 0),
     "missed": sum(v["missed"] for v in bd), "extra": sum(v["extra"] for v in bd),
     "label_changed": sum(v["label_changed"] for v in bd), "ref_beats": sum(v["ref_beats"] for v in bd),
+    "ann_beats": sum(v["ann_beats"] for v in bd), "ann_missed": sum(v["ann_missed"] for v in bd),
     "late_alarms": sum(1 for v in bd for x in v["alarms"] if x["latency_ms"] > 10000),
     "display_gap_s": res["display_gap_s"],
     "station_restarts": max([v["alarmd_restarts"] for v in bd] or [0]),

@@ -1,0 +1,132 @@
+{
+ "source": "openFDA device recall API (https://open.fda.gov/apis/device/recall/)",
+ "fetched": "2026-12-06",
+ "recalls": [
+  {
+   "class": "flood",
+   "number": "Z-0520-2019",
+   "firm": "GE Healthcare, LLC",
+   "date": "2018-08-31",
+   "product": "Dash 4000 Patient Monitoring System is used to monitor physiologic parameter data on adult, pediatric and neonatal patients.",
+   "reason": "The patient monitors may simultaneously restart as designed if all are connected to the same network and a network overload occurs for a prolonged time.",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=167369"
+  },
+  {
+   "class": "flood",
+   "number": "Z-0583-2019",
+   "firm": "GE Healthcare, LLC",
+   "date": "2018-09-11",
+   "product": "PROCARE B20 Patient Monitor, V1; and B20 Patient Monitor, V2.\n\nThe PROCARE Monitor B20 is a portable multiparameter unit to be used for monitoring and recording of, and to generate alarms for, multipl",
+   "reason": "Patient monitors may restart due to network overload caused by network configuration.",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=167402"
+  },
+  {
+   "class": "flood",
+   "number": "Z-0213-2009",
+   "firm": "GE Healthcare",
+   "date": "2008-07-16",
+   "product": "GE Healthcare, Mobile Care Server used in conjunction with Web Viewer, Pocket Viewer, and Cellular Viewer WIT with L-WEB05 software.\n\nGE Healthcare 8200 West Tower Avenue, Milwaukee, WI 53223\n\nMobile ",
+   "reason": "Issue 1 -Possible failure of CIC Pro audible alarms: Requests for telemetry defaults from Mobile Care Server could cause excessive CIC Pro memory consumption.  This excessive memory consumption may lead to potential loss of audio at the CIC or a system reset or reboot.  Issue 2 - Mobile Care software/Mobile Viewers don not recognize ApexPro FH Telemetry transmitter:  Mobile Care server does not ac",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=73331"
+  },
+  {
+   "class": "flood",
+   "number": "Z-0280-2008",
+   "firm": "General Electric Medical Systems Information Technology",
+   "date": "2007-01-24",
+   "product": "GE Healthcare CIC Pro Clinical Information Center, Central Station, Software Version 4.1. (CIC Pro v4.1).  GE Medical Systems Information Technologies, Inc., Milwaukee, Wisconsin  (System hardware con",
+   "reason": "Two separate issues may occur with operating The CiC Pro v4.1 System with Telemetry. 1) Experience a loss of audible alarms when operating system memory resource reaches approximately 170MG.  This will occur if CIC Pro continuously runs for average of 160 day, and  2) System may continuously reboot upon start up in an attempt to correct the issue.",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=65487"
+  },
+  {
+   "class": "flood",
+   "number": "Z-0809-2025",
+   "firm": "Spacelabs Healthcare, Inc.",
+   "date": "2024-11-25",
+   "product": "Xhibit Telemetry Receiver, Model 96280, with Service Manual. \nIntended to provide monitoring system with patient data.",
+   "reason": "Telemetry receiver systems may experience a Windows proxy Issue causing the system to shut down and restart (Offline displayed), lasting approximately 1 to 1.5 minutes, which will cause temporary loss of monitoring. If a clinical event occurred during this period, staff may not detect until the system restarts; necessary clinical intervention could be delayed.",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=211545"
+  },
+  {
+   "class": "rollover",
+   "number": "Z-0701-2016",
+   "firm": "Mindray DS USA, Inc. dba Mindray North America",
+   "date": "2015-12-15",
+   "product": "Panorama Patient Monitoring Network.  \nSoftware Kit 0020-00-0205-19A, View Station Software Kit 0020-00-0206-16A, Work Station Software Kit 0020-00-0207-16A, Software Kit Upgrade TECH-00-910.  \nThe Pa",
+   "reason": "An issue with the Panorama Central Station may cause the system to spontaneously restart. This may occur after about 49 days of continuous operation.  On restart, monitoring will be lost for about 2.5 minutes. Settings and configurations are maintained.",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=142373"
+  },
+  {
+   "class": "rollover",
+   "number": "Z-0918-2025",
+   "firm": "GE Medical Systems, LLC",
+   "date": "2024-12-06",
+   "product": "Portrait Core Services, a set of software services that enable the communication and interaction of the Portrait Mobile Monitoring Solution components and will integrate into existing healthcare facil",
+   "reason": "There is a software issue that can result in the loss of patient monitoring on the Portrait Central Viewer Application after 425 days of continuous run-time.",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=211806"
+  },
+  {
+   "class": "rollover",
+   "number": "Z-0363-2011",
+   "firm": "GE Healthcare, LLC",
+   "date": "2010-10-05",
+   "product": "GE Healthcare Transport Pro Monitor with the CARESCAPE\" Patient Data Module.",
+   "reason": "Transport Pro Monitor stops communication with the CARESCAPE Patient Data Module (PDM) after 414 days of continuous run time. This time will equate to different amounts of real time depending on how much the units is actually in service per day. Transport Pro contains an internal timer that is used to control the software and remind users to perform preventive maintenance. When this internal timer",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=93727"
+  },
+  {
+   "class": "freeze",
+   "number": "Z-1254-2021",
+   "firm": "Mindray DS USA, Inc. dba Mindray North America",
+   "date": "2021-02-22",
+   "product": "Mindray BeneVision Distributed Monitoring System( DMS)\n1. p/n 115-051209-00\n2. p/n 115-034414-00 and 115-034413-00 when used with the following software versions:\n03.04.00\n04.01.00\n04.03.00\n04.04.00\n0",
+   "reason": "BeneVision DMS may intermittently freeze and require a manual reboot after which normal operation resumes. If a freeze occur, patients monitored on a telemetry transmitter will no longer communicate data to the BeneVision DMS",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=185930"
+  },
+  {
+   "class": "freeze",
+   "number": "Z-2760-2016",
+   "firm": "Invivo Corporation",
+   "date": "2015-10-19",
+   "product": "The system provides the ability to transmit patient data files for storage, viewing and analysis at distributed locations via the intranet or Internet, or may function as a stand-alone device.",
+   "reason": "Display of SpO2 and Non-Invasive Blood Pressure (NIBP) Measurements May Freeze",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=145526"
+  },
+  {
+   "class": "scribble",
+   "number": "Z-0258-2020",
+   "firm": "Draegar Medical Systems, Inc.",
+   "date": "2019-09-13",
+   "product": "The Infinity Acute Care System (IACS) Monitoring Solution with the Standalone Infinity M540 patient monitor. Model nos. MS25510, MS25520, MS26372.",
+   "reason": "Cybersecurity vulnerabilities may cause device to reboot, lose alarm functionality, and/or lose communication with cockpit and/or the Infinity Network.",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=176681"
+  },
+  {
+   "class": "scribble",
+   "number": "Z-2878-2026",
+   "firm": "GE Medical Systems Information Technologies Inc",
+   "date": "2026-07-10",
+   "product": "GE Healthcare Portrait Core Services SW V 1.2.0, REF 5700592. patient monitoring system",
+   "reason": "A software vulnerability may allow unauthorized persons to gain privileged access to the device, which could result in loss of patient monitoring, missed patient alarms, and/or access to Protected Health Information (PHI).",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=221631"
+  },
+  {
+   "class": "loop",
+   "number": "Z-0213-2026",
+   "firm": "Wipro GE Healthcare Private Ltd.",
+   "date": "2025-09-05",
+   "product": "GE Healthcare Carescape Central Station (CSCS) V3 MAS800 Desktop with software version V3.0.5; Part Number 5867474-04; Medical Display, cathode ray tube",
+   "reason": "Carescape Central Station (CSCS), software version V3.0.5, can cause the system to enter a continuous reboot cycle. If this occurs, a loss of central monitoring of connected patients could result. This issue occurs only when the number of central stations connected to the network is 118, 119 or 120.",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=216227"
+  },
+  {
+   "class": "loop",
+   "number": "Z-1783-2014",
+   "firm": "Philips Healthcare Inc.",
+   "date": "2013-03-05",
+   "product": "Philips IntellVue Info Center iX 866023; PIIC iX Upgrade 866024; IntellVue Server iX Upgrade 866026; PIIC Classic Upgrade 866117  Patient Physiological Monitor.",
+   "reason": "If a customer creates customized trend scales in the trend review tile and the iX or primary server reboots for any reason, the iX(s) will enter a reboot loop.  If one iX reboots, the issue will impact only those patients monitored on that device.  If the primary server reboots, all patients across all iX devices will be impacted.",
+   "fda_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=116367"
+  }
+ ]
+}

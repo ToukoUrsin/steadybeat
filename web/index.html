@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Steadybeat · an ECG central station on QNX you can crash</title>
-<meta name="description" content="Four ECG beds monitored by nine QNX processes. Crash the driver, a detector, the classifier or the alarm engine from your browser: SLM restarts it and not one beat is lost.">
+<meta name="description" content="Four ECG beds monitored by nine QNX processes. Replay the software faults behind real FDA patient-monitor recalls, or crash any part from your browser: only that part restarts, and the beds go on.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='7' fill='%23F5B841'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/InterTight-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <div class="brand">steadybeat<i>.</i></div>
-  <p class="pitch">Four ECG beds watched by nine QNX processes. Crash the driver, a detector or the alarm engine from here: QNX restarts it and not one beat is lost. <a class="jump" href="#break-h">Go to the crash buttons</a></p>
+  <p class="pitch">Four ECG beds watched by nine QNX processes. Replay the software faults behind real FDA patient-monitor recalls, or crash any part yourself: only the part that failed restarts, and the beds go on. <a class="jump" href="#rc-h">Replay a recall</a> · <a class="jump" href="#break-h">Crash buttons</a></p>
   <div id="chip" class="chip" data-state="connecting" role="status" aria-live="polite"><span class="dot"></span><span id="chip-text">Connecting</span></div>
 </header>
 
@@ -58,6 +58,14 @@
       <table class="procs pats"><tbody id="pats"></tbody></table>
     </section>
   </aside>
+
+  <section class="recalls" aria-labelledby="rc-h">
+    <h2 id="rc-h">Replay a real recall</h2>
+    <p class="lede">Patient monitors and central stations have been recalled because one software fault took the whole system down: <span id="rc-count">fourteen</span> such recalls are below, in the FDA's own words. Each card plants that kind of fault, marked as planted in the source, into one QNX process of this station. Press it and see what the rest of the station does.</p>
+    <div class="rc-live" id="rc-live" hidden aria-live="polite"></div>
+    <div class="rc-grid" id="rc-grid"></div>
+    <p class="hint" id="rc-method"></p>
+  </section>
 
   <div class="lower">
   <section class="probe" aria-labelledby="probe-h">

@@ -1,1 +1,1 @@
-{"beats": 9609, "identical": 212, "missing": 0, "different": 9397, "max_alarm_latency_ms": 1423} faults 443 {'ecgd:segv': 39, 'qrsd:hang': 76, 'alarmd:kill': 30, 'beatnet:kill': 44, 'qrsd:kill': 78, 'qrsd:segv': 71, 'beatnet:segv': 41, 'ecgd:kill': 35, 'alarmd:segv': 29}
+{"beats": 9712, "identical": 201, "missing": 0, "different": 9511, "max_alarm_latency_ms": 1320} faults 445 {'ecgd:segv': 39, 'qrsd:hang': 77, 'alarmd:kill': 30, 'beatnet:kill': 44, 'qrsd:kill': 78, 'qrsd:segv': 71, 'beatnet:segv': 42, 'ecgd:kill': 35, 'alarmd:segv': 29}

@@ -59,6 +59,12 @@ function startQemu() {
 const CONSOLE_RE = /^(slm: Component 'sb-|slm: Error|ecgd|qrsd|alarmd|beatnet|faultd|gatewayd|Startup complete|QNX steadybeat)/;   // our components and SLM's reports on them
 function pushConsole(line) {
   const entry = { t: Date.now(), line };
+  // the recall replay counts restarts from SLM's own reports (a process can die again before it checks in)
+  const d = recall && !recall.result && line.match(/Component 'sb-([a-z]+)(\d?)' \(pid \d+\) terminated/);
+  if (d) recall.deaths[d[1] + (d[2] || '')] = (recall.deaths[d[1] + (d[2] || '')] || 0) + 1;
+  if (d && d[1] === 'gatewayd' && recall.frozen) recall.frozen = false;
+  const q = line.match(/Component 'sb-([a-z]+)(\d?)' \(pid \d+\) terminated/);
+  if (q) { const k = q[1] + ':' + (q[2] || 0); deaths[k] = (deaths[k] || 0) + 1; }
   st.console.push(entry);
   if (st.console.length > CONSOLE_KEEP) st.console.shift();
   broadcast('console', entry);
@@ -98,16 +104,24 @@ function connectSerial() {
 // ---------- gatewayd ----------
 let gw = null;
 function setLive(v) {
+  if (!v && gwDown) { clearTimeout(gwDownTimer); gwDown = null; }
   if (st.live === v) return;
   st.live = v;
+  if (v) { for (const k in deaths) delete deaths[k]; for (let b = 1; b <= 4; b++) { beatSeen[b].last = null; beatSeen[b].acc = 0; } }
   st.liveSince = v ? Date.now() : 0;
   broadcast('live', { live: v, since: st.liveSince, bootMs: v ? st.liveSince - st.bootStartedAt : 0 });
 }
 const recBase = {};
+const hist = { 1: [], 2: [], 3: [], 4: [] };   // [time, beats seen, detector restarts] per bed, last 70 s
+// beats seen: alarmd's beats_total restarts at 0 when a bed's recording changes; add up the increments instead.
+// detector restarts: counted from SLM's own death reports (a fresh start after the crash-loop breaker resets qrsd's own count).
+const beatSeen = { 1: { last: null, acc: 0 }, 2: { last: null, acc: 0 }, 3: { last: null, acc: 0 }, 4: { last: null, acc: 0 } };
+const deaths = {};   // 'qrsd:1', 'ecgd:0', ...: restarts since QNX came up, from SLM's death reports
 function handleGw(m) {
   switch (m.t) {
     case 'hello': st.hello = m; break;
-    case 'status': st.status = m; break;
+    case 'status': if (Array.isArray(m.comp)) for (const c of m.comp) c.restarts = deaths[c.name + ':' + c.bed] || 0;
+      st.status = m; break;
     case 'info': {
       // a new patient on a bed starts its beat counts from zero (alarmd keeps counting across records)
       const rb = recBase[m.b];
@@ -128,16 +142,59 @@ function handleGw(m) {
         st.events.push({ ...e, b: m.b, at: m.at });
         if (st.events.length > EVENTS_KEEP) st.events.shift();
       }
+      const bs = beatSeen[m.b];
+      if (bs) {
+        const t = m.beats_total || 0;
+        bs.acc += bs.last == null ? 0 : t >= bs.last ? t - bs.last : t;
+        bs.last = t;
+        m.beats_seen = bs.acc; m.restarts = deaths['qrsd:' + m.b] || 0;
+      }
       const { beats, events, ...rest } = m;
       st.snap[m.b] = rest;
+      const h = hist[m.b];
+      if (h) { h.push([m.at, m.beats_seen, m.restarts]); while (h.length && h[0][0] < m.at - 70000) h.shift(); }
       break;
     }
   }
   broadcast(m.t, m);
 }
+// gatewayd is the only way out of QNX. When it dies (the recall replay crashes it on purpose)
+// the beds go on inside QNX: say so, keep the page live, and pick up where the stream stopped.
+const GW_GRACE_MS = 20000, GW_SILENT_MS = 60000;
+let gwDown = null, gwDownTimer = null, gwLastMsg = 0;
+function gwLost() {
+  if (!st.live || !qemu || gwDown) return;
+  gwDown = { at: Date.now() };
+  broadcast('gw', { up: false, at: gwDown.at });
+  gwDownTimer = setTimeout(() => { gwDown = null; setLive(false); }, GW_GRACE_MS);
+}
+function gwBack(s) {
+  // a new gatewayd: continue each bed's beats and alarm events after the last ones we have
+  for (let b = 1; b <= 4; b++) {
+    const lb = st.beats[b].length ? st.beats[b][st.beats[b].length - 1][0] : -1;
+    const le = st.events.filter((e) => e.b === b).reduce((m, e) => Math.max(m, e.id), -1);
+    if (lb >= 0 || le >= 0) s.write(JSON.stringify({ cmd: 'since', bed: b, beat: lb, event: le, id: 0 }) + '\n');
+  }
+  if (!gwDown) return;
+  clearTimeout(gwDownTimer);
+  const ms = Date.now() - gwDown.at;
+  gwDown = null;
+  if (recall && !recall.result) recall.gapMs = Math.max(recall.gapMs, ms);
+  broadcast('gw', { up: true, ms });
+}
+// a gatewayd that is alive but sends nothing (memory scribbled into a state nobody planned for):
+// restart QNX, the same as a power cycle
+setInterval(() => {
+  if (st.live && qemu && gwLastMsg && Date.now() - gwLastMsg > GW_SILENT_MS) {
+    console.log('gatewayd silent, restarting QEMU');
+    pushConsole('host: no data from gatewayd for 60 s, restarting QNX');
+    gwLastMsg = 0;
+    qemu.kill('SIGKILL');
+  }
+}, 5000);
 function connectGw() {
   const s = net.connect(GW_PORT, '127.0.0.1');
-  let buf = '';
+  let buf = '', first = true;
   // QEMU's port forward accepts the TCP connection before QNX is up: go live on gatewayd's first message
   s.on('connect', () => { gw = s; });
   s.on('data', (d) => {
@@ -147,11 +204,13 @@ function connectGw() {
       const line = buf.slice(0, i); buf = buf.slice(i + 1);
       let m;
       try { m = JSON.parse(line); } catch (e) { console.log('bad line', line.slice(0, 120)); continue; }
+      gwLastMsg = Date.now();
+      if (first) { first = false; if (st.live) gwBack(s); }
       setLive(true);
       handleGw(m);
     }
   });
-  const retry = () => { if (gw === s) gw = null; setLive(false); setTimeout(connectGw, 500); };
+  const retry = () => { if (gw === s) gw = null; if (st.live && qemu) gwLost(); else setLive(false); setTimeout(connectGw, 300); };
   s.on('error', () => {});
   s.on('close', retry);
 }
@@ -191,8 +250,73 @@ function pump() {
     pump();
   }, Math.max(0, lastCmd + CMD_GAP_MS - Date.now()));
 }
+// ---------- recall replay ----------
+// Each class replays the failure behind real FDA device recalls (web/recalls.json) against the
+// live station, with the defect planted in gatewayd or qrsd. The result is read from alarmd's
+// own per-bed accounting 30 s later. One replay at a time for everyone.
+const RECALL_CLASSES = new Set(['flood', 'rollover', 'freeze', 'scribble', 'loop']);
+const RECALL_MS = { flood: 30000, rollover: 30000, freeze: 30000, scribble: 30000, loop: 40000 };
+const RECALL_COOLDOWN_MS = 10000;
+let recall = null, recallSeq = 0;
+function bedNow() {
+  const o = {};
+  for (let b = 1; b <= 4; b++) {
+    const s = st.snap[b] || {};
+    o[b] = { blind_ms: s.blind_ms || 0, beats: s.beats_seen || 0, qrsd_starts: s.qrsd_starts || 0,
+      breaker_trips: s.breaker_trips || 0, alarmd_starts: s.alarmd_starts || 0, max_gap_ms: s.max_gap_ms || 0 };
+  }
+  return o;
+}
+function startRecall(cls) {
+  const seed = 1 + Math.floor(Math.random() * 1e6);
+  const lines = [];
+  if (cls === 'flood') {
+    for (let k = 0; k < 400; k++) lines.push(JSON.stringify({ cmd: 'x' + Math.floor(Math.random() * 2 ** 30).toString(16).padStart(8, '0'), pad: 'A'.repeat(64) }));
+  } else if (cls === 'rollover') lines.push(JSON.stringify({ cmd: 'warp', name: 'gatewayd', ms: 3000, id: ++cmdId }));
+  else if (cls === 'freeze') lines.push('{"cmd":"crash","name":"\\u0071rsd","bed":1,"mode":"segv","id":' + (++cmdId) + '}');
+  else if (cls === 'scribble') lines.push(JSON.stringify({ cmd: 'scribble', n: 1000, seed, id: ++cmdId }));
+  const bed = cls === 'loop' ? 1 + Math.floor(Math.random() * 4) : 0;
+  if (cls === 'loop') lines.push(JSON.stringify({ cmd: 'warp', name: 'qrsd', bed, ms: 3000, id: ++cmdId }));
+  // control: the same length of time just before the replay, from the snapshots we already have
+  const now = Date.now(), ms = RECALL_MS[cls], pre = {};
+  for (let b = 1; b <= 4; b++) {
+    const h = hist[b], s0 = h.find((x) => x[0] >= now - ms), s1 = h[h.length - 1];
+    pre[b] = s0 && s1 && s1[0] - s0[0] > ms * 0.8 ? { beats: s1[1] - s0[1], qrsd_restarts: s1[2] - s0[2], s: (s1[0] - s0[0]) / 1000 } : null;
+  }
+  recall = { id: ++recallSeq, cls, bed, seed, at: now, ms, before: bedNow(), pre,
+    deaths: {}, gapMs: 0, result: null, frozen: cls === 'freeze' };
+  gw.write(lines.join('\n') + '\n');
+  lastCmd = Date.now();
+  const entry = { cmd: 'recall', cls, bed, id: recall.id, at: recall.at, ms: recall.ms };
+  st.cmds.push(entry);
+  if (st.cmds.length > 40) st.cmds.shift();
+  broadcast('cmd', entry);
+  const r = recall;
+  setTimeout(() => finishRecall(r), r.ms);
+}
+function finishRecall(r) {
+  if (recall !== r) return;
+  const after = bedNow(), beds = {};
+  for (let b = 1; b <= 4; b++) {
+    const a = after[b], z = r.before[b];
+    beds[b] = { blind_s: Math.max(0, a.blind_ms - z.blind_ms) / 1000, beats: Math.max(0, a.beats - z.beats),
+      qrsd_restarts: r.deaths['qrsd' + b] || 0, breaker_trips: Math.max(0, a.breaker_trips - z.breaker_trips) };
+  }
+  const dd = r.deaths, n = (k) => dd[k] || 0;
+  r.result = { live: st.live, beds, pre: r.pre, clinical_restarts: n('ecgd') + n('alarmd') + n('beatnet') + n('qrsd1') + n('qrsd2') + n('qrsd3') + n('qrsd4'),
+    alarmd_restarts: n('alarmd'), gatewayd_restarts: n('gatewayd'), display_gap_s: r.gapMs / 1000 };
+  broadcast('recall', recallView());
+}
+function recallView() {
+  if (!recall) return null;
+  const { before, deaths, ...v } = recall;
+  return v;
+}
+
 function command(body, ip) {
+  if (gwDown) return { ok: false, status: 503, error: 'the network gateway is restarting; the beds are still monitored inside QNX' };
   if (!gw || !st.live) return { ok: false, status: 503, error: 'QNX is still booting' };
+  if (recall && recall.frozen && !recall.result) return { ok: false, status: 503, error: "gatewayd is frozen by the replay, so nothing reaches QNX until faultd's watchdog replaces it, about 10 s after the replay started" };
   const now = Date.now();
   let cmd;
   if (body.cmd === 'crash') {
@@ -213,6 +337,12 @@ function command(body, ip) {
       if (leadTimers[bed]) return { ok: false, status: 409, error: 'that lead is already off; it goes back on by itself' };
       cmd = { cmd: 'noise', bed, mode: 2 };   // lead off
     }
+  } else if (body.cmd === 'recall') {
+    if (!RECALL_CLASSES.has(body.cls)) return { ok: false, error: 'unknown recall class' };
+    const busy = recall && recall.at + recall.ms + RECALL_COOLDOWN_MS - Date.now();
+    if (busy > 0) return { ok: false, status: 409, error: 'a replay is running; the next one can start in ' + Math.ceil(busy / 1000) + ' s' };
+    startRecall(body.cls);
+    return { ok: true, id: recall.id };
   } else return { ok: false, error: 'bad request' };
   if (queue.length >= QUEUE_MAX || queue.filter((q) => q.ip === ip).length >= QUEUE_PER_IP) return { ok: false, status: 429, error: 'busy' };
   if (cmd.cmd === 'noise') {
@@ -235,7 +365,7 @@ const server = http.createServer((req, res) => {
     send(res, 'init', {
       live: st.live, liveSince: st.liveSince, bootStartedAt: st.bootStartedAt, now: Date.now(),
       hello: st.hello, status: st.status, info: st.info, snap: st.snap, probe: st.probe,
-      ecg: st.ecg, beats: st.beats, events: st.events, console: st.console, cmds: st.cmds,
+      ecg: st.ecg, beats: st.beats, events: st.events, console: st.console, cmds: st.cmds, recall: recallView(), gwDown: gwDown && gwDown.at,
       replay: st.live ? null : replay, viewers: clients.size + 1,
     });
     clients.add(res);

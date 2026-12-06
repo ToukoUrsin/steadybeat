@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """Build web/numbers.json: the only source of every number shown on the page, README and video.
-   make_numbers.py EVAL_DIR OUT.json [--counterfactual COMPARE.json] CAMPAIGN.json [CAMPAIGN.json ...]"""
-import json, sys, datetime
+   make_numbers.py EVAL_DIR OUT.json [--counterfactual COMPARE.json] [--recalls SUMMARY.json RECALLS.json] CAMPAIGN.json [...]
+   --recalls: tools/recall_summary.py output and data/recalls.json (tools/fda_recalls.py); also writes
+   web/recalls.json next to OUT.json, the FDA records the page quotes"""
+import json, os, sys, datetime
 ev, out, camps = sys.argv[1], sys.argv[2], sys.argv[3:]
-cfp = None
-if camps[:1] == ["--counterfactual"]:
-    cfp, camps = camps[1], camps[2:]
+cfp = rsp = rdp = None
+while camps[:1] in (["--counterfactual"], ["--recalls"]):
+    if camps[0] == "--counterfactual":
+        cfp, camps = camps[1], camps[2:]
+    else:
+        rsp, rdp, camps = camps[1], camps[2], camps[3:]
 qa = json.load(open(f"{ev}/qrs-all.json"))["total"]
 q2 = json.load(open(f"{ev}/qrs-ds2.json"))["total"]
 cl = json.load(open(f"{ev}/class-ds2.json"))["classes"]
@@ -58,9 +63,55 @@ if cfp:
     cfj = json.load(open(cfp))
     res = next(v["total"] for k, v in cfj.items() if not k.rstrip("/").endswith("no-resume"))
     nor = next(v["total"] for k, v in cfj.items() if k.rstrip("/").endswith("no-resume"))
-    n["counterfactual"] = {"resume": res, "no_resume": nor, "faults": 443, "minutes": 30}
+    rk = next(k for k in cfj if not k.rstrip("/").endswith("no-resume"))
+    cj = json.load(open(os.path.join(rk, "campaign.json")))
+    cf_faults, cf_min = cj["faults"], round(cj["minutes"])
+    n["counterfactual"] = {"resume": res, "no_resume": nor, "faults": cf_faults, "minutes": cf_min}
     n["evidence"].append(
         {"value": f"{nor['missed']}",
-         "html": f"beats missed, and {nor['found'] - nor['same_label']} labelled differently, out of {nor['ref_beats']:,}, when a 30-minute run of 443 faults hit a build whose detectors restart fresh instead of resuming from their checkpoint. The same 443 faults with resume: {res['missed']} missed, {res['found'] - res['same_label']} different."})
+         "html": f"beats missed, and {nor['found'] - nor['same_label']} labelled differently, out of {nor['ref_beats']:,}, when a {cf_min}-minute run of {cf_faults} faults hit a build whose detectors restart fresh instead of resuming from their checkpoint. The same {cf_faults} faults with resume: {res['missed']} missed, {res['found'] - res['same_label']} different."})
+if rsp:
+    rs, rd = json.load(open(rsp)), json.load(open(rdp))
+    KEEP = ("blind_bed_s", "beds_blind", "missed", "extra", "label_changed", "station_restarts", "qrsd_restarts", "display_gap_s",
+            "max_gap_ms", "breaker_trips", "late_alarms", "beds_no_data", "ann_beats", "ann_missed")
+    cls_out = {}
+    for cls, row in rs["classes"].items():
+        o = {}
+        for build in ("micro", "mono"):
+            if build in row:
+                b = row[build]
+                o[build] = {"n": b["n"], **{k: b[k]["mean"] for k in KEEP}, "blind_ci95": b["blind_bed_s"]["ci95"],
+                            "blind_max": b["blind_bed_s"]["max"], "missed_max": b["missed"]["max"],
+                            "trials_any_blind": b["trials_any_blind"], "trials_missed_beats": b["trials_missed_beats"]}
+        if "mono_minus_micro" in row:
+            o["diff_blind_ci95"] = row["mono_minus_micro"]["blind_bed_s"]["ci95"]
+        cls_out[cls] = o
+    faults = [c for c in cls_out if c != "control"]
+    tot = lambda build, k: round(sum(cls_out[c][build][k] * cls_out[c][build]["n"] for c in faults), 1)
+    ntr = lambda build: sum(cls_out[c][build]["n"] for c in faults)
+    expo = {b: {"writable_kb": max(rs["classes"][c][b]["writable_kb"] for c in faults),
+                "writable_shared_kb": max(rs["classes"][c][b]["writable_shared_kb"] for c in faults)} for b in ("micro", "mono")}
+    n["recalls"] = {
+        "trials": rs["trials"], "fda_recalls": len(rd["recalls"]), "classes": cls_out, "exposure": expo,
+        "total": {b: {"runs": ntr(b), "blind_bed_s": tot(b, "blind_bed_s"), "missed": tot(b, "missed"),
+                      "label_changed": tot(b, "label_changed"), "ann_beats": tot(b, "ann_beats"), "ann_missed": tot(b, "ann_missed")} for b in ("micro", "mono")},
+        "method_html": ("Measured: each fault class replayed " + str(cls_out["flood"]["micro"]["n"]) + " times (different seeds) on each build in QEMU, 20 s of monitoring, the fault, then 45 s. "
+                        "<em>Blind</em>: time the alarm engine got no update from a bed's detector for more than 0.5 s, summed over the 4 beds. "
+                        "Beats compared by position with an uninterrupted replay of the same recordings. The one-process build runs the same code, "
+                        "with the same checkpoints and the same QNX restart (SLM), as one process with one thread per component. "
+                        "The defects are planted on purpose and marked in the source; scribble is a fault model, not an exploit."),
+    }
+    tm, to = n["recalls"]["total"]["micro"], n["recalls"]["total"]["mono"]
+    n["evidence"].insert(0, {"value": f"{tm['blind_bed_s']:g} bed-s",
+        "html": f"without a working detector over <strong>{tm['runs']}</strong> replays of the software faults behind {len(rd['recalls'])} FDA patient-monitor recalls "
+                f"(memory exhaustion, a 49.7-day clock rollover, a frozen process, memory corruption, a crash loop); {tm['ann_missed']:g} of {tm['ann_beats']:,.0f} beats annotated in MIT-BIH missed. "
+                f"The same faults in a one-process build of the same code, with the same checkpoints: <strong>{to['blind_bed_s']:g} bed-s</strong> blind, {to['ann_missed']:g} of {to['ann_beats']:,.0f} beats missed, in {to['runs']} replays."})
+    n["evidence"].insert(1, {"value": f"{expo['micro']['writable_shared_kb']} KB",
+        "html": f"of patient data the internet-facing process can write: it can write {expo['micro']['writable_kb']:,} KB, all its own. "
+                f"In the one-process build the same code can write {expo['mono']['writable_kb']:,} KB, {expo['mono']['writable_shared_kb']:,} KB of it the ECG rings and alarm state."})
+    web = [{"class": r["class"], "number": r["product_res_number"], "firm": r["recalling_firm"], "date": r.get("event_date_initiated", ""),
+            "product": r.get("product_description", "")[:200], "reason": r["reason_for_recall"], "fda_url": r["fda_url"]} for r in rd["recalls"]]
+    json.dump({"source": rd["source"], "fetched": rd["fetched"], "recalls": web},
+              open(os.path.join(os.path.dirname(os.path.abspath(out)), "recalls.json"), "w"), indent=1)
 json.dump(n, open(out, "w"), indent=1)
 print(json.dumps({k: n[k] for k in ("detector", "classifier", "campaign")}, indent=1))

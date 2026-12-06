@@ -91,7 +91,7 @@ function recDesc(name) { const r = RECS.find((x) => x.name === name); return r ?
 
 function setButtons() {
   const off = mode !== 'live';
-  document.querySelectorAll('.kill, #probe-btn, .rec-sel').forEach((b) => {
+  document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn').forEach((b) => {
     b.disabled = off;
     if (off) b.title = 'Available once QNX has booted';
   });
@@ -170,7 +170,7 @@ function feedFromConsole(e) {
     if (!e.old) { downSince[key] = Date.now(); markDown(key, true); }
   } else if ((m = L.match(/^faultd: watchdog spares qrsd(\d) pid \d+: silent (\d+) ms(?:.*kernel: ([^)]*))?/))) {
     log('Watchdog: qrsd ' + m[1] + ' silent for ' + m[2] + ' ms, but the QNX kernel reports ' + (m[3] || 'it runnable') + ': waiting, not stuck. Left running.', '', t);
-  } else if ((m = L.match(/^faultd: watchdog (alarmd|ecgd) pid (\d+) silent (\d+) ms, kernel: (.*)/))) {
+  } else if ((m = L.match(/^faultd: watchdog (alarmd|ecgd|gatewayd) pid (\d+) silent (\d+) ms, kernel: (.*)/))) {
     log('Watchdog: ' + m[1] + ' silent for ' + (m[3] / 1000).toFixed(1) + ' s. The QNX kernel reports ' + m[4] + ': stuck, so faultd killed it.', 'bad', t);
   } else if ((m = L.match(/^faultd: watchdog qrsd(\d) pid (\d+)(?:, kernel: (.*))?/))) {
     log('Watchdog: qrsd ' + m[1] + ' silent for 1.5 s. ' + (m[3] ? 'The QNX kernel reports ' + m[3] + ': stuck' : 'Stuck') + ', so faultd killed it.', 'bad', t);
@@ -188,6 +188,17 @@ function feedFromConsole(e) {
   } else if ((m = L.match(/^alarmd: start #(\d+)/)) && +m[1] > 1) {
     log('alarmd is back (start ' + m[1] + ') with every bed\'s state intact in shared memory.', 'good', t);
     back('alarmd:0');
+  } else if ((m = L.match(/^gatewayd: (\d+) bad requests kept \((\d+) KB, limit (\d+) KB\)/))) {
+    log('gatewayd has kept ' + m[1] + ' bad requests (' + (+m[2]).toLocaleString('en-US') + ' KB) and never freed them. Its limit: ' + (+m[3]).toLocaleString('en-US') + ' KB.', 'bad', t);
+  } else if ((m = L.match(/^gatewayd: uptime clock went backwards/))) {
+    log('gatewayd\'s 32-bit uptime clock wrapped and its assert fired. gatewayd aborts.', 'bad', t);
+  } else if ((m = L.match(/^gatewayd: scribble: (\d+) random 8-byte writes over (\d+) KB/))) {
+    log('gatewayd: ' + m[1] + ' random writes over all ' + (+m[2]).toLocaleString('en-US') + ' KB it can write. None of it is patient data.', 'bad', t);
+  } else if ((m = L.match(/^qrsd bed (\d): monitoring clock went backwards/))) {
+    log('qrsd ' + m[1] + '\'s 32-bit monitoring clock wrapped: it aborts. Its checkpoint holds the same clock.', 'bad', t);
+  } else if ((m = L.match(/^qrsd bed (\d): alarmd's crash-loop breaker refused the checkpoint/))) {
+    log('Crash loop on bed ' + m[1] + ': alarmd refuses the checkpoint, and qrsd ' + m[1] + ' starts fresh from the live signal.', 'good', t);
+    back('qrsd:' + m[1]);
   } else if (/^beatnet: .*serving/.test(L) && procs['beatnet:0']) {
     log('beatnet is back. Beats waiting for a label get one now.', 'good', t);
     back('beatnet:0');
@@ -254,7 +265,7 @@ function onStatus(m) {
     const tr = tbody.querySelector('tr[data-key="' + key + '"]');
     if (!tr) continue;
     tr.querySelector('.pid').textContent = c.pid;
-    tr.querySelector('.rs').textContent = Math.max(0, c.starts - 1);
+    tr.querySelector('.rs').textContent = c.restarts != null ? c.restarts : Math.max(0, c.starts - 1);
     if (prev && prev.pid !== c.pid) delete downSince[key];   // a new pid: it is back
     if (!downSince[key]) markDown(key, false);
   }
@@ -277,6 +288,7 @@ function onCmd(m) {
     const sig = { segv: 'SIGSEGV', kill: 'SIGKILL', hang: 'a hang' }[m.mode];
     log('Someone sent ' + sig + ' to ' + (m.name === 'qrsd' ? 'qrsd ' + m.bed : m.name) + '.', 'cmd', m.at);
   } else if (m.cmd === 'probe') log('Someone re-ran the security probe.', 'cmd', m.at);
+  else if (m.cmd === 'recall') { log('Someone replayed a recall: ' + (RC[m.cls] ? RC[m.cls].title : m.cls) + (m.bed ? ', bed ' + m.bed : '') + '.', 'cmd', m.at); onRecall({ ...m, result: null }); }
   else if (m.cmd === 'record') log('Someone switched bed ' + m.bed + ' to MIT-BIH ' + m.name + recDesc(m.name) + '.', 'cmd', m.at);
   else if (m.cmd === 'noise' && m.mode === 2) { log('Someone pulled bed ' + m.bed + '\'s ECG lead.', 'cmd', m.at); leadBtn(m.bed, true); }
   else if (m.cmd === 'noise' && m.auto) { log('Bed ' + m.bed + '\'s lead is back on.', 'good', m.at); leadBtn(m.bed, false); }
@@ -292,7 +304,7 @@ function leadBtn(b, off) {
   if (off) btn._t = setTimeout(() => leadBtn(b, false), 9000);
 }
 function onAck(m) {
-  if (m.result === 'OK' || m.result === 'EOK') return;
+  if (m.result === 'OK' || m.result === 'EOK' || !m.id) return;   // id 0: the recall replay's own requests
   if ((m.cmd === 'record' || m.cmd === 'noise') && (m.result === 'ENOENT' || m.result === 'ESRCH'))
     log('Not changed: the ECG driver is restarting right now. Try again in a second.', 'bad');
   else log(m.result === 'ESRCH' ? 'Nothing to signal yet: SLM has just restarted it and the new one has not checked in with faultd. Try again in a second.'
@@ -349,7 +361,7 @@ function renderBed(o) {
   if (s) {
     $('.c-beats', el).textContent = s.beats_total.toLocaleString('en-US');
     $('.c-v', el).textContent = s.v_total.toLocaleString('en-US');
-    $('.c-res', el).textContent = Math.max(0, s.qrsd_starts - 1);
+    $('.c-res', el).textContent = s.restarts != null ? s.restarts : Math.max(0, s.qrsd_starts - 1);
     $('.c-lost', el).textContent = s.gaps;
     $('.c-slost', el).textContent = o.info ? o.info.lost : 0;
   }
@@ -461,8 +473,10 @@ function connect() {
     conEl.innerHTML = '';
     logEmpty();
     for (const e of d.console || []) consoleLine({ ...e, old: true });
+    if (d.recall) onRecall(d.recall);
+    if (d.gwDown) onGw({ up: false, at: d.gwDown });
     if (d.live) {
-      for (const c of d.cmds || []) onCmd(c);
+      for (const c of d.cmds || []) if (c.cmd !== 'recall') onCmd(c);
       for (const e of d.events || []) onEvent(e.b, e, e.at);
     }
   });
@@ -473,6 +487,8 @@ function connect() {
   });
   es.addEventListener('boot', () => { conEl.innerHTML = ''; });
   es.addEventListener('viewers', (ev) => viewers(JSON.parse(ev.data).n));
+  es.addEventListener('gw', (ev) => onGw(JSON.parse(ev.data)));
+  es.addEventListener('recall', (ev) => onRecall(JSON.parse(ev.data)));
   for (const t of ['ecg', 'snap', 'info', 'status', 'probe', 'hello', 'cmd', 'ack', 'console']) {
     es.addEventListener(t, (ev) => { if (mode === 'live' || t === 'console') handle(t, JSON.parse(ev.data)); });
   }
@@ -492,8 +508,116 @@ function applyState(d) {
 }
 connect();
 
+// ---------- gateway restarts ----------
+// gatewayd is the page's only way into QNX. While it restarts the beds go on inside QNX;
+// the page has no data until it is back.
+let gwDownAt = 0;
+function onGw(m) {
+  if (!m.up) {
+    gwDownAt = m.at || Date.now();
+    if (mode === 'live') { $('#chip-text').textContent = 'Network gateway restarting · beds still monitored in QNX'; $('#chip').dataset.state = 'gw'; }
+    document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn').forEach((b) => { b.disabled = true; });
+    log('gatewayd is gone, and this page with it. The beds are still monitored inside QNX.', 'bad');
+  } else {
+    gwDownAt = 0;
+    if (mode === 'live') { $('#chip-text').textContent = 'Live from QNX'; $('#chip').dataset.state = 'live'; }
+    setButtons();
+    markDown('gatewayd:0', false);
+    log('gatewayd is back after ' + (m.ms / 1000).toFixed(1) + ' s. The beds\' beats and alarms continue from where the page lost them.', 'good');
+  }
+}
+
+// ---------- recall replay ----------
+// what each card plants (see target/gatewayd/gatewayd.c and target/qrsd/qrsd.c, "PLANTED DEFECT")
+const RC = {
+  flood: { title: 'Network flood, memory exhaustion', lead: 'Z-0520-2019',
+    what: 'gatewayd keeps a 64 KB copy of every request it cannot parse and never frees it. The button sends 400 malformed requests: gatewayd runs out of its memory limit and crashes.' },
+  rollover: { title: '49.7-day clock rollover', lead: 'Z-0701-2016',
+    what: 'gatewayd counts uptime in 32-bit milliseconds, which wrap after 49.7 days, and an assert does not allow for it. The button sets the clock to 3 s before the wrap.' },
+  freeze: { title: 'Frozen process', lead: 'Z-1254-2021',
+    what: 'gatewayd\'s JSON parser loops forever on a \\u escape. The button sends one. faultd hears no heartbeat; the kernel says gatewayd is running, so faultd gives it 10 s, then kills it.' },
+  scribble: { title: 'Memory corruption, exploited network process', lead: 'Z-0258-2020',
+    what: 'A fault model for an exploit: 1,000 random 8-byte writes into everything gatewayd may write. Whatever breaks stays in gatewayd, which cannot write the ECG, the detectors or the alarm engine.' },
+  loop: { title: 'Crash loop from saved state', lead: 'Z-1783-2014',
+    what: 'A bed\'s detector (qrsd) keeps a 32-bit clock in the checkpoint it resumes from after a crash. The button sets it to 3 s before the wrap: qrsd aborts, resumes the same clock, aborts again.' },
+};
+const SHORT = {
+  'Z-0520-2019': 'GE Dash 4000', 'Z-0583-2019': 'GE B20', 'Z-0213-2009': 'GE Mobile Care Server / CIC Pro', 'Z-0280-2008': 'GE CIC Pro central station',
+  'Z-0809-2025': 'Spacelabs Xhibit telemetry receiver', 'Z-0701-2016': 'Mindray Panorama central station', 'Z-0918-2025': 'GE Portrait Core Services',
+  'Z-0363-2011': 'GE Transport Pro', 'Z-1254-2021': 'Mindray BeneVision DMS', 'Z-2760-2016': 'Invivo patient data system',
+  'Z-0258-2020': 'Dräger Infinity Acute Care System', 'Z-2878-2026': 'GE Portrait Core Services', 'Z-0213-2026': 'GE Carescape Central Station',
+  'Z-1783-2014': 'Philips IntelliVue Information Center iX',
+};
+let NUM = null, RECALLS = [];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+function recallCards() {
+  const grid = $('#rc-grid'); if (!grid || !RECALLS.length) return;
+  $('#rc-count').textContent = RECALLS.length;
+  grid.innerHTML = '';
+  for (const cls of Object.keys(RC)) {
+    const c = RC[cls], recs = RECALLS.filter((r) => r.class === cls);
+    const lead = recs.find((r) => r.number === c.lead) || recs[0];
+    const others = recs.filter((r) => r !== lead);
+    const card = document.createElement('article');
+    card.className = 'rc';
+    let h = '<h3>' + esc(c.title) + '</h3>';
+    if (lead) h += '<blockquote>“' + esc(lead.reason) + '”<cite>' + esc(SHORT[lead.number] || lead.firm) + ', ' + lead.date.slice(0, 4) +
+      ' · <a href="' + esc(lead.fda_url) + '" target="_blank" rel="noopener">FDA recall ' + esc(lead.number) + '</a></cite></blockquote>';
+    if (others.length) h += '<p class="also">Also: ' + others.map((r) => '<a href="' + esc(r.fda_url) + '" target="_blank" rel="noopener">' + esc(SHORT[r.number] || r.firm) + ' (' + r.date.slice(0, 4) + ')</a>').join(', ') + '</p>';
+    h += '<p class="what"><strong>Planted here:</strong> ' + esc(c.what) + '</p>';
+    const m = NUM && NUM.recalls && NUM.recalls.classes[cls];
+    if (m) {
+      const a = m.micro, b = m.mono;
+      h += '<div class="meas"><span>This station</span><b>' + f1(a.blind_bed_s) + ' bed-s blind' + (a.ann_missed ? ', ' + f1(a.ann_missed) + ' beats missed' : '') + '</b>' +
+        '<span>Same code, one process</span><b class="bad">' + f1(b.blind_bed_s) + ' bed-s blind' + (b.ann_missed ? ', ' + f1(b.ann_missed) + ' beats missed' : '') +
+        (b.station_restarts >= 1 ? ', station restarted' : b.station_restarts ? ', station restarted ' + f1(b.station_restarts) + ' times per run' : '') + '</b><span></span><span class="also">mean of ' + a.n + ' runs each, same defect, same machine</span></div>';
+    }
+    h += '<button class="btn rc-btn" data-cls="' + cls + '">Replay on QNX</button>';
+    card.innerHTML = h;
+    $('.rc-btn', card).addEventListener('click', (e) => post({ cmd: 'recall', cls }, e.currentTarget, 0));
+    grid.appendChild(card);
+  }
+  setButtons();
+  if (NUM && NUM.recalls) $('#rc-method').innerHTML = NUM.recalls.method_html || '';
+}
+fetch('/recalls.json').then((r) => r.json()).then((j) => { RECALLS = j.recalls; recallCards(); }).catch(() => {});
+let rcTimer = null;
+function onRecall(r) {
+  const el = $('#rc-live'); if (!el || !r) return;
+  el.hidden = false;
+  clearInterval(rcTimer);
+  const c = RC[r.cls] || { title: r.cls };
+  if (!r.result) {
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((r.at + r.ms - Date.now()) / 1000));
+      el.innerHTML = '<h3>Replaying: ' + esc(c.title) + (r.bed ? ', bed ' + r.bed : '') + '</h3><p>Watch the beds, the feed and the console. Result in ' + left + ' s, read from the alarm engine\'s own count of how long it heard nothing from each bed.</p>';
+      if (!left) clearInterval(rcTimer);
+    };
+    tick();
+    rcTimer = setInterval(tick, 1000);
+    return;
+  }
+  const x = r.result, beds = Object.entries(x.beds), sec = Math.round(r.ms / 1000);
+  const pre = x.pre || {};
+  let h = '<h3>Result: ' + esc(c.title) + (r.bed ? ', bed ' + r.bed : '') + '</h3>';
+  const clin = x.clinical_restarts;
+  h += '<p class="' + (clin ? '' : 'good') + '">' + (r.cls === 'loop'
+    ? 'Only bed ' + r.bed + '\'s detector went down. The other three beds and the alarm engine went on.'
+    : clin ? clin + ' restarts of clinical processes.' : 'The ECG driver, the four detectors, the classifier and the alarm engine went on: 0 restarts.') + '</p>';
+  h += '<table><tr><th>Bed</th><th>Beats, ' + sec + ' s before</th><th>Beats, ' + sec + ' s during</th><th>Detector restarts</th><th>Crash-loop breaker</th></tr>' +
+    beds.map(([b, v]) => '<tr><td>' + b + '</td><td>' + (pre[b] ? pre[b].beats : '-') + '</td><td>' + v.beats + '</td><td>' + v.qrsd_restarts + '</td><td>' + (v.breaker_trips ? 'tripped' : '-') + '</td></tr>').join('') + '</table>';
+  h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · this page without data: ' + f1(x.display_gap_s) + ' s</p>';
+  const m = NUM && NUM.recalls && NUM.recalls.classes[r.cls];
+  if (m) h += '<p>The same defect in the one-process build of the same code, measured with KVM: ' + (m.mono.station_restarts >= 1 ? 'the whole station restarts, ' : m.mono.station_restarts ? 'the whole station restarted ' + f1(m.mono.station_restarts) + ' times per run on average, ' : '') + '<b class="bad">' + f1(m.mono.blind_bed_s) + ' bed-s</b> without a working detector on average' + (m.mono.ann_missed ? ', ' + f1(m.mono.ann_missed) + ' beats missed' : '') + (m.mono.label_changed ? ', ' + f1(m.mono.label_changed) + ' beats labelled differently' : '') + '. This build: ' + f1(m.micro.blind_bed_s) + ' bed-s.</p>';
+  if (!x.live) h += '<p class="bad">QNX restarted during this replay.</p>';
+  el.innerHTML = h;
+}
+
 // ---------- evidence (every number comes from numbers.json) ----------
 fetch('/numbers.json').then((r) => r.json()).then((n) => {
+  NUM = n;
+  recallCards();
   if (n.probe && $('#probe-kill').textContent === '…') onProbe(n.probe);
   const ul = $('#evidence');
   for (const it of n.evidence) {

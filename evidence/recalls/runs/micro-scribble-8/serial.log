@@ -1,0 +1,65 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+overriding mask for controller 2, vector_base 0
+slog2_api: cannot connect to slogger2 server...errno=No such file or directory
+slm: [COMMAND] startup 'all'
+qh: slogger2 does not appear to be running.  Registration will be attempted when it is running.
+qh: Waiting for /dev/slog2
+slm: Component 'slog2': Mark active
+slm: Component 'pci-server': Mark active
+slm: Component 'pci-server-patchup': Mark active
+slm: Component 'devb': Mark active
+slm: Component 'root-fs': Mark active
+slm: Component 'random': Mark active
+slm: Component 'fsevmgr': Mark active
+slm: Component 'devc': Mark active
+slm: Component 'pipe': Mark active
+slm: Component 'devc-pty': Mark active
+slm: Component 'io-sock': Mark active
+slm: Component 'network-init': Mark active
+slm: Component 'console': Mark active
+slm: Component 'mqueue': Mark active
+slm: Component 'post_start': Mark active
+slm: Component 'sb-faultd': Mark active
+slm: Component 'sb-ecgd': Mark active
+slm: Component 'sb-alarmd': Mark active
+slm: Component 'sb-beatnet': Mark active
+slm: Component 'sb-qrsd1': Mark active
+slm: Component 'sb-qrsd2': Mark active
+slm: Component 'sb-qrsd3': Mark active
+slm: Component 'sb-qrsd4': Mark active
+slm: Component 'sb-gatewayd': Mark active
+slm: [START] Component 'slog2'
+slm: [WAITFOR] Component 'slog2'
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+Startup complete
+QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+faultd: serving steadybeat/fault
+
+To exit QEMU, type <ctrl>a x
+
+[?7h# Process count:20
+alarmd: start #1, serving steadybeat/alarm
+beatnet: 3717 parameters, serving steadybeat/beatnet
+ecgd: started, 4 beds, driver start #1
+gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17096 KB
+qrsd bed 1: fresh start at sample 47
+qrsd bed 2: fresh start at sample 48
+qrsd bed 3: fresh start at sample 49
+qrsd bed 4: fresh start at sample 50
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192526)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 745 ms)
+alarmd: bed 2 TACHY off
+gatewayd: scribble: 1000 random 8-byte writes over 656 KB in 7 writable mappings (seed 8)
+gatewayd: scribble done, still running
+slm: Component 'sb-gatewayd' (pid 192531) terminated by uncaught signal 11
+gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17096 KB
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192526)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 872 ms)
+alarmd: bed 2 V-TACH off
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 583 ms)
