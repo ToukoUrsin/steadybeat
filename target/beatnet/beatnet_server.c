@@ -16,6 +16,7 @@
 #include <sys/neutrino.h>
 
 #include "beatnet.h"
+#include "sbtrace.h"
 #include "steadybeat.h"
 
 static void *hello_thread(void *arg) {
@@ -34,8 +35,8 @@ int main(int argc, char **argv) {
         if (opt == 'p') prio = atoi(optarg);
     name_attach_t *att = name_attach(NULL, SB_NAME_BEATNET, 0);
     if (!att) { perror("name_attach"); return 1; }
-    struct sched_param sp = {.sched_priority = prio};
-    pthread_setschedparam(pthread_self(), SCHED_RR, &sp);
+    sb_sched(SCHED_RR, &prio);
+    sb_rt_proc(SB_RT_C_BEATNET, 0);
     pthread_t t;
     pthread_create(&t, NULL, hello_thread, NULL);
     printf("beatnet: %d parameters, serving %s\n", beatnet_nparams(), SB_NAME_BEATNET);

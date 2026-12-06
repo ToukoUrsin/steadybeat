@@ -32,6 +32,7 @@
 #include <sys/neutrino.h>
 #include <sys/stat.h>
 
+#include "sbtrace.h"
 #include "steadybeat.h"
 
 #define SHM_NAME    "/steadybeat-alarm"
@@ -137,6 +138,7 @@ static volatile sig_atomic_t g_hang;
 static void on_usr1(int sig) { (void)sig; g_hang = 1; }
 
 static void beat_rules(bed_t *b, const sb_beat_t *bt) {
+    sb_rt(SB_RT_AL_BEAT, (int)(b - g->bed) + 1, bt->id, bt->r);
     if (bt->rr > 0 && b->flat_last > 0 && bt->r - bt->rr <= b->flat_last) {
         /* this RR interval spans a lead-off stretch: it is not a heart rate. Start the average again */
         b->rr_n = 0;
@@ -357,8 +359,8 @@ int main(int argc, char **argv) {
     map_shm();
     name_attach_t *att = name_attach(NULL, SB_NAME_ALARM, 0);
     if (!att) { perror("name_attach"); return 1; }
-    struct sched_param sp = {.sched_priority = prio};
-    pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+    sb_sched(SCHED_FIFO, &prio);
+    sb_rt_proc(SB_RT_C_ALARMD, 0);
 
     /* restarted while detectors were running: give them a fresh watchdog window */
     uint64_t now = sb_now_ns();
@@ -371,6 +373,9 @@ int main(int argc, char **argv) {
     timer_t tid;
     timer_create(CLOCK_MONOTONIC, &ev, &tid);
     struct itimerspec its = {.it_value = {0, TICK_NS}, .it_interval = {0, TICK_NS}};
+#ifdef SB_RT_TRACE
+    uint64_t tick_set = sb_now_ns();   /* expiry k is due at tick_set + k * TICK_NS */
+#endif
     timer_settime(tid, 0, &its, NULL);
     printf("alarmd: start #%u, serving %s\n", g->alarmd_starts, SB_NAME_ALARM);
     fflush(stdout);
@@ -392,7 +397,14 @@ int main(int argc, char **argv) {
         if (rcvid == -1) continue;
         if (rcvid == 0) {
             if (msg.pulse.code == _PULSE_CODE_DISCONNECT) ConnectDetach(msg.pulse.scoid);
-            else if (msg.pulse.code == _PULSE_CODE_MINAVAIL) tick();
+            else if (msg.pulse.code == _PULSE_CODE_MINAVAIL) {
+#ifdef SB_RT_TRACE
+                uint64_t tn = sb_now_ns();
+                int64_t k = (int64_t)((tn - tick_set + TICK_NS / 2) / TICK_NS);
+                sb_rt_at(tn, SB_RT_AL_TICK, 0, (int64_t)(tick_set + (uint64_t)k * TICK_NS), k);
+#endif
+                tick();
+            }
             continue;
         }
         if (msg.h.type == _IO_CONNECT) { MsgReply(rcvid, EOK, NULL, 0); continue; }
@@ -400,10 +412,12 @@ int main(int argc, char **argv) {
         if (bed < 0 || bed >= SB_NBEDS) { MsgError(rcvid, EINVAL); continue; }
         switch (msg.h.type) {
         case SB_MSG_UPDATE: {
+            sb_rt(SB_RT_AL_RECV, bed + 1, msg.update.n, msg.update.nbeats);
             sb_update_reply_t ur = {.warp_ms = g->bed[bed].warp_ms};
             g->bed[bed].warp_ms = 0;
             MsgReply(rcvid, EOK, &ur, sizeof ur);   /* reply first: qrsd must not wait on rule evaluation */
             on_update(bed, &msg.update);
+            sb_rt(SB_RT_AL_DONE, bed + 1, msg.update.n, msg.update.nbeats);
             break;
         }
         case SB_MSG_WARP:

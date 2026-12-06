@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Build web/numbers.json: the only source of every number shown on the page, README and video.
-   make_numbers.py EVAL_DIR OUT.json [--counterfactual COMPARE.json] [--recalls SUMMARY.json RECALLS.json] CAMPAIGN.json [...]
+   make_numbers.py EVAL_DIR OUT.json [--counterfactual COMPARE.json] [--recalls SUMMARY.json RECALLS.json] [--realtime RT_SUMMARY.json] CAMPAIGN.json [...]
+   --realtime: tools/rt_summary.py output (evidence/realtime/summary.json); adds a "realtime" block
    --recalls: tools/recall_summary.py output and data/recalls.json (tools/fda_recalls.py); also writes
    web/recalls.json next to OUT.json, the FDA records the page quotes"""
 import json, os, sys, datetime
 ev, out, camps = sys.argv[1], sys.argv[2], sys.argv[3:]
-cfp = rsp = rdp = None
-while camps[:1] in (["--counterfactual"], ["--recalls"]):
+cfp = rsp = rdp = rtp = None
+while camps[:1] in (["--counterfactual"], ["--recalls"], ["--realtime"]):
     if camps[0] == "--counterfactual":
         cfp, camps = camps[1], camps[2:]
+    elif camps[0] == "--realtime":
+        rtp, camps = camps[1], camps[2:]
     else:
         rsp, rdp, camps = camps[1], camps[2], camps[3:]
 qa = json.load(open(f"{ev}/qrs-all.json"))["total"]
@@ -117,5 +120,29 @@ if rsp:
             "product": r.get("product_description", "")[:200], "reason": r["reason_for_recall"], "fda_url": r["fda_url"]} for r in rd["recalls"]]
     json.dump({"source": rd["source"], "fetched": rd["fetched"], "recalls": web},
               open(os.path.join(os.path.dirname(os.path.abspath(out)), "recalls.json"), "w"), indent=1)
+if rtp:
+    rt = json.load(open(rtp))
+    ms = lambda d: {k: (round(d[k] / 1000, 2) if k != "n" else d[k]) for k in ("n", "p50", "p99", "max") if k in d}
+    RTM = ("qrsd_wake_jitter", "qrsd_cycle", "cycle_response", "ecgd_tick_jitter", "alarmd_tick_jitter", "sample_to_rules", "beat_to_rules")
+    rows = {}
+    for key, row in rt["table"].items():
+        if row["phase"] != "fault":
+            continue
+        rows.setdefault(row["cls"], {})[row["build"]] = {
+            "runs": row["runs"], "injections": row.get("injections", 0), "hit_s": row.get("hit_s", 0),
+            "deadline_misses": row.get("deadline_misses", {}), **{m: ms(row["metrics"][m]) for m in RTM},
+            "median_run_p99": {m: round(row["median_run_p99"][m] / 1000, 2) for m in RTM if row.get("median_run_p99", {}).get(m) is not None}}
+    n["realtime"] = {
+        "units": "ms", "builds": rt["priorities"], "classes": rows, "headline": rt.get("headline", ""),
+        "method_html": rt.get("method_html", ""),
+    }
+    fp, ff = rows["freeze"]["prio"], rows["freeze"]["flat"]
+    miss = sum(sum(rows[c][b]["deadline_misses"].values()) for c in rows for b in rows[c])
+    cyc = sum(rows[c][b]["qrsd_cycle"]["n"] for c in rows for b in rows[c])
+    n["evidence"].insert(2, {"value": f"{fp['qrsd_cycle']['p99']:g} ms",
+        "html": f"p99 time for a beat detector's cycle while the network process spins at 100% CPU (the freeze fault, {fp['runs']} runs, {fp['qrsd_cycle']['n']:,} cycles), with Steadybeat's priorities: detectors SCHED_FIFO 25, gatewayd round-robin 10. "
+                f"The same build with every process at gatewayd's priority: <strong>{ff['qrsd_cycle']['p99']:.1f} ms</strong>; newest sample to the alarm rules p99 {fp['sample_to_rules']['p99']:.1f} vs {ff['sample_to_rules']['p99']:.1f} ms. "
+                f"{miss} of {cyc:,} cycles missed the 200 ms deadline in either build: with one runaway process, round-robin alone was enough here; the priorities make the timing {round(ff['qrsd_cycle']['p99'] / fp['qrsd_cycle']['p99'])}x tighter. "
+                "Timed by our own processes (CLOCK_MONOTONIC on QNX, KVM). <a href=\"https://github.com/ToukoUrsin/steadybeat/tree/main/evidence/realtime\" target=\"_blank\" rel=\"noopener\">evidence/realtime</a>"})
 json.dump(n, open(out, "w"), indent=1)
 print(json.dumps({k: n[k] for k in ("detector", "classifier", "campaign")}, indent=1))

@@ -48,6 +48,7 @@
 #include <unistd.h>
 #include <sys/neutrino.h>
 
+#include "sbtrace.h"
 #include "steadybeat.h"
 
 #define PORT 7070
@@ -320,6 +321,24 @@ static int jint(const char *line, const char *key, int def) {
     return p ? atoi(p) : def;
 }
 
+#ifdef SB_RT_TRACE
+/* measurement builds: send the real-time trace ring (target/common/sbtrace.h) to the client */
+static void rt_dump(long long from) {
+    sb_rt_ring_t *g = sb_rt_map();
+    uint64_t next = g ? __atomic_load_n(&g->next, __ATOMIC_ACQUIRE) : 0;
+    uint64_t i = next > SB_RT_N ? next - SB_RT_N : 0;
+    if (from > 0 && (uint64_t)from > i) i = (uint64_t)from;
+    for (; i < next; i++) {
+        const sb_rt_rec_t *r = &g->r[i % SB_RT_N];
+        uint32_t kind = __atomic_load_n(&r->kind, __ATOMIC_ACQUIRE);
+        if (!kind) continue;
+        outf("{\"t\":\"r\",\"v\":[%llu,%llu,%u,%d,%lld,%lld]}\n", (unsigned long long)i, (unsigned long long)r->t, kind,
+             r->bed, (long long)r->a, (long long)r->b);
+    }
+    outf("{\"t\":\"rt_end\",\"next\":%llu,\"size\":%d}\n", (unsigned long long)next, SB_RT_N);
+}
+#endif
+
 /* FAULT MODEL (recall replay, "cybersecurity vulnerability"): stands in for a memory-
    corruption exploit in the network code. The write primitive is injected; where the
    writes land is every byte this process may write (heap, stacks, globals, and in the
@@ -420,6 +439,14 @@ static void command(const char *line) {
         flush_out();
         scribble(n > 0 && n <= 4096 ? n : 64, (uint64_t)(unsigned)seed);
         return;
+#ifdef SB_RT_TRACE
+    } else if (strcmp(cmd, "rtmark") == 0) {
+        sb_rt(SB_RT_MARK, 0, jint(line, "v", 0), jint(line, "id", 0));
+        rc = EOK;
+    } else if (strcmp(cmd, "rt") == 0) {
+        rt_dump(jint(line, "from", 0));
+        rc = EOK;
+#endif
     } else {
         /* PLANTED DEFECT (recall replay, "network overload, memory exhaustion"): the error
            path keeps a 64 KB copy of each request it could not parse, for a diagnostics
@@ -446,6 +473,12 @@ int main(void) {
     struct sockaddr_in a = {.sin_family = AF_INET, .sin_port = htons(PORT), .sin_addr = {htonl(INADDR_ANY)}};
     if (bind(ls, (struct sockaddr *)&a, sizeof a) < 0 || listen(ls, 2) < 0) { perror("bind"); return 1; }
 
+#ifdef SB_RT_TRACE
+    /* mapped before the memory limit is measured, so the flood meets the same 16 MB of headroom */
+    sb_rt_map();
+    sb_rt(SB_RT_GW_START, 0, getpid(), 0);
+    sb_rt_proc(SB_RT_C_GATEWAYD, 0);
+#endif
 #ifndef SB_MONO
     /* memory limit: what it maps now plus the same headroom the one-process build gets */
     g_memcap = sb_limit_memory(SB_MEM_HEADROOM);

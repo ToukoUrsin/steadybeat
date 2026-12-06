@@ -15,3 +15,6 @@ Fault-injection campaigns (`tools/run_campaign.sh`): a fresh QNX boot in QEMU, a
 - `*/serial.log`: the full QNX console: every SLM restart (`slm: Component 'sb-...' terminated by uncaught signal N`) and every resume.
 
 These measure our own software. Nothing here is a performance measurement of QNX.
+
+## realtime/
+Pipeline timing under the freeze and flood faults, with Steadybeat's priorities and with every process at gatewayd's priority (`FLAT_PRIO=1`), traced by our own processes (`RT_TRACE=1`, `target/common/sbtrace.h`). 94 runs on QEMU/KVM; `tools/rt_summary.py` makes summary.json. See realtime/README.md.

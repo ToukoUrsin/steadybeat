@@ -2,12 +2,27 @@
 # Build the Steadybeat QNX 8.0 x86_64 QEMU image with mkqnximage.
 #   QNX_SDP=/path/to/qnx800 ECG_DIR=/path/to/sbe image/build.sh
 #   MONO=1 ...: the one-process build (stationd + faultd) into image/vm-mono
+#   RT_TRACE=1 ...: measurement build: every process writes timestamps to a shared-memory trace
+#     ring that gatewayd dumps on request (target/common/sbtrace.h, tools/rt_trial.py)
+#   FLAT_PRIO=1 ...: measurement build: no process sets its own priority; all run at the
+#     priority and policy SLM gives gatewayd (the "without priorities" side of evidence/realtime)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 : "${QNX_SDP:?set QNX_SDP to the qnx800 directory}"
 : "${ECG_DIR:?set ECG_DIR to the directory with the converted .sbe records}"
 source "$QNX_SDP/qnxsdp-env.sh" >/dev/null
-make -C "$here/.." qnx
+# measurement flags go to the QNX compiler; a change of flags rebuilds every QNX binary
+defs=""
+[ "${RT_TRACE:-0}" = 1 ] && defs="$defs -DSB_RT_TRACE"
+[ "${FLAT_PRIO:-0}" = 1 ] && defs="$defs -DSB_FLAT_PRIO"
+stamp="$here/../build/qnx/.defs"
+if [ "$(cat "$stamp" 2>/dev/null || true)" != "$defs" ]; then rm -rf "$here/../build/qnx"; fi
+if [ -n "$defs" ]; then
+  make -C "$here/.." qnx QNX_CC="qcc -Vgcc_ntox86_64$defs"
+else
+  make -C "$here/.." qnx
+fi
+mkdir -p "$here/../build/qnx" && echo "$defs" > "$stamp"
 bin="$here/../build/qnx"
 vm="$here/vm"
 if [ "${MONO:-0}" = 1 ]; then

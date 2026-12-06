@@ -35,6 +35,7 @@
 #include <sys/neutrino.h>
 
 #include "pipeline.h"
+#include "sbtrace.h"
 
 #define TICK_NS  200000000   /* 5 reads a second: each wakeup costs a context switch */
 #define FLAT_MIN SB_FS                /* 1 s without signal = lead off */
@@ -72,6 +73,7 @@ static void emit(void *ctx, const sb_beat_t *b) {
         out.nbeats--;
     }
     out.beats[out.nbeats++] = *b;
+    sb_rt(SB_RT_BEAT, g_bed, b->id, b->r);
 }
 
 static void track_flat(const int16_t *s, int n, int64_t idx) {
@@ -169,8 +171,8 @@ int main(int argc, char **argv) {
         fprintf(stderr, "usage: qrsd -b <1..%d> [-p prio]\n", SB_NBEDS);
         return 1;
     }
-    struct sched_param sp = {.sched_priority = prio};
-    pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+    sb_sched(SCHED_FIFO, &prio);
+    sb_rt_proc(SB_RT_C_QRSD, g_bed);
     signal(SIGUSR1, on_usr1);
 
     char path[32];
@@ -200,8 +202,15 @@ int main(int argc, char **argv) {
     struct timespec next;
     clock_gettime(CLOCK_MONOTONIC, &next);
     uint64_t last_update = 0;
+#ifdef SB_RT_TRACE
+    int64_t cycle = 0;
+    struct timespec due = next;
+#endif
     for (;;) {
         if (g_hang) for (;;) pause();   /* injected hang: alive but silent */
+#ifdef SB_RT_TRACE
+        sb_rt(SB_RT_QRS_WAKE, g_bed, (int64_t)due.tv_sec * 1000000000ll + due.tv_nsec, cycle++);
+#endif
 
         /* a record change on this bed starts a new generation: start over */
         /* (checked once a second, and at once when a read fails) */
@@ -252,13 +261,20 @@ int main(int argc, char **argv) {
 
         uint64_t t = sb_now_ns();
         if (out.nbeats > 0 || t - last_update > 250000000ull) {
+#ifdef SB_RT_TRACE
+            int nb = out.nbeats;
+#endif
             send_update();
             last_update = t;
+            sb_rt(SB_RT_QRS_DONE, g_bed, pl.ck.q.n, nb);
         }
         sb_hello("qrsd", g_bed);
 
         next.tv_nsec += TICK_NS;
         if (next.tv_nsec >= 1000000000) { next.tv_nsec -= 1000000000; next.tv_sec++; }
+#ifdef SB_RT_TRACE
+        due = next;
+#endif
         clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next, NULL);
     }
 }

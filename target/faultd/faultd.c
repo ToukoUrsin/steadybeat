@@ -22,6 +22,7 @@
 #include <sys/states.h>
 #include <time.h>
 
+#include "sbtrace.h"
 #include "steadybeat.h"
 
 static sb_comp_t g_comp[SB_MAX_COMPS];
@@ -161,6 +162,7 @@ static void watch_servers(void) {
                (int)(silent / 1000000ull), run >= 0 ? g_states : "unknown");
         fflush(stdout);
         handled[i] = c->pid;
+        sb_rt(SB_RT_WD_KILL, i, c->pid, (int64_t)(silent / 1000000ull));
         if (kill(c->pid, SIGKILL) == 0) { c->watchdog++; c->last_crash_ns = now; }
     }
 }
@@ -231,6 +233,7 @@ int main(void) {
     if (!att) { perror("name_attach"); return 1; }
     signal(SIGPIPE, SIG_IGN);
     hello("faultd", 0, getpid());
+    sb_rt_proc(SB_RT_C_FAULTD, 0);
     int self = ConnectAttach(0, 0, att->chid, _NTO_SIDE_CHANNEL, 0);
     struct sigevent ev;
     SIGEV_PULSE_INIT(&ev, self, SIGEV_PULSE_PRIO_INHERIT, _PULSE_CODE_MINAVAIL, 0);

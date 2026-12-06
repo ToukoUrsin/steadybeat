@@ -39,6 +39,7 @@ struct _iofunc_ocb;
 #include <sys/iofunc.h>
 
 #include "sbe.h"
+#include "sbtrace.h"
 #include "steadybeat.h"
 
 #define SHM_NAME  "/steadybeat-ecg"
@@ -298,8 +299,19 @@ static int io_devctl(resmgr_context_t *ctp, io_devctl_t *msg, iofunc_ocb_t *ocb)
     return _RESMGR_PTR(ctp, &msg->o, sizeof msg->o + nbytes);
 }
 
+#ifdef SB_RT_TRACE
+static uint64_t g_tick_set_ns;   /* when the acquisition timer was armed: expiry k is due at this + k * TICK_NS */
+#endif
+
 static int tick_handler(message_context_t *ctp, int code, unsigned flags, void *handle) {
     (void)ctp; (void)code; (void)flags; (void)handle;
+#ifdef SB_RT_TRACE
+    {
+        uint64_t now = sb_now_ns();
+        int64_t k = (int64_t)((now - g_tick_set_ns + TICK_NS / 2) / TICK_NS);
+        sb_rt_at(now, SB_RT_ECG_TICK, 0, (int64_t)(g_tick_set_ns + (uint64_t)k * TICK_NS), k);
+    }
+#endif
     acquire();
     sb_hello("ecgd", 0);
     return 0;
@@ -336,10 +348,11 @@ int main(int argc, char **argv) {
             return 1;
         }
     }
-    struct sched_param sp = {.sched_priority = prio};
-    pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+    sb_sched(SCHED_FIFO, &prio);
+    sb_rt_proc(SB_RT_C_ECGD, 0);
 
     map_shm();
+    sb_rt(SB_RT_T0, 0, (int64_t)g_shm->t0_ns, 0);
     int restarted = g_shm->driver_starts > 1;
     for (int i = 0; i < SB_NBEDS; i++) {
         /* after a restart, keep whatever each bed was playing */
@@ -387,6 +400,9 @@ int main(int argc, char **argv) {
     timer_t tid;
     timer_create(CLOCK_MONOTONIC, &ev, &tid);
     struct itimerspec its = {.it_value = {0, TICK_NS}, .it_interval = {0, TICK_NS}};
+#ifdef SB_RT_TRACE
+    g_tick_set_ns = sb_now_ns();
+#endif
     timer_settime(tid, 0, &its, NULL);
 
     acquire();
