@@ -393,6 +393,7 @@
     if (call && v.right.groups.some((g) => g.beds.size >= 3 && g.t <= cur)) call = 'Whole station restarted';
     const nb = (n) => n + (n === 1 ? ' beat' : ' beats') + ' missed or relabelled';
     let lt = '', lc = '';
+    if (call && v.quiet && sr && sr.bad > 0) call += ' · ' + nb(sr.bad);
     if (call) { const ok = sl && sl.det === 4; lt = ok ? 'Every bed still monitored' : sl ? sl.det + ' of 4 detectors running' : ''; lc = ok ? 'good' : 'bad'; }
     else if (v.quiet && sr && sr.bad > 0) {
       call = nb(sr.bad);

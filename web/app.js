@@ -766,7 +766,7 @@ function onRecall(r) {
   if (!r.result) {
     const tick = () => {
       const left = Math.max(0, Math.ceil((r.at + r.ms - Date.now()) / 1000));
-      el.innerHTML = '<h3>Replaying: ' + esc(c.title) + (r.bed ? ', bed ' + r.bed : '') + '</h3><p>Watch the beds, the feed and the console. Result in ' + left + ' s, read from the alarm engine\'s own count of how long it heard nothing from each bed.</p>';
+      el.innerHTML = '<h3>Replaying: ' + esc(c.title) + (r.bed ? ', bed ' + r.bed : '') + '</h3><p>Watch the beds, the feed and the console. Result in ' + left + ' s: each bed\'s beats before and during, and every restart, from QNX\'s own counters.</p>';
       if (!left) clearInterval(rcTimer);
     };
     tick();
@@ -787,7 +787,7 @@ function onRecall(r) {
   h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · longest pause in data reaching this page: <b>' + f1(x.display_gap_s) + ' s</b>' +
     (m ? ' (measured with KVM: this build ' + f1(m.micro.display_gap_s) + ' s, one process ' + f1(m.mono.display_gap_s) + ' s; the beds inside QNX are monitored either way)' : '') + '</p>';
   if (x.dropped_msgs) h += '<p class="bad">' + x.dropped_msgs + ' messages from the corrupted gatewayd failed the page server\'s checks and were dropped.</p>';
-  if (m) h += '<p>The same defect in the one-process build of the same code, measured with KVM: ' + (m.mono.station_restarts >= 1 ? 'the whole station restarts, ' : m.mono.station_restarts ? 'the whole station restarted ' + f1(m.mono.station_restarts) + ' times per run on average, ' : '') + '<b class="bad">' + f1(m.mono.blind_bed_s) + ' bed-s</b> without a working detector on average' + (m.mono.ann_missed ? ', ' + f1(m.mono.ann_missed) + ' beats missed' : '') + (m.mono.label_changed ? ', ' + f1(m.mono.label_changed) + ' beats labelled differently' : '') + '. This build: ' + f1(m.micro.blind_bed_s) + ' bed-s.</p>';
+  if (m) h += '<p>The same defect in the one-process build of the same code, measured with KVM: ' + (m.mono.station_restarts >= 1 ? 'the whole station restarts, ' : m.mono.station_restarts ? 'the whole station restarted ' + f1(m.mono.station_restarts) + ' times per run on average, ' : '') + '<b class="bad">' + f1(m.mono.blind_bed_s) + ' bed-s</b> without a working detector on average' + (m.mono.ann_missed ? ', ' + f1(m.mono.ann_missed) + ' beats missed' : '') + (m.mono.label_changed ? ', ' + f1(m.mono.label_changed) + ' beats labelled differently' : '') + '. This build, measured the same way with KVM: ' + f1(m.micro.blind_bed_s) + ' bed-s.</p>';
   if (!x.live) h += '<p class="bad">QNX restarted during this replay.</p>';
   el.innerHTML = h;
 }
