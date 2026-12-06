@@ -69,6 +69,7 @@ enum {
     SB_MSG_CRASH,                        /* gatewayd/alarmd -> faultd */
     SB_MSG_STATUS,                       /* gatewayd -> faultd */
     SB_MSG_ECGCTL,                       /* gatewayd -> faultd -> ecgd (record / lead-off) */
+    SB_MSG_WARP,                         /* faultd -> alarmd: advance a bed's monitoring clock (recall replay) */
 };
 
 typedef struct { uint16_t type; uint16_t bed; uint32_t pad; } sb_hdr_t;
@@ -86,7 +87,7 @@ typedef struct {
     beatfeat_t bf;            /* classifier feature state (template, RR history) */
     int64_t    last_r;        /* R index of the last classified beat (-1 if none) */
     int32_t    npending;      /* detected but not yet classified beats */
-    int32_t    pad;
+    uint32_t   mon_ms;        /* monitoring time in ms, 32 bits: wraps after 2^32 ms = 49.7 days (qrsd) */
     int64_t    pending_r[SB_PENDING_MAX];
     int32_t    pending_sb[SB_PENDING_MAX];
 } sb_checkpoint_t;
@@ -116,8 +117,13 @@ typedef struct {
     sb_beat_t beats[SB_UPDATE_BEATS];
     sb_checkpoint_t ck;      /* state after the beats above */
 } sb_update_t;
+/* alarmd's reply to an update: warp_ms > 0 asks qrsd to set its 32-bit monitoring clock to
+   warp_ms before it wraps (recall replay: a counter rollover after 49.7 days, without waiting 49.7 days) */
+typedef struct { uint32_t warp_ms; uint32_t pad; } sb_update_reply_t;
 typedef struct { sb_hdr_t h; } sb_resume_t;
-typedef struct { int32_t ok; uint32_t qrsd_starts; uint32_t resumed; int32_t pad; sb_checkpoint_t ck; } sb_resume_reply_t;
+/* refused: alarmd's crash-loop breaker withheld the checkpoint (ck still carries next_beat_id) */
+typedef struct { int32_t ok; uint32_t qrsd_starts; uint32_t resumed; int32_t refused; sb_checkpoint_t ck; } sb_resume_reply_t;
+typedef struct { sb_hdr_t h; uint32_t warp_ms; uint32_t pad; } sb_warp_t;
 
 /* alarms */
 enum {
@@ -161,6 +167,9 @@ typedef struct {
     int32_t   max_latency_ms;
     uint64_t  t0_ns;
     int64_t   det_start;       /* first sample the current detector run started from */
+    int64_t   blind_ms;        /* total time alarmd got no update for this bed for more than 0.5 s (incl. an open gap) */
+    uint32_t  breaker_trips;   /* checkpoints refused by the crash-loop breaker */
+    uint32_t  max_gap_ms;      /* longest time between two updates from this bed's detector */
     sb_beat_t beats[SB_SNAP_BEATS];
     sb_event_t events[SB_SNAP_EVENTS];
 } sb_snapshot_reply_t;
@@ -168,8 +177,8 @@ typedef struct {
 /* faultd */
 #define SB_COMP_NAME 16
 typedef struct { sb_hdr_t h; char name[SB_COMP_NAME]; int32_t pid; int32_t pad; } sb_hello_t;
-enum { SB_CRASH_SEGV = 0, SB_CRASH_KILL = 1, SB_CRASH_HANG = 2, SB_CRASH_WATCHDOG = 3 };
-static const char *const SB_CRASH_NAME[] = {"segv", "kill", "hang", "watchdog"};
+enum { SB_CRASH_SEGV = 0, SB_CRASH_KILL = 1, SB_CRASH_HANG = 2, SB_CRASH_WATCHDOG = 3, SB_CRASH_WARP = 4 };
+static const char *const SB_CRASH_NAME[] = {"segv", "kill", "hang", "watchdog", "warp"};
 typedef struct { sb_hdr_t h; char name[SB_COMP_NAME]; int32_t mode; int32_t pad; } sb_crash_t;   /* h.bed: 1..4 or 0 */
 typedef struct { int32_t ok; int32_t pid; } sb_crash_reply_t;
 enum { SB_ECG_NOISE = 0, SB_ECG_RECORD = 1 };
@@ -194,7 +203,14 @@ typedef struct { int32_t n; int32_t pad; uint64_t now_ns; sb_comp_t comp[SB_MAX_
 /* client side helpers (sbclient.c) */
 int  sb_connect(const char *name, int *coid);               /* (re)connect if *coid < 0 */
 int  sb_send(const char *name, int *coid, const void *msg, int len, void *reply, int rlen);
-void sb_hello(const char *comp, int bed);                    /* rate-limited to 1/s */
+void sb_hello(const char *comp, int bed);                    /* rate-limited to 1/s per component */
+#ifdef __QNX__
+#include <sys/procfs.h>
+int  sb_maps(procfs_mapinfo **out);                          /* this process's mappings (malloc'd) */
+void sb_maps_keep(void);                                     /* keep /proc/self/as open across a privilege drop */
+uint64_t sb_limit_memory(uint64_t headroom);                 /* RLIMIT_AS = mapped now + headroom */
+#endif
+#define SB_MEM_HEADROOM (16u << 20)   /* the same 16 MB above the steady footprint in both builds */
 
 static inline uint64_t sb_now_ns(void) {
     struct timespec ts;

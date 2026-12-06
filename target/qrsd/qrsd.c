@@ -14,6 +14,13 @@
  *
  * SIGUSR1 makes it hang (fault injection): it stops reading and reporting, and the
  * alarmd watchdog has to notice.
+ *
+ * PLANTED DEFECT (recall replay, "reboot cycle"): the checkpoint carries a 32-bit
+ * millisecond monitoring clock, and qrsd asserts that it never goes backwards. After
+ * 2^32 ms (49.7 days) it wraps, the assert aborts, and every restart resumes from the
+ * checkpoint taken just before the wrap and aborts again. Process isolation keeps this
+ * to one bed; only alarmd's crash-loop breaker (3 resumes from the same point) ends it.
+ * The clock is advanced to near the wrap on request (alarmd's update reply).
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -81,6 +88,7 @@ static void track_flat(const int16_t *s, int n, int64_t idx) {
 }
 
 static void send_update(void) {
+    sb_update_reply_t rep = {0};
     out.h.type = SB_MSG_UPDATE;
     out.h.bed = g_bed;
     out.pid = getpid();
@@ -93,7 +101,13 @@ static void send_update(void) {
     out.resumed = g_resumed;
     pl.ck.valid = 1;
     out.ck = pl.ck;
-    if (sb_send(SB_NAME_ALARM, &g_alarm, &out, sizeof out, NULL, 0) >= 0) out.nbeats = 0;
+    if (sb_send(SB_NAME_ALARM, &g_alarm, &out, sizeof out, &rep, sizeof rep) >= 0) out.nbeats = 0;
+    if (rep.warp_ms) {
+        pl.ck.mon_ms = 0xffffffffu - rep.warp_ms;
+        printf("qrsd bed %d: monitoring clock set to %u ms, %u ms before it wraps (49.7 days)\n", g_bed,
+               pl.ck.mon_ms, rep.warp_ms);
+        fflush(stdout);
+    }
 }
 
 static int open_ecg(const char *path) {
@@ -113,6 +127,11 @@ static int resume(int fd, const sb_ecg_info_t *info) {
     if (!ok) return 0;
     g_starts = rep.qrsd_starts;
     g_resumed = rep.resumed;
+    if (rep.refused) {   /* the breaker withheld a checkpoint we kept crashing from: start fresh, keep numbering */
+        g_next_id = rep.ck.next_beat_id;
+        printf("qrsd bed %d: alarmd's crash-loop breaker refused the checkpoint, starting fresh\n", g_bed);
+        return 0;
+    }
     if (!rep.ok || !rep.ck.valid || rep.ck.gen != info->gen) return 0;
     if (g_noresume) { g_next_id = rep.ck.next_beat_id; return 0; }
     /* we need the raw samples of the pending beats (classification windows) again */
@@ -215,6 +234,16 @@ int main(int argc, char **argv) {
             if (got == 0) break;
             track_flat(buf, (int)(got / 2), pl.ck.q.n);
             pl_feed(&pl, buf, (int)(got / 2));
+            /* monitoring clock: ms of signal processed (fractions carried in the sample count) */
+            int64_t n1 = pl.ck.q.n, n0 = n1 - got / 2;
+            uint32_t before = pl.ck.mon_ms;
+            pl.ck.mon_ms += (uint32_t)(n1 * 1000 / SB_FS - n0 * 1000 / SB_FS);
+            /* PLANTED DEFECT (see the top of this file): "time never goes backwards" */
+            if (pl.ck.mon_ms < before) {
+                printf("qrsd bed %d: monitoring clock went backwards (%u -> %u): abort\n", g_bed, before, pl.ck.mon_ms);
+                fflush(stdout);
+                abort();
+            }
         } while (got == (ssize_t)sizeof buf);
         pl_classify_pending(&pl, 0);   /* retries beats waiting for beatnet */
 

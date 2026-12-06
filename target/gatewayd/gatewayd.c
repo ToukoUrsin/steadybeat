@@ -14,6 +14,21 @@
  * procnto ability, locked. It cannot signal or write to any other component; it
  * can only ask faultd. The probe proves that at run time: it tries to kill alarmd
  * and to open /dev/ecg/1 for writing, and reports the errors it gets back.
+ *
+ * Recall replay. This file carries three PLANTED DEFECTS and one fault model, each the
+ * failure class of real FDA recalls of central stations (data/recalls.json). They are
+ * here on purpose, to measure what one bug in the network process costs the patients
+ * when it runs in its own process (this build) or in one process with everything else
+ * (stationd, the same code built as threads):
+ *   - leak: every request it cannot parse leaks 64 KB, and the allocation is not
+ *     checked. A flood of bad requests runs it into its memory limit (RLIMIT_AS, the
+ *     same 16 MB of headroom in both builds) and it crashes
+ *   - rollover: a 32-bit millisecond uptime clock wraps after 49.7 days, and an assert
+ *     that time never goes backwards aborts ({"cmd":"warp"} moves the clock near the wrap)
+ *   - freeze: the JSON reader loops forever on a \u escape
+ *   - scribble (fault model, not a bug in the parser): {"cmd":"scribble","n":N,"seed":S}
+ *     does N random 8-byte writes into the memory this process can write, the way a
+ *     memory-corruption exploit would
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -25,6 +40,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/procmgr.h>
 #include <sys/socket.h>
 #include <sys/utsname.h>
@@ -46,6 +62,13 @@ static int64_t g_since_beat[SB_NBEDS], g_since_event[SB_NBEDS];
 static char g_out[65536];
 static int g_outn;
 static int g_ability_rc = -1, g_uid_rc = -1;
+static uint64_t g_memcap;
+static uint32_t g_warp_ms, g_up_last;
+static long g_leaked;
+#define DIAG_KEEP (64 * 1024)
+
+/* 32-bit millisecond uptime clock (wraps after 2^32 ms = 49.7 days) */
+static uint32_t uptime_ms32(void) { return (uint32_t)(sb_now_ns() / 1000000ull) + g_warp_ms; }
 
 static void flush_out(void) {
     if (g_client < 0 || g_outn == 0) { g_outn = 0; return; }
@@ -108,7 +131,13 @@ static void probe(void) {
     if (status(&st) >= 0)
         for (int i = 0; i < st.n; i++)
             if (strncmp(st.comp[i].name, "alarmd", SB_COMP_NAME) == 0) target = st.comp[i].pid;
+#ifdef SB_MONO
+    /* one process: alarmd is this process, so the kill would be suicide. Not attempted */
+    int kill_err = target > 0 ? EOK : ESRCH;
+    target = -target;
+#else
     int kill_err = target > 0 ? (kill(target, SIGKILL) == 0 ? 0 : errno) : ESRCH;
+#endif
     /* 2. try to open the ECG device for writing (would allow changing a patient's signal) */
     int fd = open("/dev/ecg/1", O_RDWR);
     int open_err = fd >= 0 ? 0 : errno;
@@ -119,14 +148,28 @@ static void probe(void) {
     int fork_err = ch < 0 ? errno : 0;
     if (ch == 0) _exit(0);
     if (ch > 0) waitpid(ch, NULL, 0);
-    outf("{\"t\":\"probe\",\"uid\":%d,\"setuid\":%d,\"abilities_dropped\":%d,"
+    /* 4. what memory could a bug in this process write to? (all of it, and how much is shared
+       with other processes: in the one-process build that is the patients' data) */
+    uint64_t wr = 0, wr_shared = 0;
+    procfs_mapinfo *m;
+    int k = sb_maps(&m);
+    for (int i = 0; i < k; i++)
+        if ((m[i].flags & PROT_WRITE) && !(m[i].flags & MAP_PHYS)) {
+            wr += m[i].size;
+            if ((m[i].flags & MAP_TYPE) == MAP_SHARED) wr_shared += m[i].size;
+        }
+    if (k > 0) free(m);
+    outf("{\"t\":\"probe\",\"writable_kb\":%llu,\"writable_shared_kb\":%llu,\"uid\":%d,\"setuid\":%d,\"abilities_dropped\":%d,"
          "\"kill\":{\"target\":\"alarmd\",\"pid\":%d,\"result\":\"%s\"},"
          "\"open\":{\"path\":\"/dev/ecg/1\",\"mode\":\"O_RDWR\",\"result\":\"%s\"},\"fork\":{\"result\":\"%s\"}}\n",
+         (unsigned long long)(wr >> 10), (unsigned long long)(wr_shared >> 10),
          (int)getuid(), g_uid_rc == 0, g_ability_rc == 0, target, errname(kill_err), errname(open_err), errname(fork_err));
     struct utsname u;
     if (uname(&u) != 0) strcpy(u.sysname, "?"), strcpy(u.release, "?"), strcpy(u.machine, "?");
-    printf("gatewayd: probe on %s %s %s as uid %d: kill(alarmd pid %d)=%s open(/dev/ecg/1,O_RDWR)=%s fork()=%s\n",
-           u.sysname, u.release, u.machine, (int)getuid(), target, errname(kill_err), errname(open_err), errname(fork_err));
+    printf("gatewayd: probe on %s %s %s as uid %d: kill(alarmd pid %d)=%s open(/dev/ecg/1,O_RDWR)=%s fork()=%s, "
+           "writable %llu KB (shared %llu KB)\n",
+           u.sysname, u.release, u.machine, (int)getuid(), target, errname(kill_err), errname(open_err), errname(fork_err),
+           (unsigned long long)(wr >> 10), (unsigned long long)(wr_shared >> 10));
     fflush(stdout);
 }
 
@@ -194,11 +237,13 @@ static void send_snaps(void) {
         }
         outf("{\"t\":\"snap\",\"b\":%d,\"ok\":1,\"hr\":%d,\"active\":%u,\"beats_total\":%lld,\"v_total\":%lld,"
              "\"n\":%lld,\"raised\":%lld,\"on_time\":%lld,\"max_latency_ms\":%d,\"unclassified\":%lld,"
-             "\"gaps\":%lld,\"dups\":%lld,\"alarmd_starts\":%u,\"qrsd_starts\":%u,\"resumed\":%u,\"det_start\":%lld,\"beats\":[",
+             "\"gaps\":%lld,\"dups\":%lld,\"alarmd_starts\":%u,\"qrsd_starts\":%u,\"resumed\":%u,\"det_start\":%lld,"
+             "\"blind_ms\":%lld,\"max_gap_ms\":%u,\"breaker_trips\":%u,\"beats\":[",
              b + 1, r.hr, r.active, (long long)r.beats_total, (long long)r.v_total, (long long)r.detector_n,
              (long long)r.alarms_raised, (long long)r.alarms_on_time, r.max_latency_ms,
              (long long)r.beats_unclassified, (long long)r.id_gaps, (long long)r.id_dups,
-             r.alarmd_starts, r.qrsd_starts, r.resumed, (long long)r.det_start);
+             r.alarmd_starts, r.qrsd_starts, r.resumed, (long long)r.det_start,
+             (long long)r.blind_ms, r.max_gap_ms, r.breaker_trips);
         for (int i = 0; i < r.nbeats; i++) {
             const sb_beat_t *bt = &r.beats[i];
             outf("%s[%lld,%lld,\"%c\",%d]", i ? "," : "", (long long)bt->id, (long long)bt->r, bt->cls, bt->searchback);
@@ -232,13 +277,56 @@ static int jstr(const char *line, const char *key, char *out, int n) {
     const char *p = jfind(line, key);
     if (!p || *p++ != '"') return 0;
     int i = 0;
-    while (*p && *p != '"' && i < n - 1) out[i++] = *p++;
+    while (*p && *p != '"' && i < n - 1) {
+        if (*p == '\\') {
+            /* PLANTED DEFECT (recall replay, "freeze"): a \uXXXX escape is meant to be
+               skipped, but p is never advanced, so this loops forever */
+            if (p[1] == 'u') continue;
+            p++;
+            if (!*p) break;
+        }
+        out[i++] = *p++;
+    }
     out[i] = 0;
     return 1;
 }
 static int jint(const char *line, const char *key, int def) {
     const char *p = jfind(line, key);
     return p ? atoi(p) : def;
+}
+
+/* FAULT MODEL (recall replay, "cybersecurity vulnerability"): stands in for a memory-
+   corruption exploit in the network code. The write primitive is injected; where the
+   writes land is every byte this process may write (heap, stacks, globals, and in the
+   one-process build also the other components' memory and the shared patient data). */
+static void scribble(int n, uint64_t seed) {
+    procfs_mapinfo *m;
+    int k = sb_maps(&m);
+    if (k < 0) return;
+    uint64_t total = 0;
+    int nw = 0;
+    for (int i = 0; i < k; i++)
+        if ((m[i].flags & PROT_WRITE) && !(m[i].flags & MAP_PHYS)) total += m[i].size, nw++;
+    printf("gatewayd: scribble: %d random 8-byte writes over %llu KB in %d writable mappings (seed %llu)\n", n,
+           (unsigned long long)(total >> 10), nw, (unsigned long long)seed);
+    fflush(stdout);
+    uint64_t s = seed * 0x9e3779b97f4a7c15ull + 1;
+    for (int w = 0; w < n && total; w++) {
+        uint64_t z;
+        z = (s += 0x9e3779b97f4a7c15ull); z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ull; z = (z ^ (z >> 27)) * 0x94d049bb133111ebull;
+        uint64_t off = (z ^ (z >> 31)) % total;
+        z = (s += 0x9e3779b97f4a7c15ull); z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ull; z = (z ^ (z >> 27)) * 0x94d049bb133111ebull;
+        uint64_t val = z ^ (z >> 31);
+        for (int i = 0; i < k; i++) {
+            if (!(m[i].flags & PROT_WRITE) || (m[i].flags & MAP_PHYS)) continue;
+            if (off >= m[i].size) { off -= m[i].size; continue; }
+            *(volatile uint64_t *)(uintptr_t)((m[i].vaddr + off) & ~7ull) = val;
+            break;
+        }
+    }
+    free(m);
+    printf("gatewayd: scribble done, still running\n");
+    fflush(stdout);
 }
 
 static void command(const char *line) {
@@ -272,6 +360,53 @@ static void command(const char *line) {
     } else if (strcmp(cmd, "status") == 0) {
         send_status();
         rc = EOK;
+    } else if (strcmp(cmd, "since") == 0) {
+        /* a client that reconnects continues where it stopped */
+        if (bed >= 1 && bed <= SB_NBEDS) {
+            g_since_beat[bed - 1] = jint(line, "beat", -1);
+            g_since_event[bed - 1] = jint(line, "event", -1);
+            rc = EOK;
+        }
+    } else if (strcmp(cmd, "warp") == 0) {
+        int ms = jint(line, "ms", 3000);
+        if (ms < 100) ms = 100;
+        jstr(line, "name", name, sizeof name);
+        if (strcmp(name, "gatewayd") == 0) {
+            g_warp_ms = (uint32_t)(0xffffffffu - (uint32_t)ms - (uint32_t)(sb_now_ns() / 1000000ull));
+            printf("gatewayd: uptime clock set to %u ms, %d ms before it wraps (49.7 days)\n", uptime_ms32(), ms);
+            fflush(stdout);
+            rc = EOK;
+        } else if (strcmp(name, "qrsd") == 0) {
+            sb_crash_t m;
+            memset(&m, 0, sizeof m);
+            m.h.type = SB_MSG_CRASH;
+            m.h.bed = bed;
+            memcpy(m.name, "qrsd", 5);
+            m.mode = SB_CRASH_WARP;
+            m.pad = ms;
+            sb_crash_reply_t rep;
+            rc = sb_send(SB_NAME_FAULT, &g_fault, &m, sizeof m, &rep, sizeof rep) >= 0 ? (rep.ok ? EOK : -rep.pid) : errno;
+        }
+    } else if (strcmp(cmd, "scribble") == 0) {
+        int n = jint(line, "n", 64);
+        int seed = jint(line, "seed", 1);
+        int id = jint(line, "id", 0);
+        outf("{\"t\":\"ack\",\"id\":%d,\"cmd\":\"scribble\",\"result\":\"OK\"}\n", id);
+        flush_out();
+        scribble(n > 0 && n <= 4096 ? n : 64, (uint64_t)(unsigned)seed);
+        return;
+    } else {
+        /* PLANTED DEFECT (recall replay, "network overload, memory exhaustion"): the error
+           path keeps a 64 KB copy of each request it could not parse, for a diagnostics
+           dump that never happens. It is never freed, and the allocation is not checked. */
+        char *keep = malloc(DIAG_KEEP);
+        memset(keep, 0, DIAG_KEEP);
+        strncpy(keep, line, DIAG_KEEP - 1);
+        if (++g_leaked % 64 == 0) {
+            printf("gatewayd: %ld bad requests kept (%ld KB, limit %llu KB)\n", g_leaked, g_leaked * (DIAG_KEEP / 1024),
+                   (unsigned long long)(g_memcap >> 10));
+            fflush(stdout);
+        }
     }
     int id = jint(line, "id", 0);
     outf("{\"t\":\"ack\",\"id\":%d,\"cmd\":\"%s\",\"result\":\"%s\"}\n", id, cmd, errname(rc));
@@ -286,6 +421,10 @@ int main(void) {
     struct sockaddr_in a = {.sin_family = AF_INET, .sin_port = htons(PORT), .sin_addr = {htonl(INADDR_ANY)}};
     if (bind(ls, (struct sockaddr *)&a, sizeof a) < 0 || listen(ls, 2) < 0) { perror("bind"); return 1; }
 
+#ifndef SB_MONO
+    /* memory limit: what it maps now plus the same headroom the one-process build gets */
+    g_memcap = sb_limit_memory(SB_MEM_HEADROOM);
+    sb_maps_keep();
     /* least privilege: unprivileged user, every ability denied and locked */
     if (getuid() == 0) {
         g_uid_rc = (setgid(UID_GATEWAY) == 0 && setuid(UID_GATEWAY) == 0) ? 0 : errno;
@@ -294,8 +433,12 @@ int main(void) {
     }
     g_ability_rc = procmgr_ability(0, PROCMGR_ADN_ROOT | PROCMGR_ADN_NONROOT | PROCMGR_AOP_DENY |
                                           PROCMGR_AOP_LOCK | PROCMGR_AID_EOL);
-    printf("gatewayd: listening on %d, uid %d, abilities %s\n", PORT, (int)getuid(),
-           g_ability_rc == 0 ? "dropped" : strerror(g_ability_rc));
+#else
+    /* one process: uid, abilities and the memory limit belong to the whole station (stationd) */
+    g_uid_rc = g_ability_rc = EPERM;
+#endif
+    printf("gatewayd: listening on %d, uid %d, abilities %s, memory limit %llu KB\n", PORT, (int)getuid(),
+           g_ability_rc == 0 ? "dropped" : "kept (one process)", (unsigned long long)(g_memcap >> 10));
     fflush(stdout);
 
     char in[2048];
@@ -342,6 +485,15 @@ int main(void) {
                 if (inn >= (int)sizeof in - 1) inn = 0;
             }
         }
+        /* PLANTED DEFECT (recall replay, "restarts after 49 days"): the uptime clock is 32 bits
+           of milliseconds and wraps after 49.7 days; this assert does not allow for that */
+        uint32_t up = uptime_ms32();
+        if (up < g_up_last) {
+            printf("gatewayd: uptime clock went backwards (%u -> %u): abort\n", g_up_last, up);
+            fflush(stdout);
+            abort();
+        }
+        g_up_last = up;
         if (g_client < 0) { sb_hello("gatewayd", 0); continue; }
         send_ecg();
         uint64_t now = sb_now_ns();

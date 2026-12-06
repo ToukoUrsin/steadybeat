@@ -26,6 +26,8 @@
 
 static sb_comp_t g_comp[SB_MAX_COMPS];
 static int g_ncomp;
+static int g_alarm = -1;   /* used only from warp worker threads, one at a time */
+static pthread_mutex_t g_alarm_mu = PTHREAD_MUTEX_INITIALIZER;
 
 static sb_comp_t *find(const char *name, int bed, int create) {
     for (int i = 0; i < g_ncomp; i++)
@@ -122,7 +124,7 @@ static int crash(const sb_crash_t *m, int *pid_out) {
     if (m->mode == SB_CRASH_WATCHDOG && run >= 0)
         printf("faultd: watchdog %s%d pid %d, kernel: %s\n", name, m->h.bed, c->pid, g_states);
     else
-        printf("faultd: %s %s%.0d pid %d\n", SB_CRASH_NAME[m->mode & 3], name, m->h.bed, c->pid);
+        printf("faultd: %s %s%.0d pid %d\n", SB_CRASH_NAME[m->mode < 5 ? m->mode : 0], name, m->h.bed, c->pid);
     fflush(stdout);
     if (kill(c->pid, sig) < 0) {
         int e = errno;   /* ESRCH: it died between the check above and now */
@@ -136,15 +138,16 @@ static int crash(const sb_crash_t *m, int *pid_out) {
     return EOK;
 }
 
-/* faultd's own watchdog, for the two servers everything else waits on. alarmd watches the
-   detectors; faultd watches alarmd and ecgd through their once-a-second hello. Same rule as
-   for a detector: silent and not runnable is hung; runnable is spared for up to 10 s. */
+/* faultd's own watchdog, for the two servers everything else waits on and for the network
+   process. alarmd watches the detectors; faultd watches alarmd, ecgd and gatewayd through
+   their once-a-second hello. Same rule as for a detector: silent and not runnable is hung;
+   runnable (a busy loop looks the same as a busy CPU) is spared for up to 10 s. */
 #define SERVER_SILENT_NS 3000000000ull
 static void watch_servers(void) {
-    static const char *watched[] = {"alarmd", "ecgd"};
-    static pid_t handled[2];
+    static const char *watched[] = {"alarmd", "ecgd", "gatewayd"};
+    static pid_t handled[3];
     uint64_t now = sb_now_ns();
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
         sb_comp_t *c = find(watched[i], 0, 0);
         if (!c || c->pid <= 0 || c->pid == handled[i]) continue;
         uint64_t silent = now - c->last_seen_ns;
@@ -182,6 +185,32 @@ static int ecgctl(const sb_ecgctl_t *m) {
     close(fd);
     if (rc != EOK) printf("faultd: devctl on %s failed: %s\n", path, strerror(rc));
     return rc;
+}
+
+/* recall replay: ask alarmd to advance a bed's detector clock to warp_ms before its 32-bit
+   wrap. On a worker thread: alarmd sends its hello to us, so a send from this thread could
+   leave each blocked on the other. */
+typedef struct { int rcvid; sb_warp_t m; } warpjob_t;
+static void *warp_worker(void *arg) {
+    warpjob_t *j = arg;
+    pthread_mutex_lock(&g_alarm_mu);
+    int rc = sb_send(SB_NAME_ALARM, &g_alarm, &j->m, sizeof j->m, NULL, 0) >= 0 ? EOK : errno;
+    pthread_mutex_unlock(&g_alarm_mu);
+    sb_crash_reply_t rep = {.ok = rc == EOK, .pid = rc == EOK ? 0 : -rc};
+    MsgReply(j->rcvid, EOK, &rep, sizeof rep);
+    free(j);
+    return NULL;
+}
+
+static void spawn(void *(*fn)(void *), void *job, int rcvid) {
+    pthread_attr_t pa;
+    pthread_attr_init(&pa);
+    pthread_attr_setdetachstate(&pa, PTHREAD_CREATE_DETACHED);
+    if (!job || pthread_create(NULL, &pa, fn, job) != EOK) {
+        free(job);
+        MsgError(rcvid, EAGAIN);
+    }
+    pthread_attr_destroy(&pa);
 }
 
 typedef struct { int rcvid; sb_ecgctl_t m; } ecgjob_t;
@@ -238,6 +267,25 @@ int main(void) {
             break;
         }
         case SB_MSG_CRASH: {
+            if (msg.crash.mode == SB_CRASH_WARP) {
+                if (strncmp(msg.crash.name, "qrsd", SB_COMP_NAME) != 0 || msg.crash.h.bed < 1 || msg.crash.h.bed > SB_NBEDS) {
+                    sb_crash_reply_t rep = {.ok = 0, .pid = -EINVAL};
+                    MsgReply(rcvid, EOK, &rep, sizeof rep);
+                    break;
+                }
+                warpjob_t *j = malloc(sizeof *j);
+                if (j) {
+                    memset(j, 0, sizeof *j);
+                    j->rcvid = rcvid;
+                    j->m.h.type = SB_MSG_WARP;
+                    j->m.h.bed = msg.crash.h.bed;
+                    j->m.warp_ms = msg.crash.pad > 0 ? (uint32_t)msg.crash.pad : 3000;
+                    printf("faultd: warp qrsd%d monitoring clock to %u ms before it wraps\n", msg.crash.h.bed, j->m.warp_ms);
+                    fflush(stdout);
+                }
+                spawn(warp_worker, j, rcvid);
+                break;
+            }
             sb_crash_reply_t rep = {0};
             int rc = crash(&msg.crash, &rep.pid);
             /* errors travel in the reply: an MsgError(ESRCH) would look to the client
@@ -259,15 +307,8 @@ int main(void) {
                thread could leave each blocked on the other. A worker thread does it and
                replies, so this thread keeps receiving. */
             ecgjob_t *j = malloc(sizeof *j);
-            pthread_attr_t pa;
-            pthread_attr_init(&pa);
-            pthread_attr_setdetachstate(&pa, PTHREAD_CREATE_DETACHED);
             if (j) { j->rcvid = rcvid; j->m = msg.ecgctl; }
-            if (!j || pthread_create(NULL, &pa, ecgctl_worker, j) != EOK) {
-                free(j);
-                MsgError(rcvid, EAGAIN);
-            }
-            pthread_attr_destroy(&pa);
+            spawn(ecgctl_worker, j, rcvid);
             break;
         }
         default:

@@ -367,7 +367,13 @@ int main(int argc, char **argv) {
         snprintf(path, sizeof path, "/dev/ecg/%d", i + 1);
         iofunc_attr_init(&g_attr[i].attr, S_IFCHR | 0664, NULL, NULL);
         g_attr[i].bed = i;
-        if (resmgr_attach(dpp, &rattr, path, _FTYPE_ANY, 0, &cfuncs, &iofuncs, &g_attr[i]) == -1) {
+#ifdef SB_MONO
+        /* one process (stationd): the detectors open these paths from this same process */
+        int rflags = _RESMGR_FLAG_SELF;
+#else
+        int rflags = 0;
+#endif
+        if (resmgr_attach(dpp, &rattr, path, _FTYPE_ANY, rflags, &cfuncs, &iofuncs, &g_attr[i]) == -1) {
             perror("resmgr_attach");
             return 1;
         }

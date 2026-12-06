@@ -11,6 +11,12 @@
  *
  * All of its state lives in shared memory, so alarmd itself can crash and be
  * restarted by SLM without forgetting active alarms, beat history or checkpoints.
+ *
+ *  - blind time: per bed, every gap of more than 0.5 s between two updates (the time in
+ *    which no alarm rule could run for that bed) is added up, across its own restarts
+ *  - crash-loop breaker: when a bed's detector asks to resume 3 times within 30 s from
+ *    (nearly) the same point, the checkpoint is the likely cause: it is withheld once and
+ *    the detector starts fresh
  */
 #include <errno.h>
 #include <signal.h>
@@ -29,7 +35,7 @@
 #include "steadybeat.h"
 
 #define SHM_NAME    "/steadybeat-alarm"
-#define SHM_MAGIC   0x53424131u
+#define SHM_MAGIC   0x53424132u
 #define BEAT_RING   1024
 #define EV_RING     256
 #define TICK_NS     200000000          /* 200 ms rule / watchdog tick */
@@ -39,6 +45,9 @@
 #define SIGNAL_DOWN_NS 2000000000ull       /* no new samples for 2 s: a restarting driver back within that is not an alarm */
 #define RATE_HOLD_S 10                     /* BRADY and TACHY stay on at least 10 s: no chatter on irregular rhythms */
 #define VTACH_HOLD_S 10                    /* V-TACH also clears after 10 s without a fast run of 4 V beats */
+#define BLIND_NS    500000000ull           /* an update gap longer than this (twice the slowest normal update interval) is time with no alarm evaluation */
+#define LOOP_NS     30000000000ull         /* crash-loop breaker: 3 resumes within 30 s ... */
+#define LOOP_SPAN   (5 * SB_FS)            /* ... from checkpoints within 5 s of signal of each other */
 
 typedef struct {
     uint32_t ck_seq;                   /* checkpoint double buffer: slot[ck_seq & 1] is valid */
@@ -64,6 +73,13 @@ typedef struct {
     int64_t  events_total, alarms_raised, alarms_on_time;
     int32_t  max_latency_ms;
     int32_t  pad;
+    /* blind time and the crash-loop breaker */
+    uint64_t seen_ns;                  /* last update, never reset on a restart */
+    uint64_t blind_ns;
+    uint64_t resume_ns[3];
+    int64_t  resume_n[3];
+    uint32_t nresume, breaker_trips;
+    uint32_t warp_ms, max_gap_ms;      /* pending monitoring-clock warp for the detector (recall replay); longest update gap */
     sb_beat_t  beats[BEAT_RING];
     sb_event_t events[EV_RING];
     sb_checkpoint_t slot[2];
@@ -160,6 +176,9 @@ static void beat_rules(bed_t *b, const sb_beat_t *bt) {
 static void on_update(int bedno, const sb_update_t *u) {
     bed_t *b = &g->bed[bedno];
     uint64_t now = sb_now_ns();
+    if (b->seen_ns && now - b->seen_ns > BLIND_NS) b->blind_ns += now - b->seen_ns;
+    if (b->seen_ns && (now - b->seen_ns) / 1000000ull > b->max_gap_ms) b->max_gap_ms = (uint32_t)((now - b->seen_ns) / 1000000ull);
+    b->seen_ns = now;
     /* checkpoint first, into the slot that is not current */
     uint32_t seq = b->ck_seq;
     b->slot[(seq + 1) & 1] = u->ck;
@@ -266,6 +285,10 @@ static void snapshot(int bedno, const sb_snapshot_t *s, sb_snapshot_reply_t *r) 
     r->max_latency_ms = b->max_latency_ms;
     r->t0_ns = b->t0_ns;
     r->det_start = b->ck_seq ? b->slot[b->ck_seq & 1].q.start : -1;
+    uint64_t now = sb_now_ns(), open_gap = b->seen_ns && now - b->seen_ns > BLIND_NS ? now - b->seen_ns : 0;
+    r->blind_ms = (int64_t)((b->blind_ns + open_gap) / 1000000ull);
+    r->breaker_trips = b->breaker_trips;
+    r->max_gap_ms = b->max_gap_ms;
     int64_t from = s->since_beat + 1;
     if (from < b->last_beat_id + 1 - SB_SNAP_BEATS) from = b->last_beat_id + 1 - SB_SNAP_BEATS;
     if (from < 0) from = 0;
@@ -274,6 +297,26 @@ static void snapshot(int bedno, const sb_snapshot_t *s, sb_snapshot_reply_t *r) 
     if (ef < b->events_total - SB_SNAP_EVENTS) ef = b->events_total - SB_SNAP_EVENTS;
     if (ef < 0) ef = 0;
     for (int64_t id = ef; id < b->events_total; id++) r->events[r->nevents++] = b->events[id % EV_RING];
+}
+
+/* crash-loop breaker: called for each resume request that has a checkpoint to give */
+static int breaker(bed_t *b, int64_t n) {
+    uint64_t now = sb_now_ns();
+    int k = b->nresume % 3;
+    b->resume_ns[k] = now;
+    b->resume_n[k] = n;
+    b->nresume++;
+    if (b->nresume < 3) return 0;
+    int64_t lo = n, hi = n;
+    for (int i = 0; i < 3; i++) {
+        if (now - b->resume_ns[i] > LOOP_NS) return 0;
+        if (b->resume_n[i] < lo) lo = b->resume_n[i];
+        if (b->resume_n[i] > hi) hi = b->resume_n[i];
+    }
+    if (hi - lo > LOOP_SPAN) return 0;
+    b->nresume = 0;
+    b->breaker_trips++;
+    return 1;
 }
 
 static void map_shm(void) {
@@ -332,6 +375,7 @@ int main(int argc, char **argv) {
         sb_update_t update;
         sb_resume_t resume;
         sb_snapshot_t snap;
+        sb_warp_t warp;
     } msg;
     static sb_snapshot_reply_t snap;
     static sb_resume_reply_t rr;
@@ -348,9 +392,18 @@ int main(int argc, char **argv) {
         int bed = msg.h.bed - 1;
         if (bed < 0 || bed >= SB_NBEDS) { MsgError(rcvid, EINVAL); continue; }
         switch (msg.h.type) {
-        case SB_MSG_UPDATE:
-            MsgReply(rcvid, EOK, NULL, 0);     /* reply first: qrsd must not wait on rule evaluation */
+        case SB_MSG_UPDATE: {
+            sb_update_reply_t ur = {.warp_ms = g->bed[bed].warp_ms};
+            g->bed[bed].warp_ms = 0;
+            MsgReply(rcvid, EOK, &ur, sizeof ur);   /* reply first: qrsd must not wait on rule evaluation */
             on_update(bed, &msg.update);
+            break;
+        }
+        case SB_MSG_WARP:
+            g->bed[bed].warp_ms = msg.warp.warp_ms;
+            printf("alarmd: bed %d: monitoring clock warp to %u ms before the wrap requested\n", bed + 1, msg.warp.warp_ms);
+            fflush(stdout);
+            MsgReply(rcvid, EOK, NULL, 0);
             break;
         case SB_MSG_RESUME: {
             bed_t *b = &g->bed[bed];
@@ -360,6 +413,13 @@ int main(int argc, char **argv) {
             if (b->ck_seq) {
                 rr.ck = b->slot[b->ck_seq & 1];
                 rr.ok = rr.ck.valid;
+                if (rr.ok && breaker(b, rr.ck.q.n)) {
+                    rr.ok = 0;
+                    rr.refused = 1;
+                    printf("alarmd: bed %d: detector asked to resume from sample %lld 3 times in 30 s: crash loop, "
+                           "checkpoint withheld (breaker trip #%u)\n", bed + 1, (long long)rr.ck.q.n, b->breaker_trips);
+                    fflush(stdout);
+                }
             }
             MsgReply(rcvid, EOK, &rr, sizeof rr);
             break;

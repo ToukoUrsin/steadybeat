@@ -1,0 +1,21 @@
+<!-- Steadybeat, one-process build (recall replay baseline): every component runs as a thread
+     of stationd. faultd stays a separate process, as in the process-per-part build. Same
+     SLM restart policy: if stationd terminates abnormally, SLM restarts it. -->
+  <SLM:component name="sb-faultd">
+    <SLM:depend state="stateless">root-fs</SLM:depend>
+    <SLM:command>/system/bin/faultd</SLM:command>
+    <SLM:waitfor wait="pathname">/dev/name/local/steadybeat/fault</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>
+
+  <SLM:component name="sb-stationd">
+    <SLM:depend state="stateless">network-init</SLM:depend>
+    <SLM:depend state="stateless">sb-faultd</SLM:depend>
+    <SLM:command>/system/bin/stationd</SLM:command>
+    <SLM:waitfor wait="pathname">/dev/name/local/steadybeat/alarm</SLM:waitfor>
+    <SLM:repair>restart</SLM:repair>
+    <SLM:stdout iomode="a">__DEVC_PATH__</SLM:stdout>
+    <SLM:stderr iomode="a">__DEVC_PATH__</SLM:stderr>
+  </SLM:component>

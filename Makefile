@@ -1,6 +1,7 @@
 # Steadybeat
 #   make host     build the host tools (sbdetect, sbreplay) with gcc
 #   make qnx      cross-compile the QNX 8.0 binaries (needs qnxsdp-env.sh sourced)
+#   make mono     the same components as threads of one process (build/qnx-mono/stationd)
 COMMON_SRC = target/common/qrs.c target/common/beatfeat.c target/common/beatnet.c
 CFLAGS = -O2 -Wall -Wextra -Wno-unused-parameter -Itarget/common
 
@@ -39,7 +40,11 @@ $(QNX)/faultd: target/faultd/faultd.c target/common/sbclient.c target/common/*.h
 $(QNX)/gatewayd: target/gatewayd/gatewayd.c target/common/sbclient.c target/common/*.h
 	mkdir -p $(QNX) && $(QNX_CC) $(CFLAGS) -o $@ target/gatewayd/gatewayd.c target/common/sbclient.c -lsocket
 
+# stationd: the same components as threads of one process (recall replay baseline)
+mono: $(QNX)/faultd
+	tools/build_mono.sh
+
 clean:
 	rm -rf build
 
-.PHONY: host qnx clean
+.PHONY: host qnx mono clean
