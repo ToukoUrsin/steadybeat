@@ -8,3 +8,4 @@ node_modules/
 /eval/out/
 /image/vm-mono/
 /image/vm-nr/
+/image/vm-plain/

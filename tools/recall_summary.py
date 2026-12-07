@@ -2,7 +2,10 @@
 """
 Aggregate recall-replay trials (tools/recall_one.sh output dirs, each with trial.json) into one
 summary per (build, class): mean and 95% bootstrap CI over seeds, and the paired
-mono - micro difference for the same seed.
+mono - micro difference for the same seed. Builds: micro (9 processes), mono (one process, same
+checkpoints: the headline baseline) and, when its runs are there, plain (one process, no checkpoint
+resume: MONO=1 NO_RESUME=1), with the paired plain - micro and plain - mono differences.
+"trials" counts the micro and mono runs (the headline comparison); "trials_by_build" counts each build.
 
   python3 tools/recall_summary.py OUTDIR > evidence/recalls/summary.json
 """
@@ -32,10 +35,28 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], "*", "trial.json"))):
     s["breaker_trips"] = sum(b.get("breaker_trips", 0) for b in t["beds"].values() if "blind_s" in b)
     trials[(t["build"], t["cls"], t["seed"])] = s
 
-out = {"trials": len(trials), "classes": {}}
+BUILDS = ("micro", "mono", "plain")
+by_build = {b: sum(1 for k in trials if k[0] == b) for b in BUILDS}
+out = {"trials": by_build["micro"] + by_build["mono"], "classes": {}}
+if by_build["plain"]:
+    out["trials_by_build"] = by_build
+
+
+def paired(row, a, b, cls):
+    """row[a_minus_b]: the mean and CI of a - b over the seeds both builds ran"""
+    seeds = sorted(set(k[2] for k in trials if k[1] == cls and k[0] == b) &
+                   set(k[2] for k in trials if k[1] == cls and k[0] == a))
+    if seeds:
+        diff = {}
+        for k in ("blind_bed_s", "missed", "label_changed", "display_gap_s"):
+            xs = [trials[(a, cls, s)][k] - trials[(b, cls, s)][k] for s in seeds]
+            diff[k] = {"mean": mean(xs), "ci95": boot(xs)}
+        row[f"{a}_minus_{b}"] = {"paired_seeds": len(seeds), **diff}
+
+
 for cls in CLASSES:
     row = {}
-    for build in ("micro", "mono"):
+    for build in BUILDS:
         ss = [(k[2], v) for k, v in trials.items() if k[0] == build and k[1] == cls]
         if not ss:
             continue
@@ -48,14 +69,9 @@ for cls in CLASSES:
         d["writable_kb"] = max((v["writable_kb"] or 0) for _, v in ss)
         d["writable_shared_kb"] = max((v["writable_shared_kb"] or 0) for _, v in ss)
         row[build] = d
-    seeds = sorted(set(k[2] for k in trials if k[1] == cls and k[0] == "micro") &
-                   set(k[2] for k in trials if k[1] == cls and k[0] == "mono"))
-    if seeds:
-        diff = {}
-        for k in ("blind_bed_s", "missed", "label_changed", "display_gap_s"):
-            xs = [trials[("mono", cls, s)][k] - trials[("micro", cls, s)][k] for s in seeds]
-            diff[k] = {"mean": mean(xs), "ci95": boot(xs)}
-        row["mono_minus_micro"] = {"paired_seeds": len(seeds), **diff}
+    paired(row, "mono", "micro", cls)
+    paired(row, "plain", "micro", cls)
+    paired(row, "plain", "mono", cls)
     out["classes"][cls] = row
 json.dump(out, sys.stdout, indent=1)
 print()

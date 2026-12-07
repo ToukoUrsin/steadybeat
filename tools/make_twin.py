@@ -89,6 +89,7 @@ if len(sys.argv) > 3:
     keep = ("blind_bed_s", "beds_blind", "missed", "label_changed", "display_gap_s", "station_restarts", "ann_beats", "ann_missed")
     allr = []
     for n in names:
+        if n.split("-")[0] not in ("micro", "mono"): continue   # the page's grid: the two headline builds (not plain)
         p = os.path.join(runs, n, "trial.json")
         if not os.path.exists(p): continue
         t = json.load(open(p))

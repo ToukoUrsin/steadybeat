@@ -11,6 +11,10 @@
  *
  * A thread cannot be killed and restarted on its own safely, so every repair
  * (a crash, the watchdog) restarts the whole station.
+ *
+ *   stationd [-n]   -n: every qrsd thread runs with -n (no checkpoint resume): after a station
+ *                   restart the detectors start fresh at the newest sample, the way a plain
+ *                   monolith without checkpoints would (MONO=1 NO_RESUME=1 image/build.sh)
  */
 #include <errno.h>
 #include <pthread.h>
@@ -34,7 +38,7 @@ typedef struct {
     const char *name;
     int (*fn)(int, char **);
     const char *ready;    /* pathname that appears when it is serving, or NULL */
-    char *argv[4];
+    char *argv[5];        /* room for one more option, then the NULL getopt expects */
 } comp_t;
 
 static comp_t g_comps[] = {
@@ -60,8 +64,21 @@ static void *run(void *arg) {
     exit(rc ? rc : 1);
 }
 
-int main(void) {
+int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IOLBF, 1024);
+    int opt, noresume = 0;
+    while ((opt = getopt(argc, argv, "n")) != -1)
+        if (opt == 'n') noresume = 1;
+    if (noresume) {   /* qrsd -b N  becomes  qrsd -n -b N */
+        for (unsigned i = 0; i < sizeof g_comps / sizeof *g_comps; i++) {
+            comp_t *c = &g_comps[i];
+            if (strncmp(c->name, "qrsd", 4) != 0) continue;
+            c->argv[3] = c->argv[2];
+            c->argv[2] = c->argv[1];
+            c->argv[1] = "-n";
+        }
+        printf("stationd: -n: detectors start fresh after a restart (no checkpoint resume)\n");
+    }
     pthread_attr_t pa;
     pthread_attr_init(&pa);
     pthread_attr_setstacksize(&pa, 512 * 1024);

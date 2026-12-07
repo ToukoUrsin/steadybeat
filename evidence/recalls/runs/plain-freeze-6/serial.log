@@ -1,0 +1,72 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+overriding mask for controller 2, vector_base 0
+slog2_api: cannot connect to slogger2 server...errno=No such file or directory
+slm: [COMMAND] startup 'all'
+qh: slogger2 does not appear to be running.  Registration will be attempted when it is running.
+qh: Waiting for /dev/slog2
+slm: Component 'slog2': Mark active
+slm: Component 'pci-server': Mark active
+slm: Component 'pci-server-patchup': Mark active
+slm: Component 'devb': Mark active
+slm: Component 'root-fs': Mark active
+slm: Component 'random': Mark active
+slm: Component 'fsevmgr': Mark active
+slm: Component 'devc': Mark active
+slm: Component 'pipe': Mark active
+slm: Component 'devc-pty': Mark active
+slm: Component 'io-sock': Mark active
+slm: Component 'network-init': Mark active
+slm: Component 'console': Mark active
+slm: Component 'mqueue': Mark active
+slm: Component 'post_start': Mark active
+slm: Component 'sb-faultd': Mark active
+slm: Component 'sb-stationd': Mark active
+slm: [START] Component 'slog2'
+slm: [WAITFOR] Component 'slog2'
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+Startup complete
+QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+faultd: serving steadybeat/fault
+
+To exit QEMU, type <ctrl>a x
+
+[?7h# Process count:19
+stationd: -n: detectors start fresh after a restart (no checkpoint resume)
+ecgd: started, 4 beds, driver start #1
+alarmd: start #1, serving steadybeat/alarm
+beatnet: 3717 parameters, serving steadybeat/beatnet
+qrsd bed 1: fresh start at sample 249
+qrsd bed 2: fresh start at sample 332
+qrsd bed 3: fresh start at sample 415
+qrsd bed 4: fresh start at sample 499
+gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
+stationd: 8 components as threads of pid 192524, memory limit 27436 KB
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 732 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+alarmd: bed 2 TACHY off
+faultd: watchdog gatewayd pid 192524 silent 2098 ms, kernel: thread 1 SIGWAITINFO, thread 2 RECEIVE, thread 3 RECEIVE, thread 4 RECEIVE, CPU 1011 of the last 998 ms: spinning
+slm: Component 'sb-stationd' (pid 192524) terminated by uncaught signal 9
+stationd: -n: detectors start fresh after a restart (no checkpoint resume)
+ecgd: resumed, 4 beds, driver start #2
+alarmd: start #2, serving steadybeat/alarm
+beatnet: 3717 parameters, serving steadybeat/beatnet
+qrsd bed 1: fresh start at sample 8869
+qrsd bed 2: fresh start at sample 8952
+qrsd bed 3: fresh start at sample 9036
+qrsd bed 4: fresh start at sample 9119
+gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503822)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+stationd: 8 components as threads of pid 503822, memory limit 27436 KB
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 808 ms)
+alarmd: bed 2 V-TACH off
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 717 ms)

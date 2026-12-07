@@ -84,7 +84,7 @@ if rsp:
     cls_out = {}
     for cls, row in rs["classes"].items():
         o = {}
-        for build in ("micro", "mono"):
+        for build in ("micro", "mono", "plain"):   # plain: the extra baseline, one process without checkpoint resume
             if build in row:
                 b = row[build]
                 o[build] = {"n": b["n"], **{k: b[k]["mean"] for k in KEEP}, "blind_ci95": b["blind_bed_s"]["ci95"],
@@ -92,16 +92,20 @@ if rsp:
                             "trials_any_blind": b["trials_any_blind"], "trials_missed_beats": b["trials_missed_beats"]}
         if "mono_minus_micro" in row:
             o["diff_blind_ci95"] = row["mono_minus_micro"]["blind_bed_s"]["ci95"]
+        if "plain" in o and "plain_minus_micro" in row:   # paired plain - micro, kept inside the plain block
+            o["plain"]["diff_blind_ci95"] = row["plain_minus_micro"]["blind_bed_s"]["ci95"]
+            o["plain"]["diff_missed_ci95"] = row["plain_minus_micro"]["missed"]["ci95"]
         cls_out[cls] = o
     faults = [c for c in cls_out if c != "control"]
     tot = lambda build, k: round(sum(cls_out[c][build][k] * cls_out[c][build]["n"] for c in faults), 1)
     ntr = lambda build: sum(cls_out[c][build]["n"] for c in faults)
     expo = {b: {"writable_kb": max(rs["classes"][c][b]["writable_kb"] for c in faults),
                 "writable_shared_kb": max(rs["classes"][c][b]["writable_shared_kb"] for c in faults)} for b in ("micro", "mono")}
+    tbuilds = ("micro", "mono") + (("plain",) if all("plain" in cls_out[c] for c in faults) else ())
     n["recalls"] = {
         "trials": rs["trials"], "fda_recalls": len(rd["recalls"]), "classes": cls_out, "exposure": expo,
         "total": {b: {"runs": ntr(b), "blind_bed_s": tot(b, "blind_bed_s"), "missed": tot(b, "missed"),
-                      "label_changed": tot(b, "label_changed"), "ann_beats": tot(b, "ann_beats"), "ann_missed": tot(b, "ann_missed")} for b in ("micro", "mono")},
+                      "label_changed": tot(b, "label_changed"), "ann_beats": tot(b, "ann_beats"), "ann_missed": tot(b, "ann_missed")} for b in tbuilds},
         "method_html": ("Measured: each fault class replayed " + str(cls_out["flood"]["micro"]["n"]) + " times (different seeds) on each build in QEMU, 20 s of monitoring, the fault, then 45 s. "
                         "<em>Blind</em>: time the alarm engine got no update from a bed's detector for more than 0.5 s, summed over the 4 beds. "
                         "Beats compared by position with an uninterrupted replay of the same recordings. The one-process build runs the same code, "
@@ -109,10 +113,12 @@ if rsp:
                         "The defects are planted on purpose and marked in the source; scribble is a fault model, not an exploit."),
     }
     tm, to = n["recalls"]["total"]["micro"], n["recalls"]["total"]["mono"]
+    tp = n["recalls"]["total"].get("plain")
     n["evidence"].insert(0, {"value": f"{tm['blind_bed_s']:g} bed-s",
         "html": f"without a working detector over <strong>{tm['runs']}</strong> replays of the software faults behind {len(rd['recalls'])} FDA patient-monitor recalls "
                 f"(memory exhaustion, a 49.7-day clock rollover, a frozen process, memory corruption, a crash loop); {tm['ann_missed']:g} of {tm['ann_beats']:,.0f} beats annotated in MIT-BIH missed. "
-                f"The same faults in a one-process build of the same code, with the same checkpoints: <strong>{to['blind_bed_s']:g} bed-s</strong> blind, {to['ann_missed']:g} of {to['ann_beats']:,.0f} beats missed, in {to['runs']} replays."})
+                f"The same faults in a one-process build of the same code, with the same checkpoints: <strong>{to['blind_bed_s']:g} bed-s</strong> blind, {to['ann_missed']:g} of {to['ann_beats']:,.0f} beats missed, in {to['runs']} replays."
+                + (f" Without our checkpoints, as a plain one-process monitor: {tp['ann_missed']:g} of {tp['ann_beats']:,.0f} beats missed and {tp['label_changed']:g} labelled differently, {tp['blind_bed_s']:g} bed-s blind." if tp else "")})
     n["evidence"].insert(1, {"value": f"{expo['micro']['writable_shared_kb']} KB",
         "html": f"of patient data the internet-facing process can write: it can write {expo['micro']['writable_kb']:,} KB, all its own. "
                 f"In the one-process build the same code can write {expo['mono']['writable_kb']:,} KB, {expo['mono']['writable_shared_kb']:,} KB of it the ECG rings and alarm state."})

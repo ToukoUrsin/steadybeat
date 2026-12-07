@@ -96,6 +96,8 @@ Steadybeat replays each kind of fault against itself, live on the page (press **
 
 *Labelled differently*: beat class differs from an uninterrupted replay of the same recording.
 
+A third build, **one process without checkpoint resume** (`MONO=1 NO_RESUME=1`, a plain monolith; same 55 runs, [evidence/recalls/README.md](evidence/recalls/README.md)): every network fault restarts the station as above, and the detectors then start fresh, so each restart costs 6 to 12 missed beats and about 18 relabelled ones: 522 of 11,412 beats missed over the 50 fault runs (nine processes: 19). Its blind time is lower than the checkpointed one-process build's (198.3 vs 284.0 bed-s) because without resume the crash loop does not repeat.
+
 What the numbers say, and what they do not:
 - With one process, a fault in the network code restarts the ECG driver, the four detectors, the classifier and the alarm engine with it: every bed goes without a detector for about a second each time. The restart is fast and loses no beats because of this project's own checkpoints, which the one-process build also has. A monitor without them would lose much more (see the counterfactual below).
 - Memory corruption is the worst case for one process: it harmed 7 of 10 runs. In 5 it changed what the detectors reported: in 1 a bed missed 43 beats, in 4 more 2 to 49 beats got a different label, and 4 of these 5 had no crash and no gap in the detectors' updates, so nothing told anyone. In 3 it crashed the whole station (one of these also changed 2 labels). In the nine-process build the network process can write 656 KB, all of it its own (from QNX's own map of the process, `DCMD_PROC_MAPINFO`), and no run changed a beat; in the one-process build the same code can write 5,724 KB, 380 KB of it the ECG rings and alarm state.
@@ -108,7 +110,7 @@ Every number below is produced by scripts in this repo and collected in [web/num
 
 | What | Result | Source |
 |---|---|---|
-| Replays of the faults behind 14 FDA patient-monitor recalls, 50 runs per build (see [Replay a real recall](#replay-a-real-recall)) | **0.0 bed-s without a working detector; 19 of 11,455 annotated beats missed**. The same code as one process, same checkpoints: 284.0 bed-s, 103 of 11,392 missed | [evidence/recalls/](evidence/recalls/) |
+| Replays of the faults behind 14 FDA patient-monitor recalls, 50 runs per build (see [Replay a real recall](#replay-a-real-recall)) | **0.0 bed-s without a working detector; 19 of 11,455 annotated beats missed**. The same code as one process, same checkpoints: 284.0 bed-s, 103 of 11,392 missed. As one process without our checkpoints (a plain monolith): 198.3 bed-s, 522 of 11,412 missed, 786 labelled differently | [evidence/recalls/](evidence/recalls/) |
 | Patient data the internet-facing process can write | 0 KB (it can write 656 KB, all its own); one process: 5,724 KB, 380 KB of it ECG rings and alarm state | [evidence/recalls/summary.json](evidence/recalls/summary.json) |
 | Beat detection on QNX, all 48 MIT-BIH records (109,494 annotated beats, 150 ms match window) | sensitivity 99.77%, positive predictivity 99.74% | [evidence/qnx-detector/qrs-all.json](evidence/qnx-detector/qrs-all.json) |
 | Same, the 22 DS2 records only | sensitivity 99.78%, positive predictivity 99.75% | [qrs-ds2.json](evidence/qnx-detector/qrs-ds2.json) |

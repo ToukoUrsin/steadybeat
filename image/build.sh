@@ -2,6 +2,8 @@
 # Build the Steadybeat QNX 8.0 x86_64 QEMU image with mkqnximage.
 #   QNX_SDP=/path/to/qnx800 ECG_DIR=/path/to/sbe image/build.sh
 #   MONO=1 ...: the one-process build (stationd + faultd) into image/vm-mono
+#   NO_RESUME=1 ...: every detector starts fresh after a restart (qrsd -n, no checkpoint resume)
+#   MONO=1 NO_RESUME=1 ...: the "plain" monolith: one process, stationd -n, into image/vm-plain
 #   RT_TRACE=1 ...: measurement build: every process writes timestamps to a shared-memory trace
 #     ring that gatewayd dumps on request (target/common/sbtrace.h, tools/rt_trial.py)
 #   FLAT_PRIO=1 ...: measurement build: no process sets its own priority; all run at the
@@ -29,6 +31,7 @@ if [ "${MONO:-0}" = 1 ]; then
   make -C "$here/.." mono
   bin="$here/../build/qnx-mono"
   vm="$here/vm-mono"
+  [ "${NO_RESUME:-0}" = 1 ] && vm="$here/vm-plain"
 fi
 rm -rf "$vm/stage/bin"
 mkdir -p "$vm/local/snippets" "$vm/stage/bin" "$vm/stage/ecg"
@@ -49,7 +52,12 @@ cp "$here/snippets/"* "$vm/local/snippets/"
   for f in "$vm"/stage/ecg/*.sbe; do echo "[perms=0444] steadybeat/ecg/$(basename "$f")=stage/ecg/$(basename "$f")"; done
 } > "$vm/local/snippets/data_files.custom"
 # NO_RESUME=1: every qrsd runs with -n (no checkpoint resume), the fault campaign's counterfactual
-[ "${NO_RESUME:-0}" = 1 ] && sed -i 's|<SLM:args>-b \([0-9]\)</SLM:args>|<SLM:args>-n -b \1</SLM:args>|' "$vm/local/snippets/slm.custom"
+#   (one-process build: stationd -n passes -n to its four qrsd threads)
+if [ "${NO_RESUME:-0}" = 1 ]; then
+  sed -i 's|<SLM:args>-b \([0-9]\)</SLM:args>|<SLM:args>-n -b \1</SLM:args>|' "$vm/local/snippets/slm.custom"
+  sed -i 's|^\( *\)<SLM:command>/system/bin/stationd</SLM:command>|&\n\1<SLM:args>-n</SLM:args>|' "$vm/local/snippets/slm.custom"
+  grep -q -- '<SLM:args>-n' "$vm/local/snippets/slm.custom" || { echo "NO_RESUME: no -n in slm.custom" >&2; exit 1; }
+fi
 touch "$vm/local/snippets/"*
 cd "$vm"
 mkqnximage --type=qemu --arch=x86_64 --ram=256M --cpu=1 --usb=no --slm=yes --noprompt --ssh-ident=none \
