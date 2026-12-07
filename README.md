@@ -87,10 +87,10 @@ Steadybeat replays each kind of fault against itself, live on the page (press **
 
 | Fault (mean per run) | 9 processes: blind bed-s | missed | labelled differently | 1 process: blind bed-s | missed | labelled differently | station restarts |
 |---|---|---|---|---|---|---|---|
-| flood (400 requests) | 0.0 | 0.0 | 0.0 | 4.8 | 0.0 | 0.0 | 1.0 |
+| flood (400 requests) | 0.0 | 0.0 | 0.0 | 4.9 | 0.0 | 0.0 | 1.0 |
 | rollover (gatewayd) | 0.0 | 0.0 | 0.0 | 5.2 | 0.0 | 0.0 | 1.0 |
 | freeze (gatewayd) | 0.0 | 0.0 | 0.0 | 4.8 | 0.0 | 0.0 | 1.0 |
-| scribble (1,000 writes) | 0.0 | 0.0 | 0.0 | 1.4 | 4.3 | 12.4 | 0.3 |
+| scribble (1,000 writes) | 0.0 | 0.0 | 0.0 | 1.5 | 4.3 | 12.4 | 0.3 |
 | loop (one bed) | 0.0 | 1.9 | 4.8 | 12.2 | 6.0 | 5.7 | 3.0 |
 | no fault (5 runs each) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 |
 
@@ -98,9 +98,9 @@ Steadybeat replays each kind of fault against itself, live on the page (press **
 
 What the numbers say, and what they do not:
 - With one process, a fault in the network code restarts the ECG driver, the four detectors, the classifier and the alarm engine with it: every bed goes without a detector for about a second each time. The restart is fast and loses no beats because of this project's own checkpoints, which the one-process build also has. A monitor without them would lose much more (see the counterfactual below).
-- Memory corruption is the worst case for one process: in 5 of 10 runs it changed what the detectors reported. In 1 run a bed missed 43 beats, in 4 more 2 to 49 beats got a different label, and 4 of these 5 runs had no crash and no gap in the detectors' updates: nothing told anyone. In the nine-process build the network process can write 656 KB, all of it its own (from QNX's own map of the process, `DCMD_PROC_MAPINFO`), and no run changed a beat; in the one-process build the same code can write 5,724 KB, 380 KB of it the ECG rings and alarm state.
+- Memory corruption is the worst case for one process: it harmed 7 of 10 runs. In 5 it changed what the detectors reported: in 1 a bed missed 43 beats, in 4 more 2 to 49 beats got a different label, and 4 of these 5 had no crash and no gap in the detectors' updates, so nothing told anyone. In 3 it crashed the whole station (one of these also changed 2 labels). In the nine-process build the network process can write 656 KB, all of it its own (from QNX's own map of the process, `DCMD_PROC_MAPINFO`), and no run changed a beat; in the one-process build the same code can write 5,724 KB, 380 KB of it the ECG rings and alarm state.
 - Separate processes do not fix a crash loop whose cause is in the saved state: the detector resumes the bad clock every time. What ends it is alarmd's crash-loop breaker: after 3 resumes within 30 s from the same few seconds of signal it refuses the checkpoint, and the detector starts fresh from the live signal, which costs that one bed a few beats (1.9 on average). With one process the same breaker trips, but every loop iteration restarts the whole station.
-- The page itself is served by gatewayd, so a fault in gatewayd also pauses the data reaching the page, in both builds. Longest pause (mean per run, 9 processes vs 1 process): flood 0.0 vs 1.9 s, rollover 0.0 vs 2.0 s, freeze 1.9 vs 3.8 s, scribble 0.9 vs 0.6 s, loop 0.0 vs 3.8 s. In the nine-process build the scribbled gatewayd sometimes stops answering without dying; the page's client reconnects after 3 s. A frozen gatewayd is replaced by faultd's watchdog after 2 s without a heartbeat; the beds inside QNX are monitored throughout in the nine-process build, and the page says so while it waits.
+- The page itself is served by gatewayd, so a fault in gatewayd also pauses the data reaching the page, in both builds. Longest pause (mean per run, 9 processes vs 1 process): flood 0.0 vs 1.9 s, rollover 0.0 vs 2.0 s, freeze 2.0 vs 3.8 s, scribble 0.9 vs 0.6 s, loop 0.0 vs 3.8 s. In the nine-process build the scribbled gatewayd sometimes stops answering without dying; the page's client reconnects after 3 s. A frozen gatewayd is replaced by faultd's watchdog after 2 s without a heartbeat; the beds inside QNX are monitored throughout in the nine-process build, and the page says so while it waits.
 
 ## Measured, not claimed
 

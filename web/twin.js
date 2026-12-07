@@ -381,11 +381,12 @@
     if (v.right) drawSide($('.tw-cv', Rt), v.right, cursor, 'not in this recording');
     // what each side shows at the cursor
     const dash = (n) => cur > 0 ? n : '–';
-    const fmt = (s) => s ? '<span>Detectors running</span> <b class="' + (s.det < 4 ? 'bad' : 'ok') + '">' + s.det + ' of 4</b>' +
-      (v.quiet ? '<span>Missed so far</span> <b class="' + (s.missed ? 'bad' : '') + '">' + dash(s.missed) + '</b><span>Relabelled so far</span> <b class="' + (s.relab ? 'bad' : '') + '">' + dash(s.relab) + '</b>'
+    // beats can be scored as missed or relabelled only against a reference, after the run: the live side counts beats
+    const fmt = (s, live) => s ? '<span>Detectors running</span> <b class="' + (s.det < 4 ? 'bad' : 'ok') + '">' + s.det + ' of 4</b>' +
+      (v.quiet && !live ? '<span>Missed so far</span> <b class="' + (s.missed ? 'bad' : '') + '">' + dash(s.missed) + '</b><span>Relabelled so far</span> <b class="' + (s.relab ? 'bad' : '') + '">' + dash(s.relab) + '</b>'
         : '<span>Beats since the fault</span> <b>' + dash(s.beats) + '</b>') + (s.frozen ? '<span class="fz">Screen frozen</span>' : '') : '';
     const sl = left && sideStat(left, cursor), sr = v.right && sideStat(v.right, cursor);
-    const hl = fmt(sl), hr = fmt(sr);
+    const hl = fmt(sl, v.mode === 'live'), hr = fmt(sr, false);
     if ($('.tw-stat', L)._h !== hl) { $('.tw-stat', L).innerHTML = hl; $('.tw-stat', L)._h = hl; }
     if ($('.tw-stat', Rt)._h !== hr) { $('.tw-stat', Rt).innerHTML = hr; $('.tw-stat', Rt)._h = hr; }
     // the moment: the one-process station goes dark, this one does not
