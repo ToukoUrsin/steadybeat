@@ -84,7 +84,7 @@ def pick_run(build, cls):
     m["of"] = len(order)
     if harmed is not None: m["harmed_of"] = len(cand)
     # the run's own totals beside the mean of all of this build's runs of this class, for the label
-    m["mean"] = {k: round(sum(ts[n]["summary"][k] for n in cand) / len(cand), 2) for k in ("blind_bed_s", "missed", "label_changed")}
+    m["mean"] = {k: round(sum(ts[n]["summary"][k] for n in cand) / len(cand), 2) for k in ("blind_bed_s", "missed", "label_changed", "ann_missed")}
     m["n"] = len(cand)
     return m
 

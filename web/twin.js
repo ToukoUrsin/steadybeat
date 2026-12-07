@@ -324,7 +324,10 @@
     const med = mono && run.harmed_of ? ', the median by missed and relabelled beats of the ' + run.of + ' of ' + run.harmed_of + ' runs in which beats changed (in the other ' + (run.harmed_of - run.of) + ' the corruption hit nothing that mattered)' : mono && run.of > 1 ? ', the median of ' + run.of + ' runs by ' + (cls === 'scribble' ? 'missed and relabelled beats' : 'blind bed-seconds') : mono ? '' : ', same seed as the one-process run';
     const s = run.summary || {}, mn = run.mean;
     // what this run did, beside the mean of all runs of this build and fault
-    const did = mono ? ' This run: ' + (s.missed || 0) + ' beats missed, ' + (s.label_changed || 0) + ' relabelled' + (mn && run.n ? ' (mean of ' + run.n + ': ' + mn.missed + ' and ' + mn.label_changed + ')' : '') + '.' : '';
+    // missed = annotated beats missed (ann_missed), the count every other number on the page uses; scored over the
+    // run's whole window after the fault (trial.json "post", 45 s), of which the panel draws the first POST seconds
+    const am = (o) => o.ann_missed != null ? o.ann_missed : o.missed;
+    const did = mono ? ' This run, scored over the ' + (run.post || 45) + ' s after the fault (the panel shows the first ' + POST + ' s): ' + (am(s) || 0) + ' beats missed, ' + (s.label_changed || 0) + ' relabelled' + (mn && run.n ? ' (mean of ' + run.n + ': ' + am(mn) + ' and ' + mn.label_changed + ')' : '') + '.' : '';
     return 'Recorded with KVM: run <code>' + esc(run.run) + '</code>' + med + '.' + did + ' Source: <a href="' + GH + encodeURIComponent(run.run) + '/trial.json" target="_blank" rel="noopener">' + esc(path) + '</a>';
   }
   function setup(v, mode, cls) {

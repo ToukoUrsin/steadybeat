@@ -374,7 +374,7 @@ function onAck(m) {
   if ((m.cmd === 'record' || m.cmd === 'noise') && (m.result === 'ENOENT' || m.result === 'ESRCH'))
     log('Not changed: the ECG driver is restarting right now. Try again in a second.', 'bad');
   else log(m.result === 'ESRCH' ? 'Nothing to signal yet: SLM has just restarted it and the new one has not checked in with faultd. Try again in a second.'
-    : /timed out|ETIMEDOUT/i.test(m.result) ? 'faultd did not confirm command ' + m.id + ' within 250 ms, so gatewayd stopped waiting for it (gatewayd never blocks on another process for longer). faultd may still carry it out.'
+    : /timed out|ETIMEDOUT/i.test(m.result) ? 'faultd is taking longer than 250 ms to confirm command ' + m.id + '. gatewayd does not wait longer on another process, so the change may show a moment later.'
     : 'faultd answered ' + m.result + ' to command ' + m.id + '.', /timed out|ETIMEDOUT/i.test(m.result) ? '' : 'bad');
 }
 function handle(type, m) {
@@ -401,7 +401,7 @@ function renderBed(o) {
   const ul = $('.alarms', el);
   const names = [];
   // RESTARTING only after SLM reported alarmd dead; before that it is only not answering (hung or slow)
-  const engineDown = o.snapDown && mode === 'live' && Date.now() - o.snapDownSince >= 1000;
+  const engineDown = o.snapDown && mode === 'live' && Date.now() - o.snapDownSince >= 2000;   // gatewayd's own rule: a request is late, not unanswered, until 2 s
   // (and it stays RESTARTING after SLM's new copy starts, until that copy answers)
   if (engineDown) names.push(downSince['alarmd:0'] || alarmdDiedAt >= o.snapDownSince - 2000 ? 'ALARM ENGINE RESTARTING' : 'ALARM ENGINE NOT ANSWERING');
   // a rate alarm stays on at least 10 s: while its clear condition already holds, say so, so it never contradicts the heart rate shown
