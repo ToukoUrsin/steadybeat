@@ -49,19 +49,23 @@ beatnet: 3717 parameters, serving steadybeat/beatnet
 ecgd: started, 4 beds, driver start #1
 gatewayd: SCHED_SPORADIC priority 10 (low 2): set; budget 4 ms per 40 ms, find workers 1 ms per 200 ms
 gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17200 KB
-qrsd bed 1: fresh start at sample 61
-qrsd bed 2: fresh start at sample 63
-qrsd bed 3: fresh start at sample 64
-qrsd bed 4: fresh start at sample 65
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 786 ms)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+qrsd bed 1: fresh start at sample 57
+qrsd bed 2: fresh start at sample 58
+qrsd bed 3: fresh start at sample 69
+qrsd bed 4: fresh start at sample 70
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 172047)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 172047)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 172047)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 771 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 172047)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 172047)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
 alarmd: bed 2 TACHY off
 gatewayd: scribble: 1000 random 8-byte writes over 744 KB in 9 writable mappings (seed 4)
 gatewayd: scribble done, still running
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 914 ms)
+slm: Component 'sb-gatewayd' (pid 192524) terminated by uncaught signal 11
+gatewayd: SCHED_SPORADIC priority 10 (low 2): set; budget 4 ms per 40 ms, find workers 1 ms per 200 ms
+gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17200 KB
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 172047)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 899 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 625 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 610 ms)

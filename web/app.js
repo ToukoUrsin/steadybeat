@@ -675,14 +675,23 @@ function recallCards() {
     let more = '<p class="what"><strong>Planted here:</strong> ' + esc(c.what) + '</p>';
     if (others.length) more += '<p class="also">Also: ' + others.map((r) => '<a href="' + esc(r.fda_url) + '" target="_blank" rel="noopener">' + esc(device(r) || r.number) + ' (' + r.date.slice(0, 4) + ')</a>').join(', ') + '</p>';
     const m = NUM && NUM.recalls && NUM.recalls.classes[cls];
-    // memory corruption's worst true case first, run by run (numbers.json, recalls.scribble)
+    // memory corruption, run by run (numbers.json, recalls.scribble): crashes, detectors that stopped finding beats
+    // with nothing telling anyone, runs that only missed or relabelled beats
     const sw = cls === 'scribble' && NUM && NUM.recalls && NUM.recalls.scribble;
-    if (sw && sw.mono_stalled && sw.mono_stalled.length) {
-      const st = sw.mono_stalled, vt = st.filter((x) => x.vtach_missing).length;
-      h += '<p class="worst">In the one-process build, in <b>' + st.length + ' of ' + sw.runs + ' runs</b> one bed\'s detector stopped finding beats (' +
-        st.map((x) => x.ann_missed).join(' and ') + ' missed) and the alarm engine raised a <b>false ASYSTOLE</b>' +
-        (vt ? '; in ' + (vt === 1 ? 'one' : vt) + ' of them that bed\'s V-TACH alarm never came' : '') + '. Nothing crashed and no technical alarm went off. ' +
-        'Nine processes: ' + sw.micro_runs_missed_beats + ' of ' + sw.runs + ' runs changed a beat.</p>';
+    if (sw && sw.kinds && sw.kinds.mono) {
+      const k = sw.kinds.mono, st = sw.mono_stalled || [], ps = sw.plain_stalled || [], kp = sw.kinds.plain;
+      const n_ = (x) => (x === 1 ? 'one' : String(x));
+      const alarmOf = (x) => (x.false_asystole ? 'a false ASYSTOLE' : x.asystole ? 'ASYSTOLE' : 'no alarm at all') +
+        (x.alarms_missing && x.alarms_missing.length ? ', and its ' + x.alarms_missing.join(' and ') + ' alarms never came' : '');
+      let t = 'One process, our checkpoints: of ' + sw.runs + ' runs, <b>' + k.crash + ' crashed the station</b>';
+      if (st.length) t += '; in <b>' + st.length + '</b> more, ' + (st.length === 1 ? 'one bed\'s detector' : 'a bed\'s detector') + ' silently stopped finding beats, with no crash and no technical alarm (' +
+        st.map((x) => x.ann_missed + ' beats missed, ' + alarmOf(x)).join('; ') + ')';
+      if (k.changed) t += '; ' + n_(k.changed) + ' more only relabelled beats';
+      t += '. ';
+      if (kp) t += 'Without checkpoints: ' + kp.crash + ' crashes' + (ps.length ? ', and one run in which ' + ps.length + ' beds\' detectors stopped (' + ps.map((x) => x.ann_missed).join(' and ') + ' missed, ' + (ps.every((x) => x.false_asystole) ? 'a false ASYSTOLE on each' : 'ASYSTOLE on ' + ps.filter((x) => x.asystole).length) +
+        ps.filter((x) => x.alarms_missing && x.alarms_missing.length).map((x) => '; on one, ' + x.alarms_missing.join(' and ') + ' never came').join('') + ')' : '') + (kp.changed ? ', ' + kp.changed + ' runs only relabelled' : '') + '. ';
+      t += 'Nine processes: ' + sw.micro_runs_missed_beats + ' of ' + sw.runs + ' runs changed a beat.';
+      h += '<p class="worst">' + t + '</p>';
     }
     if (m) {
       // per run: how many beds lost their detector and for how long each, beats missed and relabelled

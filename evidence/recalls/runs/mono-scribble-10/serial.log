@@ -40,20 +40,22 @@ To exit QEMU, type <ctrl>a x
 ecgd: started, 4 beds, driver start #1
 alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: fresh start at sample 249
-qrsd bed 2: fresh start at sample 332
-qrsd bed 3: fresh start at sample 415
-qrsd bed 4: fresh start at sample 499
+qrsd bed 1: fresh start at sample 253
+qrsd bed 2: fresh start at sample 336
+qrsd bed 3: fresh start at sample 420
+qrsd bed 4: fresh start at sample 503
 gatewayd: SCHED_SPORADIC priority 10 (low 2): set; budget 4 ms per 40 ms, find workers 1 ms per 200 ms
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
 stationd: 8 components as threads of pid 192524, memory limit 27536 KB
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 734 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 745 ms)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 alarmd: bed 2 TACHY off
 gatewayd: scribble: 1000 random 8-byte writes over 5812 KB in 20 writable mappings (seed 10)
 gatewayd: scribble done, still running
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 862 ms)
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 873 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 573 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 584 ms)

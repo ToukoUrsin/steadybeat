@@ -23,11 +23,11 @@
   "1": {
    "record": "208",
    "det_starts": [
-    50
+    49
    ],
-   "beats_qnx": 2946,
-   "beats_ref_in_range": 2946,
-   "identical": 2946,
+   "beats_qnx": 2947,
+   "beats_ref_in_range": 2947,
+   "identical": 2947,
    "missing": 0,
    "different": 0,
    "diff_examples": [],
@@ -293,7 +293,7 @@
      "type": "ASYSTOLE",
      "on": 1,
      "trigger": 499464,
-     "latency_ms": 320,
+     "latency_ms": 165,
      "value": 0
     },
     {
@@ -386,36 +386,36 @@
     }
    ],
    "alarm_latencies_ms": [
-    320
+    165
    ],
    "snap": {
     "t": "snap",
     "b": 1,
     "ok": 1,
-    "hr": 99,
+    "hr": 96,
     "active": 0,
-    "beats_total": 2946,
+    "beats_total": 2947,
     "v_total": 943,
-    "n": 650937,
+    "n": 650958,
     "raised": 1,
     "on_time": 1,
-    "max_latency_ms": 320,
+    "max_latency_ms": 165,
     "unclassified": 0,
     "gaps": 0,
     "dups": 0,
     "alarmd_starts": 135,
     "qrsd_starts": 65,
     "resumed": 64,
-    "det_start": 50,
-    "blind_ms": 188820,
-    "max_gap_ms": 5788,
+    "det_start": 49,
+    "blind_ms": 189012,
+    "max_gap_ms": 5742,
     "breaker_trips": 0
    },
    "info": {
     "t": "info",
     "b": 1,
     "record": "208",
-    "head": 650948,
+    "head": 650665,
     "rec_start": 0,
     "rec_len": 650000,
     "lost": 0,
@@ -429,11 +429,11 @@
   "2": {
    "record": "203",
    "det_starts": [
-    52
+    50
    ],
-   "beats_qnx": 2999,
-   "beats_ref_in_range": 2999,
-   "identical": 2999,
+   "beats_qnx": 3000,
+   "beats_ref_in_range": 3000,
+   "identical": 3000,
    "missing": 0,
    "different": 0,
    "diff_examples": [],
@@ -443,7 +443,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 2949,
-     "latency_ms": 755,
+     "latency_ms": 750,
      "value": 142
     },
     {
@@ -475,7 +475,7 @@
      "type": "V-TACH",
      "on": 1,
      "trigger": 17087,
-     "latency_ms": 808,
+     "latency_ms": 796,
      "value": 198
     },
     {
@@ -507,7 +507,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 21295,
-     "latency_ms": 583,
+     "latency_ms": 567,
      "value": 146
     },
     {
@@ -523,7 +523,7 @@
      "type": "TACHY",
      "on": 1,
      "trigger": 40050,
-     "latency_ms": 812,
+     "latency_ms": 801,
      "value": 148
     },
     {
@@ -552,7 +552,7 @@
     },
     {
      "id": 14,
-     "type": "DETECTOR DOWN",
+     "type": "CLASSIFIER DOWN",
      "on": 1,
      "trigger": -1,
      "latency_ms": -1,
@@ -560,7 +560,7 @@
     },
     {
      "id": 15,
-     "type": "DETECTOR DOWN",
+     "type": "CLASSIFIER DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
@@ -616,22 +616,38 @@
     },
     {
      "id": 22,
-     "type": "V-TACH",
+     "type": "DETECTOR DOWN",
      "on": 1,
-     "trigger": 108989,
-     "latency_ms": 712,
-     "value": 182
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
     },
     {
      "id": 23,
-     "type": "TACHY",
-     "on": 1,
-     "trigger": 109648,
-     "latency_ms": 682,
-     "value": 149
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
     },
     {
      "id": 24,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 108989,
+     "latency_ms": 701,
+     "value": 182
+    },
+    {
+     "id": 25,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 109648,
+     "latency_ms": 670,
+     "value": 149
+    },
+    {
+     "id": 26,
      "type": "TACHY",
      "on": 0,
      "trigger": -1,
@@ -639,7 +655,7 @@
      "value": 99
     },
     {
-     "id": 25,
+     "id": 27,
      "type": "V-TACH",
      "on": 0,
      "trigger": -1,
@@ -647,27 +663,11 @@
      "value": 88
     },
     {
-     "id": 26,
-     "type": "CLASSIFIER DOWN",
-     "on": 1,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
-    },
-    {
-     "id": 27,
-     "type": "CLASSIFIER DOWN",
-     "on": 0,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
-    },
-    {
      "id": 28,
      "type": "TACHY",
      "on": 1,
      "trigger": 146307,
-     "latency_ms": 929,
+     "latency_ms": 961,
      "value": 143
     },
     {
@@ -696,7 +696,7 @@
     },
     {
      "id": 32,
-     "type": "DETECTOR DOWN",
+     "type": "CLASSIFIER DOWN",
      "on": 1,
      "trigger": -1,
      "latency_ms": -1,
@@ -704,7 +704,7 @@
     },
     {
      "id": 33,
-     "type": "DETECTOR DOWN",
+     "type": "CLASSIFIER DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
@@ -776,38 +776,54 @@
     },
     {
      "id": 42,
-     "type": "TACHY",
+     "type": "DETECTOR DOWN",
      "on": 1,
-     "trigger": 231265,
-     "latency_ms": 844,
-     "value": 143
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
     },
     {
      "id": 43,
-     "type": "V-TACH",
-     "on": 1,
-     "trigger": 231265,
-     "latency_ms": 845,
-     "value": 175
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
     },
     {
      "id": 44,
      "type": "TACHY",
-     "on": 0,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 117
+     "on": 1,
+     "trigger": 231265,
+     "latency_ms": 884,
+     "value": 143
     },
     {
      "id": 45,
      "type": "V-TACH",
+     "on": 1,
+     "trigger": 231265,
+     "latency_ms": 886,
+     "value": 175
+    },
+    {
+     "id": 46,
+     "type": "TACHY",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
      "value": 117
     },
     {
-     "id": 46,
+     "id": 47,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 117
+    },
+    {
+     "id": 48,
      "type": "DETECTOR DOWN",
      "on": 1,
      "trigger": -1,
@@ -815,39 +831,39 @@
      "value": 0
     },
     {
-     "id": 47,
+     "id": 49,
      "type": "DETECTOR DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
      "value": 0
-    },
-    {
-     "id": 48,
-     "type": "V-TACH",
-     "on": 1,
-     "trigger": 267255,
-     "latency_ms": 1128,
-     "value": 214
-    },
-    {
-     "id": 49,
-     "type": "TACHY",
-     "on": 1,
-     "trigger": 267759,
-     "latency_ms": 728,
-     "value": 144
     },
     {
      "id": 50,
      "type": "V-TACH",
+     "on": 1,
+     "trigger": 267255,
+     "latency_ms": 1096,
+     "value": 214
+    },
+    {
+     "id": 51,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 267759,
+     "latency_ms": 696,
+     "value": 144
+    },
+    {
+     "id": 52,
+     "type": "V-TACH",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
      "value": 117
     },
     {
-     "id": 51,
+     "id": 53,
      "type": "DETECTOR DOWN",
      "on": 1,
      "trigger": -1,
@@ -855,7 +871,7 @@
      "value": 0
     },
     {
-     "id": 52,
+     "id": 54,
      "type": "DETECTOR DOWN",
      "on": 0,
      "trigger": -1,
@@ -863,7 +879,7 @@
      "value": 0
     },
     {
-     "id": 53,
+     "id": 55,
      "type": "TACHY",
      "on": 0,
      "trigger": -1,
@@ -871,15 +887,15 @@
      "value": 115
     },
     {
-     "id": 54,
+     "id": 56,
      "type": "V-TACH",
      "on": 1,
      "trigger": 273282,
-     "latency_ms": 999,
+     "latency_ms": 995,
      "value": 187
     },
     {
-     "id": 55,
+     "id": 57,
      "type": "V-TACH",
      "on": 0,
      "trigger": -1,
@@ -887,7 +903,7 @@
      "value": 108
     },
     {
-     "id": 56,
+     "id": 58,
      "type": "DETECTOR DOWN",
      "on": 1,
      "trigger": -1,
@@ -895,7 +911,7 @@
      "value": 0
     },
     {
-     "id": 57,
+     "id": 59,
      "type": "DETECTOR DOWN",
      "on": 0,
      "trigger": -1,
@@ -903,15 +919,15 @@
      "value": 0
     },
     {
-     "id": 58,
+     "id": 60,
      "type": "TACHY",
      "on": 1,
      "trigger": 330116,
-     "latency_ms": 1228,
+     "latency_ms": 1207,
      "value": 145
     },
     {
-     "id": 59,
+     "id": 61,
      "type": "TACHY",
      "on": 0,
      "trigger": -1,
@@ -919,52 +935,36 @@
      "value": 117
     },
     {
-     "id": 60,
+     "id": 62,
      "type": "TACHY",
      "on": 1,
      "trigger": 363986,
-     "latency_ms": 888,
+     "latency_ms": 893,
      "value": 144
     },
     {
-     "id": 61,
+     "id": 63,
      "type": "DETECTOR DOWN",
      "on": 1,
      "trigger": -1,
      "latency_ms": -1,
      "value": 0
-    },
-    {
-     "id": 62,
-     "type": "DETECTOR DOWN",
-     "on": 0,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
-    },
-    {
-     "id": 63,
-     "type": "TACHY",
-     "on": 0,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 93
     },
     {
      "id": 64,
      "type": "DETECTOR DOWN",
-     "on": 1,
+     "on": 0,
      "trigger": -1,
      "latency_ms": -1,
      "value": 0
     },
     {
      "id": 65,
-     "type": "DETECTOR DOWN",
+     "type": "TACHY",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
-     "value": 0
+     "value": 93
     },
     {
      "id": 66,
@@ -984,43 +984,43 @@
     },
     {
      "id": 68,
-     "type": "TACHY",
+     "type": "DETECTOR DOWN",
      "on": 1,
-     "trigger": 410082,
-     "latency_ms": 568,
-     "value": 146
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
     },
     {
      "id": 69,
-     "type": "TACHY",
+     "type": "DETECTOR DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
-     "value": 96
+     "value": 0
     },
     {
      "id": 70,
-     "type": "V-TACH",
+     "type": "TACHY",
      "on": 1,
-     "trigger": 415463,
-     "latency_ms": 4021,
-     "value": 177
+     "trigger": 410082,
+     "latency_ms": 557,
+     "value": 146
     },
     {
      "id": 71,
-     "type": "TACHY",
+     "type": "CLASSIFIER DOWN",
      "on": 1,
-     "trigger": 416159,
-     "latency_ms": 2089,
-     "value": 144
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
     },
     {
      "id": 72,
-     "type": "V-TACH",
+     "type": "CLASSIFIER DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
-     "value": 94
+     "value": 0
     },
     {
      "id": 73,
@@ -1028,71 +1028,71 @@
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
-     "value": 109
+     "value": 96
     },
     {
      "id": 74,
-     "type": "DETECTOR DOWN",
+     "type": "V-TACH",
      "on": 1,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
+     "trigger": 415463,
+     "latency_ms": 2410,
+     "value": 177
     },
     {
      "id": 75,
-     "type": "DETECTOR DOWN",
-     "on": 0,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 416159,
+     "latency_ms": 877,
+     "value": 144
     },
     {
      "id": 76,
-     "type": "TACHY",
-     "on": 1,
-     "trigger": 437777,
-     "latency_ms": 560,
-     "value": 149
-    },
-    {
-     "id": 77,
-     "type": "TACHY",
+     "type": "V-TACH",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
-     "value": 84
+     "value": 94
+    },
+    {
+     "id": 77,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
     },
     {
      "id": 78,
      "type": "DETECTOR DOWN",
-     "on": 1,
+     "on": 0,
      "trigger": -1,
      "latency_ms": -1,
      "value": 0
     },
     {
      "id": 79,
-     "type": "DETECTOR DOWN",
+     "type": "TACHY",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
-     "value": 0
+     "value": 109
     },
     {
      "id": 80,
-     "type": "DETECTOR DOWN",
+     "type": "TACHY",
      "on": 1,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
+     "trigger": 437777,
+     "latency_ms": 613,
+     "value": 149
     },
     {
      "id": 81,
-     "type": "DETECTOR DOWN",
+     "type": "TACHY",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
-     "value": 0
+     "value": 84
     },
     {
      "id": 82,
@@ -1128,16 +1128,16 @@
     },
     {
      "id": 86,
-     "type": "TACHY",
+     "type": "DETECTOR DOWN",
      "on": 1,
-     "trigger": 538244,
-     "latency_ms": 1220,
-     "value": 142
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
     },
     {
      "id": 87,
      "type": "DETECTOR DOWN",
-     "on": 1,
+     "on": 0,
      "trigger": -1,
      "latency_ms": -1,
      "value": 0
@@ -1145,13 +1145,45 @@
     {
      "id": 88,
      "type": "DETECTOR DOWN",
-     "on": 0,
+     "on": 1,
      "trigger": -1,
      "latency_ms": -1,
      "value": 0
     },
     {
      "id": 89,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 90,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 538244,
+     "latency_ms": 1236,
+     "value": 142
+    },
+    {
+     "id": 91,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 92,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 93,
      "type": "TACHY",
      "on": 0,
      "trigger": -1,
@@ -1159,47 +1191,47 @@
      "value": 105
     },
     {
-     "id": 90,
-     "type": "DETECTOR DOWN",
-     "on": 1,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
-    },
-    {
-     "id": 91,
-     "type": "DETECTOR DOWN",
-     "on": 0,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
-    },
-    {
-     "id": 92,
-     "type": "V-TACH",
-     "on": 1,
-     "trigger": 578365,
-     "latency_ms": 581,
-     "value": 186
-    },
-    {
-     "id": 93,
-     "type": "TACHY",
-     "on": 1,
-     "trigger": 578489,
-     "latency_ms": 637,
-     "value": 146
-    },
-    {
      "id": 94,
-     "type": "V-TACH",
-     "on": 0,
+     "type": "DETECTOR DOWN",
+     "on": 1,
      "trigger": -1,
      "latency_ms": -1,
-     "value": 146
+     "value": 0
     },
     {
      "id": 95,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 96,
+     "type": "V-TACH",
+     "on": 1,
+     "trigger": 578365,
+     "latency_ms": 576,
+     "value": 186
+    },
+    {
+     "id": 97,
+     "type": "TACHY",
+     "on": 1,
+     "trigger": 578489,
+     "latency_ms": 632,
+     "value": 146
+    },
+    {
+     "id": 98,
+     "type": "V-TACH",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 146
+    },
+    {
+     "id": 99,
      "type": "TACHY",
      "on": 0,
      "trigger": -1,
@@ -1207,15 +1239,15 @@
      "value": 99
     },
     {
-     "id": 96,
+     "id": 100,
      "type": "V-TACH",
      "on": 1,
      "trigger": 611033,
-     "latency_ms": 892,
+     "latency_ms": 789,
      "value": 185
     },
     {
-     "id": 97,
+     "id": 101,
      "type": "V-TACH",
      "on": 0,
      "trigger": -1,
@@ -1224,49 +1256,49 @@
     }
    ],
    "alarm_latencies_ms": [
-    755,
-    808,
-    583,
-    812,
-    712,
-    682,
-    929,
-    844,
-    845,
-    1128,
-    728,
-    999,
-    1228,
-    888,
-    568,
-    4021,
-    2089,
-    560,
-    1220,
-    581,
-    637,
-    892
+    750,
+    796,
+    567,
+    801,
+    701,
+    670,
+    961,
+    884,
+    886,
+    1096,
+    696,
+    995,
+    1207,
+    893,
+    557,
+    2410,
+    877,
+    613,
+    1236,
+    576,
+    632,
+    789
    ],
    "snap": {
     "t": "snap",
     "b": 2,
     "ok": 1,
-    "hr": 72,
+    "hr": 73,
     "active": 0,
-    "beats_total": 2999,
+    "beats_total": 3000,
     "v_total": 517,
-    "n": 650927,
+    "n": 651004,
     "raised": 22,
     "on_time": 22,
-    "max_latency_ms": 4021,
+    "max_latency_ms": 2410,
     "unclassified": 0,
     "gaps": 0,
     "dups": 0,
     "alarmd_starts": 135,
     "qrsd_starts": 73,
     "resumed": 72,
-    "det_start": 52,
-    "blind_ms": 196945,
+    "det_start": 50,
+    "blind_ms": 197663,
     "max_gap_ms": 3800,
     "breaker_trips": 0
    },
@@ -1274,7 +1306,7 @@
     "t": "info",
     "b": 2,
     "record": "203",
-    "head": 650948,
+    "head": 650665,
     "rec_start": 0,
     "rec_len": 650000,
     "lost": 0,
@@ -1288,7 +1320,7 @@
   "3": {
    "record": "119",
    "det_starts": [
-    54
+    51
    ],
    "beats_qnx": 1992,
    "beats_ref_in_range": 1992,
@@ -1411,7 +1443,7 @@
     },
     {
      "id": 14,
-     "type": "CLASSIFIER DOWN",
+     "type": "DETECTOR DOWN",
      "on": 1,
      "trigger": -1,
      "latency_ms": -1,
@@ -1419,7 +1451,7 @@
     },
     {
      "id": 15,
-     "type": "CLASSIFIER DOWN",
+     "type": "DETECTOR DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
@@ -1523,7 +1555,7 @@
     },
     {
      "id": 28,
-     "type": "CLASSIFIER DOWN",
+     "type": "DETECTOR DOWN",
      "on": 1,
      "trigger": -1,
      "latency_ms": -1,
@@ -1531,7 +1563,7 @@
     },
     {
      "id": 29,
-     "type": "CLASSIFIER DOWN",
+     "type": "DETECTOR DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
@@ -1680,38 +1712,6 @@
      "trigger": -1,
      "latency_ms": -1,
      "value": 0
-    },
-    {
-     "id": 48,
-     "type": "DETECTOR DOWN",
-     "on": 1,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
-    },
-    {
-     "id": 49,
-     "type": "DETECTOR DOWN",
-     "on": 0,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
-    },
-    {
-     "id": 50,
-     "type": "DETECTOR DOWN",
-     "on": 1,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
-    },
-    {
-     "id": 51,
-     "type": "DETECTOR DOWN",
-     "on": 0,
-     "trigger": -1,
-     "latency_ms": -1,
-     "value": 0
     }
    ],
    "alarm_latencies_ms": [],
@@ -1723,7 +1723,7 @@
     "active": 0,
     "beats_total": 1992,
     "v_total": 448,
-    "n": 650909,
+    "n": 650918,
     "raised": 0,
     "on_time": 0,
     "max_latency_ms": 0,
@@ -1733,16 +1733,16 @@
     "alarmd_starts": 135,
     "qrsd_starts": 71,
     "resumed": 70,
-    "det_start": 54,
-    "blind_ms": 191590,
-    "max_gap_ms": 4426,
+    "det_start": 51,
+    "blind_ms": 193784,
+    "max_gap_ms": 4592,
     "breaker_trips": 0
    },
    "info": {
     "t": "info",
     "b": 3,
     "record": "119",
-    "head": 650948,
+    "head": 650665,
     "rec_start": 0,
     "rec_len": 650000,
     "lost": 0,
@@ -1756,7 +1756,7 @@
   "4": {
    "record": "100",
    "det_starts": [
-    54
+    51
    ],
    "beats_qnx": 2275,
    "beats_ref_in_range": 2275,
@@ -1815,7 +1815,7 @@
     },
     {
      "id": 6,
-     "type": "DETECTOR DOWN",
+     "type": "CLASSIFIER DOWN",
      "on": 1,
      "trigger": -1,
      "latency_ms": -1,
@@ -1823,7 +1823,7 @@
     },
     {
      "id": 7,
-     "type": "DETECTOR DOWN",
+     "type": "CLASSIFIER DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
@@ -1831,7 +1831,7 @@
     },
     {
      "id": 8,
-     "type": "DETECTOR DOWN",
+     "type": "CLASSIFIER DOWN",
      "on": 1,
      "trigger": -1,
      "latency_ms": -1,
@@ -1839,7 +1839,7 @@
     },
     {
      "id": 9,
-     "type": "DETECTOR DOWN",
+     "type": "CLASSIFIER DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
@@ -1943,7 +1943,7 @@
     },
     {
      "id": 22,
-     "type": "DETECTOR DOWN",
+     "type": "CLASSIFIER DOWN",
      "on": 1,
      "trigger": -1,
      "latency_ms": -1,
@@ -1951,7 +1951,7 @@
     },
     {
      "id": 23,
-     "type": "DETECTOR DOWN",
+     "type": "CLASSIFIER DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
@@ -2007,7 +2007,7 @@
     },
     {
      "id": 30,
-     "type": "CLASSIFIER DOWN",
+     "type": "DETECTOR DOWN",
      "on": 1,
      "trigger": -1,
      "latency_ms": -1,
@@ -2015,7 +2015,7 @@
     },
     {
      "id": 31,
-     "type": "CLASSIFIER DOWN",
+     "type": "DETECTOR DOWN",
      "on": 0,
      "trigger": -1,
      "latency_ms": -1,
@@ -2100,6 +2100,38 @@
      "trigger": -1,
      "latency_ms": -1,
      "value": 0
+    },
+    {
+     "id": 42,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 43,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 44,
+     "type": "DETECTOR DOWN",
+     "on": 1,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
+    },
+    {
+     "id": 45,
+     "type": "DETECTOR DOWN",
+     "on": 0,
+     "trigger": -1,
+     "latency_ms": -1,
+     "value": 0
     }
    ],
    "alarm_latencies_ms": [],
@@ -2110,8 +2142,8 @@
     "hr": 91,
     "active": 0,
     "beats_total": 2275,
-    "v_total": 2,
-    "n": 650917,
+    "v_total": 1,
+    "n": 650934,
     "raised": 0,
     "on_time": 0,
     "max_latency_ms": 0,
@@ -2121,16 +2153,16 @@
     "alarmd_starts": 135,
     "qrsd_starts": 57,
     "resumed": 56,
-    "det_start": 54,
-    "blind_ms": 187317,
-    "max_gap_ms": 4165,
+    "det_start": 51,
+    "blind_ms": 188148,
+    "max_gap_ms": 4816,
     "breaker_trips": 0
    },
    "info": {
     "t": "info",
     "b": 4,
     "record": "100",
-    "head": 650948,
+    "head": 650665,
     "rec_start": 0,
     "rec_len": 650000,
     "lost": 0,
@@ -2172,7 +2204,7 @@
    "crashes": 0,
    "watchdog": 0,
    "seen_ms": 0,
-   "start_ms": 1808288
+   "start_ms": 1807506
   },
   {
    "name": "beatnet",
@@ -2181,8 +2213,8 @@
    "starts": 87,
    "crashes": 86,
    "watchdog": 0,
-   "seen_ms": 534,
-   "start_ms": 18552
+   "seen_ms": 518,
+   "start_ms": 18536
   },
   {
    "name": "qrsd",
@@ -2191,8 +2223,8 @@
    "starts": 65,
    "crashes": 64,
    "watchdog": 21,
-   "seen_ms": 429,
-   "start_ms": 45026
+   "seen_ms": 188,
+   "start_ms": 44985
   },
   {
    "name": "qrsd",
@@ -2201,28 +2233,28 @@
    "starts": 73,
    "crashes": 72,
    "watchdog": 26,
-   "seen_ms": 457,
+   "seen_ms": 258,
    "start_ms": 10458
   },
   {
    "name": "qrsd",
    "bed": 3,
-   "pid": 3112984,
+   "pid": 3112974,
    "starts": 71,
    "crashes": 70,
    "watchdog": 24,
-   "seen_ms": 106,
-   "start_ms": 14506
+   "seen_ms": 299,
+   "start_ms": 14499
   },
   {
    "name": "qrsd",
    "bed": 4,
-   "pid": 3043342,
+   "pid": 3043349,
    "starts": 57,
    "crashes": 56,
    "watchdog": 20,
-   "seen_ms": 485,
-   "start_ms": 67086
+   "seen_ms": 453,
+   "start_ms": 67053
   },
   {
    "name": "alarmd",
@@ -2231,18 +2263,18 @@
    "starts": 135,
    "crashes": 134,
    "watchdog": 50,
-   "seen_ms": 604,
-   "start_ms": 22404
+   "seen_ms": 993,
+   "start_ms": 22393
   },
   {
    "name": "ecgd",
    "bed": 0,
-   "pid": 3076117,
+   "pid": 3076120,
    "starts": 82,
    "crashes": 81,
    "watchdog": 0,
-   "seen_ms": 328,
-   "start_ms": 42328
+   "seen_ms": 1291,
+   "start_ms": 42291
   },
   {
    "name": "gatewayd",
@@ -2251,15 +2283,15 @@
    "starts": 1,
    "crashes": 0,
    "watchdog": 0,
-   "seen_ms": 602,
-   "start_ms": 1807032
+   "seen_ms": 401,
+   "start_ms": 1806269
   }
  ],
  "summary": {
-  "beats": 10212,
-  "identical": 10212,
+  "beats": 10214,
+  "identical": 10214,
   "missing": 0,
   "different": 0,
-  "max_alarm_latency_ms": 4021
+  "max_alarm_latency_ms": 2410
  }
 }

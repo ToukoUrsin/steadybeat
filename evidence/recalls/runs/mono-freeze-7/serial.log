@@ -36,7 +36,7 @@ QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 
 To exit QEMU, type <ctrl>a x
 
-[?7h# Process count:20
+[?7h# Process count:19
 ecgd: started, 4 beds, driver start #1
 alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
@@ -54,19 +54,19 @@ gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/d
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 alarmd: bed 2 TACHY off
-faultd: watchdog gatewayd pid 192524 silent 2096 ms, kernel: thread 1 SIGWAITINFO, thread 2 RECEIVE, thread 3 RECEIVE, thread 4 RECEIVE, CPU 997 of the last 1000 ms: spinning
+faultd: watchdog gatewayd pid 192524 silent 2887 ms, kernel: thread 1 SIGWAITINFO, thread 2 RECEIVE, thread 3 RECEIVE, thread 4 RECEIVE, CPU 1496 of the last 1500 ms: spinning
 slm: Component 'sb-stationd' (pid 192524) terminated by uncaught signal 9
 ecgd: resumed, 4 beds, driver start #2
 alarmd: start #2, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: resumed from checkpoint at sample 8602
+qrsd bed 1: resumed from checkpoint at sample 8458
 qrsd bed 2: resumed from checkpoint at sample 8541
-qrsd bed 3: resumed from checkpoint at sample 8481
-qrsd bed 4: resumed from checkpoint at sample 8492
+qrsd bed 3: resumed from checkpoint at sample 8480
+qrsd bed 4: resumed from checkpoint at sample 8493
 gatewayd: SCHED_SPORADIC priority 10 (low 2): set; budget 4 ms per 40 ms, find workers 1 ms per 200 ms
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503822)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 stationd: 8 components as threads of pid 503822, memory limit 27536 KB
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 767 ms)
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 848 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 678 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 559 ms)

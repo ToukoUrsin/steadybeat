@@ -1,1 +1,1 @@
-{"beats": 10212, "identical": 10212, "missing": 0, "different": 0, "max_alarm_latency_ms": 4021} faults 563 {'qrsd:kill': 92, 'alarmd:segv': 53, 'qrsd:hang': 91, 'alarmd:hang': 50, 'qrsd:segv': 79, 'ecgd:kill': 38, 'alarmd:kill': 31, 'beatnet:segv': 41, 'beatnet:kill': 45, 'ecgd:segv': 43}
+{"beats": 10214, "identical": 10214, "missing": 0, "different": 0, "max_alarm_latency_ms": 2410} faults 563 {'qrsd:kill': 92, 'alarmd:segv': 53, 'qrsd:hang': 91, 'alarmd:hang': 50, 'qrsd:segv': 79, 'ecgd:kill': 38, 'alarmd:kill': 31, 'beatnet:segv': 41, 'beatnet:kill': 45, 'ecgd:segv': 43}

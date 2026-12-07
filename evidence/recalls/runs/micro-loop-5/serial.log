@@ -49,31 +49,31 @@ beatnet: 3717 parameters, serving steadybeat/beatnet
 ecgd: started, 4 beds, driver start #1
 gatewayd: SCHED_SPORADIC priority 10 (low 2): set; budget 4 ms per 40 ms, find workers 1 ms per 200 ms
 gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17200 KB
-qrsd bed 1: fresh start at sample 61
-qrsd bed 2: fresh start at sample 63
-qrsd bed 3: fresh start at sample 64
-qrsd bed 4: fresh start at sample 65
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192526)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192526)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192526)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 786 ms)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192526)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192526)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+qrsd bed 1: fresh start at sample 50
+qrsd bed 2: fresh start at sample 51
+qrsd bed 3: fresh start at sample 52
+qrsd bed 4: fresh start at sample 52
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 131084)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 131084)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 131084)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 752 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 131084)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 131084)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)
 alarmd: bed 2 TACHY off
 faultd: warp qrsd3 monitoring clock to 3000 ms before it wraps
 alarmd: bed 3: monitoring clock warp to 3000 ms before the wrap requested
 qrsd bed 3: monitoring clock set to 4294964295 ms, 3000 ms before it wraps (49.7 days)
 qrsd bed 3: monitoring clock went backwards (4294967295 slm: Component 'sb-qrsd3' (pid 192534) terminated by uncaught signal 6
 -> 199): abort
-qrsd bed 3: resumed from checkpoint at sample 8488
+qrsd bed 3: resumed from checkpoint at sample 8476
 qrsd bed 3: monitoring clock wenslm: Component 'sb-qrsd3' (pid 503832) terminated by uncaught signal 6
 t backwards (4294967095 -> 224): abort
-qrsd bed 3: resumed from checkpoint at sample 8488
+qrsd bed 3: resumed from checkpoint at sample 8476
 qrsd bed 3: monitoring clock wenslm: Component 'sb-qrsd3' (pid 507926) terminated by uncaught signal 6
-t backwards (4294967095 -> 241): abort
-alarmd: bed 3: detector asked to resume from sample 8488 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
+t backwards (4294967095 -> 238): abort
+alarmd: bed 3: detector asked to resume from sample 8476 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
 qrsd bed 3: alarmd's crash-loop breaker refused the checkpoint, starting fresh
-qrsd bed 3: fresh start at sample 8651
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 914 ms)
+qrsd bed 3: fresh start at sample 8637
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 879 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 625 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 591 ms)

@@ -32,6 +32,18 @@ trials = {}
 for f in sorted(glob.glob(os.path.join(sys.argv[1], "*", "trial.json"))):
     t = json.load(open(f))
     s = t["summary"]
+    # A bed counter read back from the station's own memory can be garbage in the one-process builds after
+    # the memory-corruption fault: the planted writes landed on it (seen: 3,410,189,454 breaker trips,
+    # 3,021,722,724 detector restarts). Such a value (over 1e6) is left out and the trial is flagged.
+    bad = 0
+    for b in t["beds"].values():
+        for c in ("qrsd_restarts", "breaker_trips"):
+            if b.get(c, 0) > 1e6:
+                b[c] = 0
+                bad += 1
+    if bad:
+        s["qrsd_restarts"] = sum(b.get("qrsd_restarts", 0) for b in t["beds"].values())
+        s["corrupted_counters"] = bad
     s["breaker_trips"] = sum(b.get("breaker_trips", 0) for b in t["beds"].values() if "blind_s" in b)
     trials[(t["build"], t["cls"], t["seed"])] = s
 

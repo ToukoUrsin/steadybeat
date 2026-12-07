@@ -36,11 +36,11 @@ QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 
 To exit QEMU, type <ctrl>a x
 
-[?7h# Process count:20
+[?7h# Process count:19
 ecgd: started, 4 beds, driver start #1
 alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: fresh start at sample 250
+qrsd bed 1: fresh start at sample 251
 qrsd bed 2: fresh start at sample 334
 qrsd bed 3: fresh start at sample 417
 qrsd bed 4: fresh start at sample 501
@@ -49,41 +49,41 @@ gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0
 stationd: 8 components as threads of pid 192524, memory limit 27536 KB
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 740 ms)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 739 ms)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 alarmd: bed 2 TACHY off
 faultd: warp qrsd1 monitoring clock to 3000 ms before it wraps
 alarmd: bed 1: monitoring clock warp to 3000 ms before the wrap requested
 qrsd bed 1: monitoring clock set to 4294964295 ms, 3000 ms before it wraps (49.7 days)
-qrsd bed 1: monitoring clock went backwards (4294967292 -> 196): abort
+qrsd bed 1: monitoring clock went backwards (4294967295 -> 199): abort
 slm: Component 'sb-stationd' (pid 192524) terminated by uncaught signal 6
 ecgd: resumed, 4 beds, driver start #2
 alarmd: start #2, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: resumed from checkpoint at sample 9035
-qrsd bed 1: monitoring clock went backwards (4294967092 -> 918): abort
+qrsd bed 1: resumed from checkpoint at sample 9036
+qrsd bed 1: monitoring clock went backwards (4294967095 -> 918): abort
 slm: Component 'sb-stationd' (pid 503822) terminated by uncaught signal 6
 ecgd: resumed, 4 beds, driver start #3
 alarmd: start #3, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: resumed from checkpoint at sample 9035
-qrsd bed 1: monitoring clock went backwards (4294967092 -> 1640): abort
+qrsd bed 1: resumed from checkpoint at sample 9036
+qrsd bed 1: monitoring clock went backwards (4294967095 -> 1635): abort
 slm: Component 'sb-stationd' (pid 507916) terminated by uncaught signal 6
 ecgd: resumed, 4 beds, driver start #4
 alarmd: start #4, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-alarmd: bed 1: detector asked to resume from sample 9035 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
+alarmd: bed 1: detector asked to resume from sample 9036 3 times in 30 s: crash loop, checkpoint withheld (breaker trip #1)
 qrsd bed 1: alarmd's crash-loop breaker refused the checkpoint, starting fresh
-qrsd bed 1: fresh start at sample 9959
-qrsd bed 2: resumed from checkpoint at sample 9118
+qrsd bed 1: fresh start at sample 9955
+qrsd bed 2: resumed from checkpoint at sample 9119
 qrsd bed 3: resumed from checkpoint at sample 9131
-qrsd bed 4: resumed from checkpoint at sample 9069
+qrsd bed 4: resumed from checkpoint at sample 9070
 gatewayd: SCHED_SPORADIC priority 10 (low 2): set; budget 4 ms per 40 ms, find workers 1 ms per 200 ms
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -512014)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 stationd: 8 components as threads of pid 512014, memory limit 27536 KB
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 841 ms)
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 831 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 553 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 742 ms)

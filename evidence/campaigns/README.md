@@ -6,6 +6,6 @@ Each directory: `campaign.json` (faults, alarm events, beats compared with an un
 - `cf41`: the counterfactual, the same 443 faults with and without checkpoint resume (its own README).
 - `s41`, `s42`: earlier runs, single faults, before the alarmd watchdog.
 
-In `s51` and `s52` gatewayd never restarted (`serial.log`: one `gatewayd: listening on` per run) and `reconnects` is 0 (`tools/campaign.py` counts a reconnect only when data arrives). faultd's watchdog now kills a silent gatewayd after 2 s only when the kernel's CPU-time count shows it spinning, and spares one that is only starved by the faults; the earlier runs of the same seeds, before that change, had 66 such watchdog restarts.
+In `s51` and `s52` gatewayd never restarted (`serial.log`: one `gatewayd: listening on` per run) and `reconnects` is 0 (`tools/campaign.py` counts a reconnect only when data arrives). faultd's watchdog kills a silent gatewayd after 2 s only when the kernel's CPU-time count shows it spinning, and spares one that is only starved by the faults.
 
-Every beat matched in both: 10,212 beats per run, the same label at the same position as the uninterrupted replay, through 546 and 563 faults, with no ECG sample lost.
+Every beat matched in both: 10,213 and 10,214 beats, the same label at the same position as the uninterrupted replay, through 546 and 563 faults, with no ECG sample lost.

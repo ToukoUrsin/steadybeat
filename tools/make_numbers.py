@@ -135,24 +135,37 @@ if rsp:
     # where this station's own missed beats were: annotated beats missed, summed per class
     n["recalls"]["micro_missed_by_class"] = {c: rs["classes"][c]["micro"]["ann_missed"]["sum"] for c in faults
                                              if rs["classes"][c]["micro"]["ann_missed"]["sum"]}
-    # memory corruption in one process, run by run (evidence/recalls/runs next to the summary): runs where one bed's
-    # detector kept running but stopped finding beats (no blind time, many annotated beats missed) and alarmd raised
-    # ASYSTOLE on that bed although MIT-BIH has beats there; and whether that bed's V-TACH still came when the same
-    # seed's nine-process run raised it
+    # memory corruption, run by run (evidence/recalls/runs next to the summary). Each run is one of: the station crashed
+    # (a station restart); one or more beds' detectors kept running but stopped finding beats (no blind time, 20 or more
+    # annotated beats missed: nothing told anyone the detector had stopped); beats only missed or relabelled; no effect.
+    # For a stalled bed: the alarms it raised, whether ASYSTOLE was false (MIT-BIH has beats there, and the same seed's
+    # nine-process run did not raise it), and which alarms the nine-process run of the same seed raised on that bed and
+    # this run never did
     rdir = os.path.join(os.path.dirname(os.path.abspath(rsp)), "runs")
-    def stalled(build, cls):
+    TECH = ("LEAD OFF", "CLASSIFIER DOWN", "DETECTOR DOWN", "SIGNAL DOWN")
+    def scribble_runs(build, cls):
         out_ = []
         for p_ in sorted(glob.glob(os.path.join(rdir, f"{build}-{cls}-*", "trial.json")), key=lambda x: int(x.split(os.sep)[-2].rsplit("-", 1)[1])):
-            t = json.load(open(p_)); run = p_.split(os.sep)[-2]
+            t = json.load(open(p_)); run = p_.split(os.sep)[-2]; s = t["summary"]
             ref = os.path.join(rdir, f"micro-{cls}-{t['seed']}", "trial.json")
             refb = json.load(open(ref))["beds"] if os.path.exists(ref) else {}
+            beds = []
             for b, v in t["beds"].items():
                 on = [a["type"] for a in v.get("alarms", []) if a.get("on", 1)]
-                if v.get("blind_s", 0) == 0 and v.get("ann_missed", 0) >= 20 and "ASYSTOLE" in on:
+                if v.get("blind_s", 0) == 0 and v.get("ann_missed", 0) >= 20:
                     ron = [a["type"] for a in refb.get(b, {}).get("alarms", []) if a.get("on", 1)]
-                    out_.append({"run": run, "bed": int(b), "record": v.get("record"), "ann_missed": v["ann_missed"], "ann_beats": v.get("ann_beats"),
-                                 "false_asystole": "ASYSTOLE" not in ron, "vtach_missing": "V-TACH" in ron and "V-TACH" not in on})
+                    beds.append({"run": run, "bed": int(b), "record": v.get("record"), "ann_missed": v["ann_missed"], "ann_beats": v.get("ann_beats"),
+                                 "ann_found": v.get("ann_found"), "alarms": sorted(set(on)), "asystole": "ASYSTOLE" in on,
+                                 "false_asystole": "ASYSTOLE" in on and "ASYSTOLE" not in ron, "vtach_missing": "V-TACH" in ron and "V-TACH" not in on,
+                                 "alarms_missing": sorted({a for a in ron if a not in on and a not in TECH}),
+                                 "tech_alarms": sorted({a for a in on if a in TECH})})
+            kind = ("crash" if s.get("station_restarts", 0) > 0 else "stalled" if beds else
+                    "changed" if s.get("ann_missed", 0) or s.get("missed", 0) or s.get("label_changed", 0) else "none")
+            out_.append({"run": run, "seed": t["seed"], "kind": kind, "ann_missed": s.get("ann_missed", 0), "label_changed": s.get("label_changed", 0),
+                         "blind_bed_s": s.get("blind_bed_s", 0), "stalled_beds": beds})
         return out_
+    def stalled(build, cls):
+        return [b for r in scribble_runs(build, cls) if r["kind"] == "stalled" for b in r["stalled_beds"]]
     # alarm delay with no fault (the nine-process control runs): why a live alarm comes most of a second after its beat
     lat = {}
     for p_ in glob.glob(os.path.join(rdir, "micro-control-*", "trial.json")):
@@ -171,10 +184,15 @@ if rsp:
                            + " after the beat: " + why + ". Rate alarms need 8 beats, V-TACH 4 V beats in a row.")
     if os.path.isdir(rdir) and "scribble" in cls_out:
         sc = cls_out["scribble"]
+        by = {b: scribble_runs(b, "scribble") for b in ("micro", "mono", "plain") if b in sc}
         n["recalls"]["scribble"] = {"runs": sc["mono"]["n"], "mono_stalled": stalled("mono", "scribble"),
+                                    "plain_stalled": stalled("plain", "scribble") if "plain" in by else [],
                                     "mono_runs_missed_beats": sc["mono"]["trials_missed_beats"],
-                                    "mono_station_crash_runs": rs["classes"]["scribble"]["mono"]["trials_any_blind"],
-                                    "micro_runs_missed_beats": sc["micro"]["trials_missed_beats"]}
+                                    "mono_station_crash_runs": sum(r["kind"] == "crash" for r in by["mono"]),
+                                    "micro_runs_missed_beats": sc["micro"]["trials_missed_beats"],
+                                    # per build: how many runs crashed the station, had a stalled detector, only missed or relabelled beats, or none
+                                    "kinds": {b: {k: sum(r["kind"] == k for r in rr) for k in ("crash", "stalled", "changed", "none")} for b, rr in by.items()},
+                                    "by_run": {b: [{k: r[k] for k in ("run", "kind", "ann_missed", "label_changed", "blind_bed_s")} for r in rr] for b, rr in by.items()}}
     tm, to = n["recalls"]["total"]["micro"], n["recalls"]["total"]["mono"]
     tp = n["recalls"]["total"].get("plain")
     pf = n["recalls"]["per_fault"]
@@ -219,6 +237,10 @@ if rtp:
         **{k: v for k, v in rt.items() if k.startswith("headline_")},
         "method_html": rt.get("method_html", ""),
     }
+    # the flat builds: no process raises its priority, but in every build faultd's watchdog timer pulse runs at 15 and the
+    # heartbeat pulses to faultd at 16 (target/common/steadybeat.h, SB_FAULTD_TICK_PRIO, SB_HELLO_PRIO)
+    FLATX = "but for faultd's watchdog tick, 15, and the heartbeat pulses to faultd, 16"
+    msx = lambda v: f"{v:.1f} ms" if v < 1000 else f"{v / 1000:.1f} s"   # a time in ms, as ms or s
     PF = ("prio", "flat")   # the items below compare these two; prio-nosp and flat-sp (gatewayd's CPU budget) are in "budget"
     at = 2                  # where the next realtime item goes in n["evidence"]
     storm_item = None
@@ -229,7 +251,7 @@ if rtp:
         cyc = sum(rows[c][b]["qrsd_cycle"]["n"] for c in one for b in rows[c] if b in PF)
         n["evidence"].insert(at, {"value": f"{fp['qrsd_cycle']['p99']:g} ms",
             "html": f"p99 time for a beat detector's cycle while the network process spins at 100% CPU (the freeze fault, {fp['runs']} runs, {fp['qrsd_cycle']['n']:,} cycles), with Steadybeat's priorities: detectors SCHED_FIFO 25, gatewayd 10 with its CPU budget. "
-                    f"The same build with every process at gatewayd's priority and no CPU budget: <strong>{ff['qrsd_cycle']['p99']:.1f} ms</strong>; newest sample to the alarm rules p99 {fp['sample_to_rules']['p99']:.1f} vs {ff['sample_to_rules']['p99']:.1f} ms. "
+                    f"The same build with every process at gatewayd's priority ({FLATX}) and no CPU budget: <strong>{ff['qrsd_cycle']['p99']:.1f} ms</strong>; newest sample to the alarm rules p99 {fp['sample_to_rules']['p99']:.1f} vs {ff['sample_to_rules']['p99']:.1f} ms. "
                     f"{miss} of {cyc:,} cycles missed the 200 ms deadline in either build: with one runaway process, round-robin alone was enough here; the priorities make the timing {round(ff['qrsd_cycle']['p99'] / fp['qrsd_cycle']['p99'])}x tighter{'; with 32 runaway threads it was not (below)' if 'storm32' in rows else ''}. "
                     "Timed by our own processes (CLOCK_MONOTONIC on QNX, KVM). <a href=\"https://github.com/ToukoUrsin/steadybeat/tree/main/evidence/realtime\" target=\"_blank\" rel=\"noopener\">evidence/realtime</a>"})
         at += 1
@@ -240,9 +262,10 @@ if rtp:
         nolost = len(lost) == 2 and all(x["missing"] == 0 for x in lost)
         storm_item = {"value": f"{mp} of {sp['qrsd_cycle']['n']:,}",
             "html": f"detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, {sp['runs']} runs of 60 s), with Steadybeat's priorities and gatewayd's CPU budget. "
-                    f"The same build with every process at gatewayd's priority and no CPU budget: <strong>{mf:,} of {sf['qrsd_cycle']['n']:,}</strong> updates missed it (starved detectors ran far fewer cycles), "
-                    f"DETECTOR DOWN was raised {sf['alarms_on'].get('DETECTOR DOWN', 0)} times (prio: {sp['alarms_on'].get('DETECTOR DOWN', 0)}), and the alarm rules went without a detector update for {sf['blind_s']:,.0f} of {4 * sf['fault_s']:,.0f} bed-seconds (prio: {sp['blind_s']:,.0f}). "
-                    f"Newest sample to the alarm rules p99: {sp['sample_to_rules']['p99']:.1f} ms vs {sf['sample_to_rules']['p99'] / 1000:.1f} s."
+                    f"The same build with every process at gatewayd's priority ({FLATX}) and no CPU budget: <strong>{mf:,} of {sf['qrsd_cycle']['n']:,}</strong> updates missed it (starved detectors ran fewer cycles), "
+                    + (f"DETECTOR DOWN was raised {sf['alarms_on'].get('DETECTOR DOWN', 0)} times (prio: {sp['alarms_on'].get('DETECTOR DOWN', 0)}), " if sf['alarms_on'].get('DETECTOR DOWN', 0) or sp['alarms_on'].get('DETECTOR DOWN', 0) else "no detector was silent long enough for DETECTOR DOWN (1.5 s) in either build, ")
+                    + f"and the alarm rules went without a detector update for {sf['blind_s']:,.0f} of {4 * sf['fault_s']:,.0f} bed-seconds (prio: {sp['blind_s']:,.0f}). "
+                    f"Newest sample to the alarm rules p99: {msx(sp['sample_to_rules']['p99'])} vs {msx(sf['sample_to_rules']['p99'])}."
                     + (f" No beat was lost in either build ({lost[0]['ref']:,} each): late detectors resume from their checkpoint." if nolost else "")}
         n["evidence"].insert(at, storm_item)
     def sweep(name):   # thread-count sweep: evidence/realtime/NAME/threads-N/summary.json, one rt_summary.py output per count
@@ -288,7 +311,8 @@ if rtp:
             how = f"SCHED_SPORADIC, {gs['worker_budget_ms']} ms per {gs['worker_period_ms']} ms per worker" if gs.get("policy") == "SCHED_SPORADIC" else "SCHED_SPORADIC"
             runs = f"{bs['runs']} runs each" if bs["runs"] == bf["runs"] else f"{bs['runs']} and {bf['runs']} runs"
             storm_item["html"] += (f" With a CPU budget on every network thread ({how}), the build with flat priorities missed {bs['misses']:,} of {bs['cycles']:,} "
-                                   f"instead of {bf['misses']:,} of {bf['cycles']:,}, and raised DETECTOR DOWN {bs['detector_down']} times instead of {bf['detector_down']} ({runs}).")
+                                   f"instead of {bf['misses']:,} of {bf['cycles']:,} ({runs})"
+                                   + (f", and raised DETECTOR DOWN {bs['detector_down']} times instead of {bf['detector_down']}." if bs['detector_down'] or bf['detector_down'] else "; neither raised DETECTOR DOWN."))
     swb = sweep("sweep-budget")   # flat-sp vs flat
     ks = [k for k in sorted(swb) if "flat-sp" in swb[k]]
     if ks:
@@ -306,7 +330,7 @@ if rtp:
             rn = {swb[k]["flat-sp"]["runs"] for k in ks}
             storm_item["html"] += (f" In a sweep of {ks[0]} to {ks[-1]} spinning threads{f' ({rn.pop()} runs each)' if len(rn) == 1 else ''}, the budgeted flat build missed "
                                    + ("no deadline at any count" if nxt is None else f"none up to {clean} threads and {swb[nxt]['flat-sp']['misses']:,} at {nxt}" if clean else f"{swb[nxt]['flat-sp']['misses']:,} already at {nxt} threads")
-                                   + ((f"; without the budget, the same flat build first missed at {ff_} threads in this sweep and at {first0} in the first one"
+                                   + ((f"; without the budget, the same flat build first missed at {ff_} threads in this sweep ({swb[ff_]['flat']['misses']:,} miss{'' if swb[ff_]['flat']['misses'] == 1 else 'es'} in 2 runs) and at {first0} in the first one"
                                        f" ({sw[first0]['flat']['misses']} misses at {first0} threads there, {swb[first0]['flat']['misses'] if first0 in swb and 'flat' in swb[first0] else 'not run'} here; 2 runs per count)."
                                        if first0 and first0 != ff_ else f"; without the budget, the first miss came at {ff_} threads.") if ff_ else "."))
 if hnp:
@@ -339,16 +363,16 @@ if hnp:
         rate = (f"at least {hn['ecg_per_s_min']} messages per second" + (f", {hn['baseline_ecg_per_s']:g} without a hang" if hn["baseline_ecg_per_s"] else "")) if hn["ecg_per_s_min"] is not None else ""
         why = f", because gatewayd now gives up on alarmd after {hn['gatewayd_send_timeout_ms']} ms" if hn["gatewayd_send_timeout_ms"] else ""
         rst = ("Neither build restarted gatewayd." if hn["gatewayd_restarts"] == ho["gatewayd_restarts"] == 0 else
-               f"gatewayd restarts: {hn['gatewayd_restarts']} (the previous build: {ho['gatewayd_restarts']}).")
+               f"gatewayd restarts: {hn['gatewayd_restarts']} (the earlier build: {ho['gatewayd_restarts']}).")
         span = f", {bad['min']:g}-{bad['max']:g} s each until the alarm state was current again" if bad else ""
         hung = f"hung ({hn['hangs']} times{span})"
         ex = next((e for e in n["evidence"] if e["html"].startswith("of patient data the internet-facing process")), None)
         if ex:   # the least-privilege item: what the internet-facing process can and cannot do to the rest
             ex["html"] += (f" While alarmd {hung}, the page's ECG kept arriving ({rate + '; ' if rate else ''}longest gap {hn['max_ecg_gap_s']:g} s; "
-                           f"the previous build: {ho['max_ecg_gap_s']:g} s){why}. {rst}")
+                           f"an earlier build, before the {hn['gatewayd_send_timeout_ms'] or 250} ms message timeouts: {ho['max_ecg_gap_s']:g} s){why}. {rst}")
         else:
             n["evidence"].append({"value": f"{hn['max_ecg_gap_s']:g} s",
-                "html": f"longest gap in the ECG stream to the page while alarmd {hung}; the previous build: {ho['max_ecg_gap_s']:g} s. "
+                "html": f"longest gap in the ECG stream to the page while alarmd {hung}; an earlier build, before the message timeouts: {ho['max_ecg_gap_s']:g} s. "
                         + (f"The stream kept {rate}{why}. " if rate else "") + rst})
 json.dump(n, open(out, "w"), indent=1)
 print(json.dumps({k: n[k] for k in ("detector", "classifier", "campaign")}, indent=1))

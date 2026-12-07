@@ -12,28 +12,49 @@
    20,
    20,
    20,
-   20,
+   16,
    0
   ],
   "samples_per_s": [
    724,
    724,
+   728,
    724,
    724,
    724,
    724,
    724,
-   727,
-   725,
    724,
+   580,
    0
   ],
   "max_ecg_gap_s": 0.2,
   "not_ok": 0,
-  "ok": 200,
+  "ok": 196,
   "drops": 0
  },
  "hangs": [
+  {
+   "s": 3.99,
+   "ecg_per_s": [
+    20,
+    16,
+    16,
+    20
+   ],
+   "samples_per_s": [
+    768,
+    760,
+    580,
+    904
+   ],
+   "max_ecg_gap_s": 0.46,
+   "not_ok": 60,
+   "ok": 5,
+   "drops": 0,
+   "snap_bad_s": 3.99,
+   "first_not_ok_s": 0.46
+  },
   {
    "s": 2.74,
    "ecg_per_s": [
@@ -42,11 +63,30 @@
     16
    ],
    "samples_per_s": [
-    624,
+    732,
     760,
     580
    ],
-   "max_ecg_gap_s": 0.45,
+   "max_ecg_gap_s": 0.46,
+   "not_ok": 42,
+   "ok": 1,
+   "drops": 0,
+   "snap_bad_s": 2.74,
+   "first_not_ok_s": 0.46
+  },
+  {
+   "s": 2.74,
+   "ecg_per_s": [
+    16,
+    16,
+    16
+   ],
+   "samples_per_s": [
+    732,
+    760,
+    580
+   ],
+   "max_ecg_gap_s": 0.46,
    "not_ok": 40,
    "ok": 1,
    "drops": 0,
@@ -54,45 +94,26 @@
    "first_not_ok_s": 0.46
   },
   {
-   "s": 2.72,
+   "s": 2.74,
    "ecg_per_s": [
     16,
     16,
     16
    ],
    "samples_per_s": [
-    724,
+    732,
     760,
     576
    ],
-   "max_ecg_gap_s": 0.45,
+   "max_ecg_gap_s": 0.46,
    "not_ok": 40,
    "ok": 1,
    "drops": 0,
-   "snap_bad_s": 2.72,
+   "snap_bad_s": 2.74,
    "first_not_ok_s": 0.46
   },
   {
-   "s": 2.72,
-   "ecg_per_s": [
-    16,
-    16,
-    16
-   ],
-   "samples_per_s": [
-    724,
-    760,
-    580
-   ],
-   "max_ecg_gap_s": 0.45,
-   "not_ok": 40,
-   "ok": 1,
-   "drops": 0,
-   "snap_bad_s": 2.72,
-   "first_not_ok_s": 0.46
-  },
-  {
-   "s": 3.98,
+   "s": 3.99,
    "ecg_per_s": [
     16,
     16,
@@ -102,58 +123,39 @@
    "samples_per_s": [
     728,
     760,
-    576,
-    908
+    580,
+    904
    ],
-   "max_ecg_gap_s": 0.45,
+   "max_ecg_gap_s": 0.46,
    "not_ok": 60,
    "ok": 1,
    "drops": 0,
-   "snap_bad_s": 3.98,
-   "first_not_ok_s": 0.46
-  },
-  {
-   "s": 2.72,
-   "ecg_per_s": [
-    16,
-    16,
-    16
-   ],
-   "samples_per_s": [
-    724,
-    760,
-    580
-   ],
-   "max_ecg_gap_s": 0.45,
-   "not_ok": 40,
-   "ok": 1,
-   "drops": 0,
-   "snap_bad_s": 2.72,
+   "snap_bad_s": 3.99,
    "first_not_ok_s": 0.46
   }
  ],
  "console": [
-  "alarmd: start #1, serving steadybeat/alarm",
-  "gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 135180)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)",
+  "# alarmd: start #1, serving steadybeat/alarm",
+  "gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 122898)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 744 KB (shared 0 KB)",
   "gatewayd: alarmd did not answer in 250 ms: snapshots not ok, ECG stream continues",
-  "faultd: watchdog alarmd pid 135180 silent 3346 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
+  "faultd: watchdog alarmd pid 122898 silent 3362 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
   "alarmd: start #2, serving steadybeat/alarm",
-  "gatewayd: alarmd answers again after 2268 ms (requests to alarmd timed out so far: 2, 0 of them while the courier was still held)",
+  "gatewayd: alarmd answers again after 3525 ms (requests to alarmd timed out so far: 3, 0 of them while the courier was still held)",
   "gatewayd: alarmd did not answer in 250 ms: snapshots not ok, ECG stream continues",
-  "faultd: watchdog alarmd pid 487448 silent 3192 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 2000 ms: stuck",
+  "faultd: watchdog alarmd pid 487438 silent 3467 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
   "alarmd: start #3, serving steadybeat/alarm",
-  "gatewayd: alarmd answers again after 2262 ms (requests to alarmd timed out so far: 4, 0 of them while the courier was still held)",
+  "gatewayd: alarmd answers again after 2285 ms (requests to alarmd timed out so far: 5, 0 of them while the courier was still held)",
   "gatewayd: alarmd did not answer in 250 ms: snapshots not ok, ECG stream continues",
-  "faultd: watchdog alarmd pid 491532 silent 3493 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
+  "faultd: watchdog alarmd pid 491538 silent 3088 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
   "alarmd: start #4, serving steadybeat/alarm",
-  "gatewayd: alarmd answers again after 2263 ms (requests to alarmd timed out so far: 6, 0 of them while the courier was still held)",
+  "gatewayd: alarmd answers again after 2269 ms (requests to alarmd timed out so far: 7, 0 of them while the courier was still held)",
   "gatewayd: alarmd did not answer in 250 ms: snapshots not ok, ECG stream continues",
-  "faultd: watchdog alarmd pid 495640 silent 3290 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
+  "faultd: watchdog alarmd pid 495630 silent 3069 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 2000 ms: stuck",
   "alarmd: start #5, serving steadybeat/alarm",
-  "gatewayd: alarmd answers again after 3519 ms (requests to alarmd timed out so far: 9, 0 of them while the courier was still held)",
+  "gatewayd: alarmd answers again after 2267 ms (requests to alarmd timed out so far: 9, 0 of them while the courier was still held)",
   "gatewayd: alarmd did not answer in 250 ms: snapshots not ok, ECG stream continues",
-  "faultd: watchdog alarmd pid 499724 silent 3491 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 2000 ms: stuck",
+  "faultd: watchdog alarmd pid 499730 silent 3469 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
   "alarmd: start #6, serving steadybeat/alarm",
-  "gatewayd: alarmd answers again after 2263 ms (requests to alarmd timed out so far: 11, 0 of them while the courier was still held)"
+  "gatewayd: alarmd answers again after 3521 ms (requests to alarmd timed out so far: 12, 0 of them while the courier was still held)"
  ]
 }

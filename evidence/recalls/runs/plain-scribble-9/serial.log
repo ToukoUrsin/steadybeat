@@ -41,7 +41,7 @@ stationd: -n: detectors start fresh after a restart (no checkpoint resume)
 ecgd: started, 4 beds, driver start #1
 alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: fresh start at sample 249
+qrsd bed 1: fresh start at sample 251
 qrsd bed 2: fresh start at sample 334
 qrsd bed 3: fresh start at sample 417
 qrsd bed 4: fresh start at sample 500
@@ -49,26 +49,27 @@ gatewayd: SCHED_SPORADIC priority 10 (low 2): set; budget 4 ms per 40 ms, find w
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
 stationd: 8 components as threads of pid 192524, memory limit 27536 KB
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 737 ms)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 739 ms)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 alarmd: bed 2 TACHY off
 gatewayd: scribble: 1000 random 8-byte writes over 5812 KB in 20 writable mappings (seed 9)
+gatewayd: scribble done, still running
 slm: Component 'sb-stationd' (pid 192524) terminated by uncaught signal 11
 stationd: -n: detectors start fresh after a restart (no checkpoint resume)
 ecgd: resumed, 4 beds, driver start #2
 alarmd: start #2, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: fresh start at sample 8097
-qrsd bed 2: fresh start at sample 8180
-qrsd bed 3: fresh start at sample 8263
-qrsd bed 4: fresh start at sample 8346
+qrsd bed 1: fresh start at sample 8092
+qrsd bed 2: fresh start at sample 8175
+qrsd bed 3: fresh start at sample 8258
+qrsd bed 4: fresh start at sample 8341
 gatewayd: SCHED_SPORADIC priority 10 (low 2): set; budget 4 ms per 40 ms, find workers 1 ms per 200 ms
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503824)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
-stationd: 8 components as threads of pid 503824, memory limit 27536 KB
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 860 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503822)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
+stationd: 8 components as threads of pid 503822, memory limit 27536 KB
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 847 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 571 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 558 ms)

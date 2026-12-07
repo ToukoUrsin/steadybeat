@@ -301,7 +301,7 @@ def main():
         ms = lambda us: f"{us / 1000:.1f} ms" if us >= 1000 else f"{us:.0f} µs"
         res["headline"] = (f"While gatewayd spins in the freeze fault, a detector cycle takes {ms(c['prio']['p50'])} (p50) / {ms(c['prio']['p99'])} (p99) "
                            f"with Steadybeat's priorities and {ms(c['flat']['p50'])} / {ms(c['flat']['p99'])} when every process runs at gatewayd's "
-                           f"priority; release-to-alarm-rules p99 {ms(r['prio']['p99'])} vs {ms(r['flat']['p99'])} "
+                           f"priority (but for faultd's watchdog tick and heartbeat pulses); release-to-alarm-rules p99 {ms(r['prio']['p99'])} vs {ms(r['flat']['p99'])} "
                            f"({c['prio']['n']} and {c['flat']['n']} cycles, {fz['prio']['runs']} runs per build, "
                            f"{fz['prio']['deadline_misses']['qrsd_cycle'] + fz['flat']['deadline_misses']['qrsd_cycle']} missed 200 ms deadlines in either).")
     for st in sorted({k.split("/")[1] for k in table if k.split("/")[1].startswith("storm")}):
@@ -315,11 +315,11 @@ def main():
         ms = lambda us: f"{us / 1000:.1f} ms" if us >= 1000 else f"{us:.0f} µs"
         res["headline_" + st] = (f"While {st[5:]} threads of gatewayd spin at once (thread storm), detector updates reach the alarm rules "
                                  f"{ms(r['prio']['p99'])} (p99) after release with Steadybeat's priorities and {ms(r['flat']['p99'])} when every "
-                                 f"process runs at gatewayd's priority; {miss['prio']} of {n['prio']} vs {miss['flat']} of {n['flat']} updates "
+                                 f"process runs at gatewayd's priority (but for faultd's watchdog tick and heartbeat pulses); {miss['prio']} of {n['prio']} vs {miss['flat']} of {n['flat']} updates "
                                  f"missed the 200 ms deadline; newest sample to alarm rules p99 {ms(s['prio']['p99'])} vs {ms(s['flat']['p99'])} "
                                  f"({sr['prio']['runs']} runs per build).")
     res["method_html"] = ("Two measurement builds of the same source, identical except for one flag: <b>prio</b> (the priorities Steadybeat sets) and "
-                          "<b>flat</b> (FLAT_PRIO=1: no process raises its priority, so all run at SCHED_RR 10, gatewayd's). Each trial boots a fresh "
+                          "<b>flat</b> (FLAT_PRIO=1: no process raises its priority, so all run at SCHED_RR 10, gatewayd's; in every build faultd handles its watchdog timer pulse at priority 15 and the once-a-second heartbeat pulses at 16). Each trial boots a fresh "
                           "image in QEMU/KVM (1 vCPU), 15 s of monitoring with a client connected, then 60 s in which the fault is injected again "
                           "and again, then 8 s. Our own processes timestamp every timer expiry, detector cycle, beat and alarm-rule run with "
                           "CLOCK_MONOTONIC into a shared-memory ring; nothing is timed from the host. Same seeds and ECG records on both builds, "

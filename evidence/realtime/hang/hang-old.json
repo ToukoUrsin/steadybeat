@@ -12,51 +12,51 @@
    20,
    20,
    20,
-   16,
+   20,
    0
   ],
   "samples_per_s": [
    724,
    724,
+   724,
+   724,
+   724,
+   724,
+   724,
+   724,
+   724,
    720,
-   724,
-   724,
-   724,
-   724,
-   724,
-   724,
-   580,
    0
   ],
   "max_ecg_gap_s": 0.2,
   "not_ok": 0,
-  "ok": 196,
+  "ok": 200,
   "drops": 0
  },
  "hangs": [
   {
-   "s": 3.13,
+   "s": 3.25,
    "ecg_per_s": [
     4,
     0,
-    4,
-    4
+    0,
+    8
    ],
    "samples_per_s": [
-    144,
+    44,
     0,
-    144,
-    2108
+    0,
+    2336
    ],
-   "max_ecg_gap_s": 2.93,
+   "max_ecg_gap_s": 3.04,
    "not_ok": 4,
-   "ok": 5,
+   "ok": 1,
    "drops": 0,
-   "snap_bad_s": 3.13,
-   "first_not_ok_s": 2.93
+   "snap_bad_s": 3.25,
+   "first_not_ok_s": 3.05
   },
   {
-   "s": 2.5,
+   "s": 2.49,
    "ecg_per_s": [
     4,
     0,
@@ -65,47 +65,28 @@
    "samples_per_s": [
     112,
     0,
-    1796
+    1792
    ],
-   "max_ecg_gap_s": 2.3,
+   "max_ecg_gap_s": 2.29,
    "not_ok": 4,
    "ok": 1,
    "drops": 0,
-   "snap_bad_s": 2.5,
-   "first_not_ok_s": 2.3
+   "snap_bad_s": 2.49,
+   "first_not_ok_s": 2.29
   },
   {
    "s": 2.45,
    "ecg_per_s": [
-    0,
-    0,
-    8
-   ],
-   "samples_per_s": [
-    0,
-    0,
-    1908
-   ],
-   "max_ecg_gap_s": 2.25,
-   "not_ok": 4,
-   "ok": 1,
-   "drops": 0,
-   "snap_bad_s": 2.45,
-   "first_not_ok_s": 2.25
-  },
-  {
-   "s": 2.45,
-   "ecg_per_s": [
-    4,
+    8,
     0,
     8
    ],
    "samples_per_s": [
-    144,
+    148,
     0,
-    1764
+    1760
    ],
-   "max_ecg_gap_s": 2.25,
+   "max_ecg_gap_s": 2.24,
    "not_ok": 4,
    "ok": 5,
    "drops": 0,
@@ -113,22 +94,41 @@
    "first_not_ok_s": 2.25
   },
   {
+   "s": 2.97,
+   "ecg_per_s": [
+    4,
+    0,
+    8
+   ],
+   "samples_per_s": [
+    112,
+    0,
+    2136
+   ],
+   "max_ecg_gap_s": 2.77,
+   "not_ok": 4,
+   "ok": 1,
+   "drops": 0,
+   "snap_bad_s": 2.97,
+   "first_not_ok_s": 2.77
+  },
+  {
    "s": 3.45,
    "ecg_per_s": [
-    0,
+    4,
     0,
     0,
     8
    ],
    "samples_per_s": [
+    4,
     0,
     0,
-    0,
-    2628
+    2480
    ],
-   "max_ecg_gap_s": 3.25,
+   "max_ecg_gap_s": 3.24,
    "not_ok": 4,
-   "ok": 1,
+   "ok": 3,
    "drops": 0,
    "snap_bad_s": 3.45,
    "first_not_ok_s": 3.25
@@ -136,16 +136,16 @@
  ],
  "console": [
   "# alarmd: start #1, serving steadybeat/alarm",
-  "gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 122898)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 676 KB (shared 0 KB)",
-  "faultd: watchdog alarmd pid 122898 silent 3155 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 2000 ms: stuck",
+  "gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192526)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 676 KB (shared 0 KB)",
+  "faultd: watchdog alarmd pid 192526 silent 3101 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
   "alarmd: start #2, serving steadybeat/alarm",
-  "faultd: watchdog alarmd pid 487441 silent 3091 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 2000 ms: stuck",
+  "faultd: watchdog alarmd pid 487448 silent 3264 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
   "alarmd: start #3, serving steadybeat/alarm",
-  "faultd: watchdog alarmd pid 491538 silent 3091 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
+  "faultd: watchdog alarmd pid 491534 silent 3270 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
   "alarmd: start #4, serving steadybeat/alarm",
-  "faultd: watchdog alarmd pid 495633 silent 3291 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
+  "faultd: watchdog alarmd pid 495640 silent 3169 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
   "alarmd: start #5, serving steadybeat/alarm",
-  "faultd: watchdog alarmd pid 499730 silent 3291 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
+  "faultd: watchdog alarmd pid 499726 silent 3293 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 2000 ms: stuck",
   "alarmd: start #6, serving steadybeat/alarm"
  ]
 }
