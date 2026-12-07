@@ -2,7 +2,7 @@
 
 Each directory: `campaign.json` (faults, alarm events, beats compared with an uninterrupted host replay), `campaign-beats-N.json` (every beat per bed, QNX and reference) and `serial.log` (the QNX console, with SLM's restart messages). `tools/campaign.py` made them; `tools/make_numbers.py` sums them into web/numbers.json.
 
-- `s51`, `s52`: the final build, 30 min each, a fault every 4 s, a quarter of them paired (`--pairs 0.25`).
+- `s51`, `s52`: the final build, 30 min each, in QEMU with KVM (`image/run-qemu.sh` picks KVM when `/dev/kvm` is there, as on the host these ran on), a fault every 4 s, a quarter of them paired (`--pairs 0.25`).
 - `cf41`: the counterfactual, the same 443 faults with and without checkpoint resume (its own README).
 - `s41`, `s42`: earlier runs, single faults, before the alarmd watchdog.
 

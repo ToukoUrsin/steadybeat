@@ -9,7 +9,7 @@ The beat detector and classifier (`target/sbdetect`, same code as `qrsd` + `beat
 - `class-ds2.json`: classification of the DS2 records (inter-patient split of de Chazal et al. 2004) by `tools/eval_class.py`.
 
 ## campaigns/
-Fault-injection campaigns (`tools/run_campaign.sh`): a fresh QNX boot in QEMU, a random fault every 4 s (SIGSEGV, SIGKILL, or a hang that only the alarmd watchdog can catch) for 30 minutes, then every beat compared with an uninterrupted replay of the same recording on the host (`target/sbreplay`).
+Fault-injection campaigns (`tools/run_campaign.sh`): a fresh QNX boot in QEMU (with KVM for every run in this folder), a random fault every 4 s (SIGSEGV, SIGKILL, or a hang that only the alarmd watchdog can catch) for 30 minutes, then every beat compared with an uninterrupted replay of the same recording on the host (`target/sbreplay`).
 
 - `*/campaign.json`: faults, acknowledgements, per-bed comparison, alarms and their latencies, final status of every process.
 - `*/serial.log`: the full QNX console: every SLM restart (`slm: Component 'sb-...' terminated by uncaught signal N`) and every resume.
