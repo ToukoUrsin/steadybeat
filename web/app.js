@@ -608,8 +608,9 @@ function recallCards() {
     let h = '<h3>' + esc(c.title) + '</h3>';
     if (lead) h += '<blockquote>“' + esc(lead.reason) + '”<cite>' + esc(device(lead)) + ', ' + lead.date.slice(0, 4) +
       ' · <a href="' + esc(lead.fda_url) + '" target="_blank" rel="noopener">FDA recall ' + esc(lead.number) + '</a></cite></blockquote>';
-    if (others.length) h += '<p class="also">Also: ' + others.map((r) => '<a href="' + esc(r.fda_url) + '" target="_blank" rel="noopener">' + esc(device(r) || r.number) + ' (' + r.date.slice(0, 4) + ')</a>').join(', ') + '</p>';
-    h += '<p class="what"><strong>Planted here:</strong> ' + esc(c.what) + '</p>';
+    // secondary text waits behind one disclosure: what is planted, and the other recalls of this kind
+    let more = '<p class="what"><strong>Planted here:</strong> ' + esc(c.what) + '</p>';
+    if (others.length) more += '<p class="also">Also: ' + others.map((r) => '<a href="' + esc(r.fda_url) + '" target="_blank" rel="noopener">' + esc(device(r) || r.number) + ' (' + r.date.slice(0, 4) + ')</a>').join(', ') + '</p>';
     const m = NUM && NUM.recalls && NUM.recalls.classes[cls];
     if (m) {
       const a = m.micro, b = m.mono;
@@ -617,6 +618,7 @@ function recallCards() {
         '<span>Same code, one process</span><b class="bad">' + f1(b.blind_bed_s) + ' bed-s blind' + (b.ann_missed ? ', ' + f1(b.ann_missed) + ' beats missed' : '') +
         (b.station_restarts >= 1 ? ', station restarted' : b.station_restarts ? ', station restarted ' + f1(b.station_restarts) + ' times per run' : '') + '</b><span></span><span class="also">mean of ' + a.n + ' runs each, same defect, same KVM host</span></div>';
     }
+    h += '<details class="more rc-more"><summary>What is planted' + (others.length ? ' · ' + others.length + ' more ' + (others.length === 1 ? 'recall' : 'recalls') + ' like it' : '') + '</summary>' + more + '</details>';
     h += '<div class="rc-acts"><button class="btn rc-btn" data-cls="' + cls + '">Replay on QNX</button>' +
       '<button type="button" class="link-btn rc-rec" data-cls="' + cls + '"' + (TWIN && !TWIN.classes[cls] ? ' hidden' : '') + '>See the recorded comparison</button></div>';
     card.innerHTML = h;
@@ -809,9 +811,20 @@ fetch('/numbers.json').then((r) => r.json()).then((n) => {
   const ul = $('#evidence');
   for (const it of n.evidence) {
     const li = document.createElement('li');
-    li.innerHTML = '<b></b><span></span>';
+    li.innerHTML = '<b></b><div class="ev-t"><span></span></div>';
     li.firstChild.textContent = it.value;
-    li.lastChild.innerHTML = it.html;
+    const sp = li.querySelector('span');
+    sp.innerHTML = it.html;
+    // long measurements show three lines; the rest is one press away
+    if (sp.textContent.length > 90) {
+      sp.className = 'clamp';
+      // drop the button where the whole text already fits
+      requestAnimationFrame(() => { if (sp.classList.contains('clamp') && sp.scrollHeight <= sp.clientHeight + 1) { sp.classList.remove('clamp'); if (more.isConnected) more.remove(); } });
+      const more = document.createElement('button');
+      more.type = 'button'; more.className = 'link-btn ev-more'; more.textContent = 'Read all'; more.setAttribute('aria-expanded', 'false');
+      more.addEventListener('click', () => { const open = sp.classList.toggle('clamp') === false; more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Show less' : 'Read all'; });
+      li.lastChild.appendChild(more);
+    }
     ul.appendChild(li);
   }
 }).catch(() => {});

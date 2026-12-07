@@ -148,7 +148,7 @@
     const x = (t) => G + (Math.max(-PRE, Math.min(POST, t)) + PRE) / (PRE + POST) * (W - G - R);
     const ly = (b) => T + (b - 1) * LH;
     const cur = Math.min(cursor, POST);
-    c.font = '500 11px "Inter Tight", system-ui, sans-serif'; c.textBaseline = 'middle';
+    c.font = '500 12px "Inter Tight", system-ui, sans-serif'; c.textBaseline = 'middle';
     // lanes
     for (let b = 1; b <= 4; b++) {
       c.fillStyle = C.text; c.textAlign = 'left';
@@ -176,7 +176,7 @@
       if (a > cur) continue;
       const x0 = x(a), x1 = x(Math.min(z, cur));
       c.fillStyle = hatch(c); c.fillRect(x0, ly(b) + 3, Math.max(2, x1 - x0), LH - 6);
-      if (x1 - x0 > 84) { c.fillStyle = '#ffd9d4'; c.textAlign = 'left'; c.font = '600 10px "Inter Tight", system-ui, sans-serif'; c.fillText('NO DETECTOR', x0 + 5, ly(b) + LH / 2); c.font = '500 11px "Inter Tight", system-ui, sans-serif'; }
+      if (x1 - x0 > 84) { c.fillStyle = '#ffd9d4'; c.textAlign = 'left'; c.font = '600 12px "Inter Tight", system-ui, sans-serif'; c.fillText('NO DETECTOR', x0 + 5, ly(b) + LH / 2); c.font = '500 12px "Inter Tight", system-ui, sans-serif'; }
     }
     // beats, as ticks
     const th = Math.max(6, LH * 0.56);
@@ -188,21 +188,20 @@
       c.fillStyle = C.v;
       for (const [t, cls, st] of bt) if (t <= cur && t >= -PRE && cls === 'V' && st !== 2) c.fillRect(Math.round(x(t)) - 1, y0 - 1, 2, th + 2);
       // label changed: a hollow amber tick with a small "?"
-      c.strokeStyle = C.changed; c.fillStyle = C.changed; c.lineWidth = 1.2; c.font = '700 9px "Inter Tight", system-ui, sans-serif'; c.textAlign = 'center';
+      c.strokeStyle = C.changed; c.fillStyle = C.changed; c.lineWidth = 1.2; c.font = '700 12px "Inter Tight", system-ui, sans-serif'; c.textAlign = 'center';
       for (const [t, , st] of bt) if (st === 2 && t <= cur && t >= -PRE) { const px = Math.round(x(t)); c.strokeRect(px - 1.5, y0 + 0.5, 3, th - 1); c.fillText('?', px, y0 - 3); }
       // missed: an open circle on the lane's baseline where the beat should have been
       c.strokeStyle = C.missed; c.lineWidth = 1.3;
       for (const t of side.beds[b].missed) if (t <= cur && t >= -PRE) { c.beginPath(); c.arc(x(t), ly(b) + LH - 4.5, 2.6, 0, 7); c.stroke(); }
     }
-    c.font = '500 11px "Inter Tight", system-ui, sans-serif';
-    // frozen label, above the lanes
-    c.textAlign = 'left'; c.font = '600 10px "Inter Tight", system-ui, sans-serif';
+    // frozen label, above the lanes; live, it is this page's feed that paused (it comes through gatewayd)
+    c.textAlign = 'left'; c.font = '600 12px "Inter Tight", system-ui, sans-serif';
     let fEnd = -1;
-    const fw = c.measureText('SCREEN FROZEN').width;
-    for (const [a] of side.frozen) if (a <= cur) { const lx = Math.max(x(a) + 2, fEnd + 8); if (lx + fw > W) break; c.fillStyle = '#b8c2cb'; c.fillText('SCREEN FROZEN', lx, ROW1); fEnd = lx + fw; }
+    const fLabel = side.live ? 'PAGE FEED PAUSED' : 'SCREEN FROZEN', fw = c.measureText(fLabel).width;
+    for (const [a] of side.frozen) if (a <= cur) { const lx = Math.max(x(a) + 2, fEnd + 8); if (lx + fw > W) break; c.fillStyle = '#b8c2cb'; c.fillText(fLabel, lx, ROW1); fEnd = lx + fw; }
     // restarts
     const tri = (px, y) => { c.beginPath(); c.moveTo(px - 4, y); c.lineTo(px + 4, y); c.lineTo(px, y + 6); c.closePath(); c.fill(); };
-    c.font = '500 10px "Inter Tight", system-ui, sans-serif';
+    c.font = '500 12px "Inter Tight", system-ui, sans-serif';
     let labelEnd = -1;
     for (const g of side.groups) {
       if (g.t > cur) continue;
@@ -227,7 +226,7 @@
     const fx = Math.round(x(0)) + 0.5;
     c.strokeStyle = C.fault; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(fx, T); c.lineTo(fx, H - A); c.stroke(); c.setLineDash([]);
     // axis
-    c.font = '500 10px "Inter Tight", system-ui, sans-serif'; c.fillStyle = C.dim;
+    c.font = '500 12px "Inter Tight", system-ui, sans-serif'; c.fillStyle = C.dim;
     for (let t = -PRE; t <= POST + 0.01; t += 5) {
       const px = x(t);
       c.textAlign = t === -PRE ? 'left' : t >= POST ? 'right' : 'center';
@@ -249,10 +248,14 @@
         const big = small ? 15 : 22, mx = G + (W - G - R) / 2, my = T + (H - T - A) / 2;
         c.textAlign = 'center'; c.font = '700 ' + big + 'px "Inter Tight", system-ui, sans-serif';
         const watched = !o.restart && [1, 2, 3, 4].every((b) => !side.beds[b].blind.some(([a, z]) => a <= cur && cur <= z));
-        c.fillStyle = o.restart ? '#ff6b5e' : '#e9eef2';
-        c.fillText(o.restart ? 'STATION RESTARTING' : watched ? 'SCREEN FROZEN · BEDS STILL WATCHED' : 'ALL FOUR BEDS: NO DATA', mx, my - (small ? 6 : 8));
-        c.font = '500 ' + (small ? 11 : 12) + 'px "Inter Tight", system-ui, sans-serif'; c.fillStyle = C.dim;
-        c.fillText((cur - o[0]).toFixed(1) + ' s' + (side.live ? '' : ' of ' + (o[1] - o[0]).toFixed(1) + ' s'), mx, my + (small ? 10 : 14));
+        // live, a pause is this page's feed: it reaches the page through gatewayd, while detector status comes over QNX's serial console
+        const head = o.restart ? 'STATION RESTARTING' : watched ? (side.live ? 'BEDS STILL WATCHED' : 'SCREEN FROZEN · BEDS STILL WATCHED') : 'ALL FOUR BEDS: NO DATA';
+        c.fillStyle = o.restart ? '#ff6b5e' : watched && side.live ? C.beat : '#e9eef2';
+        c.fillText(head, mx, my - (small ? 6 : 8));
+        c.font = '500 12px "Inter Tight", system-ui, sans-serif'; c.fillStyle = C.text;
+        const secs = (cur - o[0]).toFixed(1) + ' s' + (side.live ? '' : ' of ' + (o[1] - o[0]).toFixed(1) + ' s');
+        const long = 'page feed paused ' + secs + ': it comes through gatewayd', sub = side.live && c.measureText(long).width < W - G - R - 12 ? long : side.live ? 'feed paused ' + secs : secs;
+        c.fillText(sub, mx, my + (small ? 10 : 14));
       } else {
         // after it: a thin mark over the span, with its length
         const x0 = x(o[0]), x1 = x(Math.min(o[1], POST));
@@ -287,7 +290,7 @@
       ['l', 'r'].map((s) => '<div class="tw-side tw-' + s + '"><div class="tw-h"><span class="tw-tag"></span><b class="tw-name"></b><span class="tw-call" aria-live="polite"></span></div>' +
         '<canvas class="tw-cv" role="img"></canvas><p class="tw-stat"></p><p class="tw-src"></p></div>').join('') +
       '</div>' +
-      '<div class="tw-foot"><ul class="tw-legend" aria-label="Legend"><li><i class="lg-beat"></i>beat</li><li><i class="lg-v"></i>V beat</li><li><i class="lg-blind"></i>NO DETECTOR</li><li><i class="lg-frozen"></i>SCREEN FROZEN</li><li><i class="lg-mark"></i>restart</li><li><i class="lg-fault"></i>fault planted</li><li><i class="lg-changed"></i>label changed</li><li><i class="lg-missed"></i>missed beat</li></ul><p class="tw-result" aria-live="polite"></p></div>' +
+      '<div class="tw-foot"><ul class="tw-legend" aria-label="Legend"><li><i class="lg-beat"></i>beat</li><li><i class="lg-v"></i>V beat</li><li><i class="lg-blind"></i>NO DETECTOR</li><li><i class="lg-frozen"></i>SCREEN FROZEN (live: page feed paused)</li><li><i class="lg-mark"></i>restart</li><li><i class="lg-fault"></i>fault planted</li><li><i class="lg-changed"></i>label changed</li><li><i class="lg-missed"></i>missed beat</li></ul><p class="tw-result" aria-live="polite"></p></div>' +
       '</div>';
     const root = slot.firstElementChild;
     const v = { where, slot, root, mode: null, cls: null, r: null, t0: 0, start: 0, sides: null, cache: null, called: '' };
@@ -309,7 +312,8 @@
     $('.tw-tag', L).textContent = mode === 'live' ? 'LIVE' : 'RECORDED';
     $('.tw-tag', L).className = 'tw-tag ' + (mode === 'live' ? 'live' : 'rec');
     $('.tw-name', L).textContent = mode === 'live' ? 'This QNX station, live now' : 'This station’s nine processes';
-    $('.tw-src', L).innerHTML = mode === 'live' ? 'Each tick is a beat as it reached this page from QNX, by arrival time. SCREEN FROZEN here: nothing reached this page for over ' + LIVE_GAP + ' s.' : srcHtml(cd && cd.micro, false);
+    $('.tw-src', L).innerHTML = mode === 'live' ? (cls === 'loop' ? 'Each tick is a beat as it reached this page from QNX, by arrival time. Grey: nothing reached this page for over ' + LIVE_GAP + ' s.'
+      : '<b class="tw-why">This page reads QNX through gatewayd, the process this fault hits,</b> so its feed pauses (grey: nothing for over ' + LIVE_GAP + ' s). Detector status comes over QNX\'s serial console, which does not pass through gatewayd.') : srcHtml(cd && cd.micro, false);
     $('.tw-tag', Rt).textContent = 'RECORDED'; $('.tw-tag', Rt).className = 'tw-tag rec';
     $('.tw-name', Rt).textContent = 'The same code as one process';
     $('.tw-src', Rt).innerHTML = cd ? srcHtml(cd.mono, true, cls) : 'No recorded run for this fault.';
@@ -384,7 +388,7 @@
     // beats can be scored as missed or relabelled only against a reference, after the run: the live side counts beats
     const fmt = (s, live) => s ? '<span>Detectors running</span> <b class="' + (s.det < 4 ? 'bad' : 'ok') + '">' + s.det + ' of 4</b>' +
       (v.quiet && !live ? '<span>Missed so far</span> <b class="' + (s.missed ? 'bad' : '') + '">' + dash(s.missed) + '</b><span>Relabelled so far</span> <b class="' + (s.relab ? 'bad' : '') + '">' + dash(s.relab) + '</b>'
-        : '<span>Beats since the fault</span> <b>' + dash(s.beats) + '</b>') + (s.frozen ? '<span class="fz">Screen frozen</span>' : '') : '';
+        : '<span>Beats since the fault</span> <b>' + dash(s.beats) + '</b>') + (s.frozen ? '<span class="fz">' + (live ? 'Page feed paused' : 'Screen frozen') + '</span>' : '') : '';
     const sl = left && sideStat(left, cursor), sr = v.right && sideStat(v.right, cursor);
     const hl = fmt(sl, v.mode === 'live'), hr = fmt(sr, false);
     if ($('.tw-stat', L)._h !== hl) { $('.tw-stat', L).innerHTML = hl; $('.tw-stat', L)._h = hl; }

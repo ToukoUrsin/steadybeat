@@ -14,7 +14,7 @@
 <body>
 <header class="top">
   <div class="brand">steadybeat<i>.</i></div>
-  <p class="pitch">Four ECG beds watched by nine QNX processes. Replay the software fault behind a real FDA recall, and only the failed part restarts while the beds go on.</p>
+  <p class="pitch"><b>Four ECG beds</b> watched by nine QNX processes. Replay the software fault behind <b>a real FDA recall</b>, and <b>only the failed part restarts</b> while the beds go on.</p>
   <div id="chip" class="chip" data-state="connecting" role="status" aria-live="polite"><span class="dot"></span><span id="chip-text">Connecting</span></div>
 </header>
 
@@ -42,6 +42,9 @@
       </template>
       <p class="legend">Marks above each trace: <b>N</b> normal, <b class="v">V</b> ventricular, <b>S</b> supraventricular, <b>F</b> fusion, <b>Q</b> unclassified beat. Everyone on this page shares one QNX system. <span id="viewers"></span></p>
     </section>
+  </section>
+
+  <div class="station">
 
     <section class="stage" id="stage" data-view="cta" aria-labelledby="cta-h">
       <div class="cta" id="cta">
@@ -53,15 +56,15 @@
           <p class="cta-what" id="cta-what">&nbsp;</p>
           <button id="hero-btn" class="btn btn-hero" disabled>Replay this recall on QNX</button>
           <p class="cta-note" id="cta-note" aria-live="polite"></p>
-          <button class="link-btn" id="hero-rec" type="button">Or watch the recorded comparison, no QNX needed</button>
-          <a class="link-btn jump" href="#break-h">Or crash any process yourself ↓</a>
+          <div class="cta-alt">
+            <button class="btn btn-ghost" id="hero-rec" type="button"><span>Watch the recorded comparison</span><span class="sub">no QNX needed</span></button>
+            <a class="btn btn-ghost jump" href="#break-h"><span>Crash any process yourself <i class="arr" aria-hidden="true"></i></span><span class="sub">SIGSEGV, SIGKILL or hang</span></a>
+          </div>
         </div>
       </div>
       <div class="twin-slot" id="hero-twin"></div>
     </section>
-  </section>
 
-  <div class="station">
   <aside class="side">
     <section class="break" aria-labelledby="break-h">
       <h2 id="break-h">Break it</h2>
@@ -70,7 +73,8 @@
         <thead><tr><th>Process</th><th>pid</th><th title="Times restarted since boot">Restarts</th><th><span class="sr">Actions</span></th></tr></thead>
         <tbody id="procs"></tbody>
       </table>
-      <p class="hint">faultd and gatewayd are not targets. Hang freezes a process without killing it. A hung detector: after 1.5 s of silence the alarm engine's watchdog raises DETECTOR DOWN, and faultd asks the QNX kernel whether it is stuck or only waiting for CPU, and kills it only if it is stuck. A hung alarm engine: faultd's own watchdog misses its heartbeat for 3 s and does the same.</p>
+      <p class="hint">faultd and gatewayd are not targets. Hang freezes a process without killing it.</p>
+      <details class="more"><summary>How a hang is caught</summary><p class="hint">A hung detector: after 1.5 s of silence the alarm engine's watchdog raises DETECTOR DOWN, and faultd asks the QNX kernel whether it is stuck or only waiting for CPU, and kills it only if it is stuck. A hung alarm engine: faultd's own watchdog misses its heartbeat for 3 s and does the same.</p></details>
     </section>
     <section class="log-sec" aria-labelledby="log-h">
       <h2 id="log-h">What happened</h2>
@@ -85,11 +89,12 @@
 
   <section class="recalls" aria-labelledby="rc-h">
     <h2 id="rc-h">Replay a real recall</h2>
-    <p class="lede">Patient monitors and central stations have been recalled because one software fault froze, restarted or silenced a monitor, a display or a whole central station. Below are <span id="rc-count">the</span> recalls of that kind, in the FDA's own words. Each card plants that kind of fault, marked as planted in the source, into one QNX process of this station. Press it and see what the rest of the station does.</p>
+    <p class="lede"><span id="rc-count">The</span> FDA recalls, in the FDA's own words, where one software fault froze, restarted or silenced a patient monitor, a display or a whole central station. Each card plants that kind of fault, marked as planted in the source, into one QNX process of this station. Press it and see what the rest of the station does.</p>
     <div class="rc-live" id="rc-live" hidden aria-live="polite"></div>
     <div class="twin-slot" id="rc-twin" hidden></div>
+    <p class="rc-swipe" aria-hidden="true">Swipe for every kind of fault</p>
     <div class="rc-grid" id="rc-grid"></div>
-    <p class="hint" id="rc-method"></p>
+    <details class="more"><summary>How these were measured</summary><p class="hint" id="rc-method"></p></details>
     <section class="replays" id="replays" aria-labelledby="rp-h">
       <h2 id="rp-h">Every replay of both builds</h2>
       <p class="rp-cap" id="rp-cap">Loading the recorded runs…</p>
@@ -100,21 +105,21 @@
         <li><i class="rp-t red" aria-hidden="true" style="--k:.35"></i><i class="rp-t red" aria-hidden="true" style="--k:1"></i>a bed without a detector (bed-seconds)</li>
       </ul>
       <div class="rp-grid" id="rp-grid"></div>
-      <p class="hint rp-src" id="rp-src"></p>
+      <details class="more"><summary>Where each run is recorded</summary><p class="hint rp-src" id="rp-src"></p></details>
     </section>
   </section>
 
   <div class="lower">
   <section class="probe" aria-labelledby="probe-h">
     <h2 id="probe-h">The internet-facing process can only ask</h2>
-    <p class="lede">gatewayd is the only process that talks to this page. At start it drops to uid 101 and locks away every QNX ability (procmgr_ability). It then tries three harmful things on purpose. The first two would fail for any ordinary user; fork() is allowed to every user and fails only because the ability is gone. Everything this page can change, it asks faultd for, and faultd allows only the demo's faults and patient controls.</p>
+    <p class="lede">gatewayd is the only process that talks to this page. At start it drops to uid 101 and locks away every QNX ability (procmgr_ability). It then tries three harmful things on purpose.</p>
     <dl class="probe-res">
       <div class="pr-head" aria-hidden="true"><span></span><span>This station, live</span><span>Same code as one process, recorded</span></div>
       <div><dt>Kill the alarm engine</dt><dd id="probe-kill">…</dd><dd class="pr-mono" data-k="kill">…</dd></div>
       <div><dt>Open bed 1's ECG for writing</dt><dd id="probe-open">…</dd><dd class="pr-mono" data-k="open">…</dd></div>
       <div><dt>Start a new process, fork()</dt><dd id="probe-fork">…</dd><dd class="pr-mono" data-k="fork">…</dd></div>
     </dl>
-    <p class="hint pr-src" id="probe-src"></p>
+    <details class="more"><summary>Why each one fails, and the source</summary><p class="hint">The first two would fail for any ordinary user; fork() is allowed to every user and fails only because the ability is gone. Everything this page can change, it asks faultd for, and faultd allows only the demo's faults and patient controls.</p><p class="hint pr-src" id="probe-src"></p></details>
     <button id="probe-btn" class="btn btn-ghost">Run the probe again</button>
   </section>
   <section class="evidence" aria-labelledby="ev-h">
