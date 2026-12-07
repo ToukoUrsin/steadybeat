@@ -163,8 +163,8 @@ if rtp:
         miss = sum(sum(rows[c][b]["deadline_misses"].values()) for c in one for b in rows[c] if b in PF)
         cyc = sum(rows[c][b]["qrsd_cycle"]["n"] for c in one for b in rows[c] if b in PF)
         n["evidence"].insert(at, {"value": f"{fp['qrsd_cycle']['p99']:g} ms",
-            "html": f"p99 time for a beat detector's cycle while the network process spins at 100% CPU (the freeze fault, {fp['runs']} runs, {fp['qrsd_cycle']['n']:,} cycles), with Steadybeat's priorities: detectors SCHED_FIFO 25, gatewayd round-robin 10. "
-                    f"The same build with every process at gatewayd's priority: <strong>{ff['qrsd_cycle']['p99']:.1f} ms</strong>; newest sample to the alarm rules p99 {fp['sample_to_rules']['p99']:.1f} vs {ff['sample_to_rules']['p99']:.1f} ms. "
+            "html": f"p99 time for a beat detector's cycle while the network process spins at 100% CPU (the freeze fault, {fp['runs']} runs, {fp['qrsd_cycle']['n']:,} cycles), with Steadybeat's priorities: detectors SCHED_FIFO 25, gatewayd 10 with its CPU budget. "
+                    f"The same build with every process at gatewayd's priority and no CPU budget: <strong>{ff['qrsd_cycle']['p99']:.1f} ms</strong>; newest sample to the alarm rules p99 {fp['sample_to_rules']['p99']:.1f} vs {ff['sample_to_rules']['p99']:.1f} ms. "
                     f"{miss} of {cyc:,} cycles missed the 200 ms deadline in either build: with one runaway process, round-robin alone was enough here; the priorities make the timing {round(ff['qrsd_cycle']['p99'] / fp['qrsd_cycle']['p99'])}x tighter{'; with 32 runaway threads it was not (below)' if 'storm32' in rows else ''}. "
                     "Timed by our own processes (CLOCK_MONOTONIC on QNX, KVM). <a href=\"https://github.com/ToukoUrsin/steadybeat/tree/main/evidence/realtime\" target=\"_blank\" rel=\"noopener\">evidence/realtime</a>"})
         at += 1
@@ -174,8 +174,8 @@ if rtp:
         lost = [r["missed_beats"] for r in (sp, sf) if r.get("missed_beats")]
         nolost = len(lost) == 2 and all(x["missing"] == 0 for x in lost)
         storm_item = {"value": f"{mp} of {sp['qrsd_cycle']['n']:,}",
-            "html": f"detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, {sp['runs']} runs of 60 s), with Steadybeat's priorities. "
-                    f"The same build with every process at gatewayd's priority: <strong>{mf:,} of {sf['qrsd_cycle']['n']:,}</strong> updates missed it (starved detectors ran far fewer cycles), "
+            "html": f"detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, {sp['runs']} runs of 60 s), with Steadybeat's priorities and gatewayd's CPU budget. "
+                    f"The same build with every process at gatewayd's priority and no CPU budget: <strong>{mf:,} of {sf['qrsd_cycle']['n']:,}</strong> updates missed it (starved detectors ran far fewer cycles), "
                     f"DETECTOR DOWN was raised {sf['alarms_on'].get('DETECTOR DOWN', 0)} times (prio: {sp['alarms_on'].get('DETECTOR DOWN', 0)}), and the alarm rules went without a detector update for {sf['blind_s']:,.0f} of {4 * sf['fault_s']:,.0f} bed-seconds (prio: {sp['blind_s']:,.0f}). "
                     f"Newest sample to the alarm rules p99: {sp['sample_to_rules']['p99']:.1f} ms vs {sf['sample_to_rules']['p99'] / 1000:.1f} s."
                     + (f" No beat was lost in either build ({lost[0]['ref']:,} each): late detectors resume from their checkpoint." if nolost else "")}
