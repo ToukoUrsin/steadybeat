@@ -3,11 +3,11 @@
   "beds": [
    {
     "bed": 1,
-    "ref_beats": 2946,
-    "found": 2946,
+    "ref_beats": 2947,
+    "found": 2947,
     "missed": 0,
     "extra": 0,
-    "same_label": 2946
+    "same_label": 2947
    },
    {
     "bed": 2,
@@ -35,54 +35,54 @@
    }
   ],
   "total": {
-   "ref_beats": 10212,
-   "found": 10212,
+   "ref_beats": 10213,
+   "found": 10213,
    "missed": 0,
    "extra": 0,
-   "same_label": 10212
+   "same_label": 10213
   }
  },
  "evidence/campaigns/cf41/no-resume": {
   "beds": [
    {
     "bed": 1,
-    "ref_beats": 2946,
-    "found": 2823,
-    "missed": 123,
-    "extra": 3,
-    "same_label": 2478
+    "ref_beats": 2948,
+    "found": 2821,
+    "missed": 127,
+    "extra": 5,
+    "same_label": 2447
    },
    {
     "bed": 2,
-    "ref_beats": 2999,
-    "found": 2844,
-    "missed": 155,
-    "extra": 3,
-    "same_label": 2731
+    "ref_beats": 3000,
+    "found": 2831,
+    "missed": 169,
+    "extra": 0,
+    "same_label": 2696
    },
    {
     "bed": 3,
     "ref_beats": 1992,
-    "found": 1901,
-    "missed": 91,
-    "extra": 7,
-    "same_label": 1795
+    "found": 1905,
+    "missed": 87,
+    "extra": 10,
+    "same_label": 1800
    },
    {
     "bed": 4,
     "ref_beats": 2275,
-    "found": 2161,
-    "missed": 114,
-    "extra": 0,
-    "same_label": 2155
+    "found": 2164,
+    "missed": 111,
+    "extra": 2,
+    "same_label": 2156
    }
   ],
   "total": {
-   "ref_beats": 10212,
-   "found": 9729,
-   "missed": 483,
-   "extra": 13,
-   "same_label": 9159
+   "ref_beats": 10215,
+   "found": 9721,
+   "missed": 494,
+   "extra": 17,
+   "same_label": 9099
   }
  }
 }

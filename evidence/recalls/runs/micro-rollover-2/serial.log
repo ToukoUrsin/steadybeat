@@ -39,33 +39,31 @@ Path=1 - Intel 82371SB
 ---> Mounting file systems
 Startup complete
 QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
-faultd: serving steadybeat/fault
-
+
 To exit QEMU, type <ctrl>a x
 
-[?7h# Process count:19
-alarmd: start #1, serving steadybeat/alarm
+[?7hfaultd: serving steadybeat/fault
+Process count:19
+# alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
 ecgd: started, 4 beds, driver start #1
-gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17096 KB
-qrsd bed 1: fresh start at sample 52
-qrsd bed 2: fresh start at sample 54
-qrsd bed 3: fresh start at sample 55
-qrsd bed 4: fresh start at sample 55
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 759 ms)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 176146)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 176146)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 176146)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 176146)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 176146)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
+gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17120 KB
+qrsd bed 1: fresh start at sample 47
+qrsd bed 2: fresh start at sample 47
+qrsd bed 3: fresh start at sample 48
+qrsd bed 4: fresh start at sample 48
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 676 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 676 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 676 KB (shared 0 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 742 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 676 KB (shared 0 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 676 KB (shared 0 KB)
 alarmd: bed 2 TACHY off
 gatewayd: uptime clock set to 4294964295 ms, 3000 ms before it wraps (49.7 days)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 176146)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 176146)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-gatewayd: uptime clock went backwards (4294967117 -> 22): abort
-slm: Component 'sb-gatewayd' (pid 192524) terminated by uncaught signal 6
-gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17096 KB
-gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 176146)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 887 ms)
+gatewayd: uptime clock went backwards (4294967111 -> 16): abort
+slm: Component 'sb-gatewayd' (pid 192531) terminated by uncaught signal 6
+gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17120 KB
+gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192528)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 676 KB (shared 0 KB)
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 870 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 598 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 581 ms)

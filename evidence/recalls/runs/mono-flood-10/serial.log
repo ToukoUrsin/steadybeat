@@ -32,41 +32,41 @@ Path=1 - Intel 82371SB
 ---> Mounting file systems
 Startup complete
 QNX localhost 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
-faultd: serving steadybeat/fault
-
+
 To exit QEMU, type <ctrl>a x
 
-[?7h# Process count:19
+[?7hfaultd: serving steadybeat/fault
+# Process count:19
 ecgd: started, 4 beds, driver start #1
 alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
 qrsd bed 1: fresh start at sample 249
-qrsd bed 2: fresh start at sample 440
-qrsd bed 3: fresh start at sample 558
-qrsd bed 4: fresh start at sample 666
+qrsd bed 2: fresh start at sample 332
+qrsd bed 3: fresh start at sample 415
+qrsd bed 4: fresh start at sample 498
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
-stationd: 8 components as threads of pid 192524, memory limit 27436 KB
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 834 ms)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
+stationd: 8 components as threads of pid 184336, memory limit 27456 KB
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -184336)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -184336)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 732 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -184336)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -184336)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -184336)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
 alarmd: bed 2 TACHY off
 gatewayd: 64 bad requests kept (4096 KB, limit 0 KB)
 gatewayd: 128 bad requests kept (8192 KB, limit 0 KB)
 gatewayd: 192 bad requests kept (12288 KB, limit 0 KB)
-slm: Component 'sb-stationd' (pid 192524) terminated by uncaught signal 11
+slm: Component 'sb-stationd' (pid 184336) terminated by uncaught signal 11
 ecgd: resumed, 4 beds, driver start #2
 alarmd: start #2, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: resumed from checkpoint at sample 7881
-qrsd bed 2: resumed from checkpoint at sample 7857
-qrsd bed 3: resumed from checkpoint at sample 7974
-qrsd bed 4: resumed from checkpoint at sample 7938
+qrsd bed 1: resumed from checkpoint at sample 7809
+qrsd bed 2: resumed from checkpoint at sample 7820
+qrsd bed 3: resumed from checkpoint at sample 7831
+qrsd bed 4: resumed from checkpoint at sample 7770
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503822)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
-stationd: 8 components as threads of pid 503822, memory limit 27436 KB
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 893 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503820)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
+stationd: 8 components as threads of pid 503820, memory limit 27456 KB
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 938 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 604 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 649 ms)

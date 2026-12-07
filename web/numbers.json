@@ -36,19 +36,19 @@
  "campaign": {
   "runs": 2,
   "minutes": 60.0,
-  "faults": 1113,
+  "faults": 1112,
   "paired": 223,
   "gateway_restarts": 0,
-  "beats": 20425,
-  "identical": 20416,
+  "beats": 20426,
+  "identical": 20426,
   "missing": 0,
-  "different": 9,
+  "different": 0,
   "alarms": 46,
-  "max_latency_ms": 2446,
+  "max_latency_ms": 3079,
   "lost_samples": 0,
   "kinds": {
    "qrsd:segv": 169,
-   "ecgd:segv": 78,
+   "ecgd:segv": 77,
    "ecgd:kill": 84,
    "alarmd:segv": 91,
    "qrsd:hang": 166,
@@ -61,14 +61,14 @@
  },
  "probe": {
   "t": "probe",
-  "writable_kb": 656,
+  "writable_kb": 676,
   "writable_shared_kb": 0,
   "uid": 101,
   "setuid": 1,
   "abilities_dropped": 1,
   "kill": {
    "target": "alarmd",
-   "pid": 131084,
+   "pid": 192526,
    "result": "EPERM"
   },
   "open": {
@@ -83,15 +83,19 @@
  "evidence": [
   {
    "value": "0 bed-s",
-   "html": "without a working detector over <strong>50</strong> replays of the software faults behind 14 FDA patient-monitor recalls (memory exhaustion, a 49.7-day clock rollover, a frozen process, memory corruption, a crash loop); 19 of 11,455 beats annotated in MIT-BIH missed. The same faults in a one-process build of the same code, with the same checkpoints: <strong>284 bed-s</strong> blind, 103 of 11,392 beats missed, in 50 replays. Without our checkpoints, as a plain one-process monitor: 522 of 11,412 beats missed and 786 labelled differently, 198.3 bed-s blind."
+   "html": "without a working detector over <strong>50</strong> replays of the software faults behind 14 FDA patient-monitor recalls (memory exhaustion, a 49.7-day clock rollover, a frozen process, memory corruption, a crash loop); 19 of 11,446 beats annotated in MIT-BIH missed. The same faults in a one-process build of the same code, with the same checkpoints: <strong>273.6 bed-s</strong> blind, 64 of 11,383 beats missed, in 50 replays. Without our checkpoints, as a plain one-process monitor: 533 of 11,417 beats missed and 715 labelled differently, 210.6 bed-s blind."
   },
   {
    "value": "0 KB",
-   "html": "of patient data the internet-facing process can write: it can write 656 KB, all its own. In the one-process build the same code can write 5,724 KB, 380 KB of it the ECG rings and alarm state."
+   "html": "of patient data the internet-facing process can write: it can write 676 KB, all its own. In the one-process build the same code can write 5,744 KB, 380 KB of it the ECG rings and alarm state."
   },
   {
-   "value": "0.3 ms",
-   "html": "p99 time for a beat detector's cycle while the network process spins at 100% CPU (the freeze fault, 16 runs, 11,321 cycles), with Steadybeat's priorities: detectors SCHED_FIFO 25, gatewayd round-robin 10. The same build with every process at gatewayd's priority: <strong>17.0 ms</strong>; newest sample to the alarm rules p99 2.9 vs 12.8 ms. 0 of 65,042 cycles missed the 200 ms deadline in either build: with one runaway process, round-robin alone was enough here; the priorities make the timing 57x tighter. Timed by our own processes (CLOCK_MONOTONIC on QNX, KVM). <a href=\"https://github.com/ToukoUrsin/steadybeat/tree/main/evidence/realtime\" target=\"_blank\" rel=\"noopener\">evidence/realtime</a>"
+   "value": "0.23 ms",
+   "html": "p99 time for a beat detector's cycle while the network process spins at 100% CPU (the freeze fault, 16 runs, 11,166 cycles), with Steadybeat's priorities: detectors SCHED_FIFO 25, gatewayd round-robin 10. The same build with every process at gatewayd's priority: <strong>17.0 ms</strong>; newest sample to the alarm rules p99 3.0 vs 13.1 ms. 0 of 64,676 cycles missed the 200 ms deadline in either build: with one runaway process, round-robin alone was enough here; the priorities make the timing 74x tighter; with 32 runaway threads it was not (below). Timed by our own processes (CLOCK_MONOTONIC on QNX, KVM). <a href=\"https://github.com/ToukoUrsin/steadybeat/tree/main/evidence/realtime\" target=\"_blank\" rel=\"noopener\">evidence/realtime</a>"
+  },
+  {
+   "value": "0 of 11,127",
+   "html": "detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, 16 runs of 60 s), with Steadybeat's priorities. The same build with every process at gatewayd's priority: <strong>1,265 of 2,715</strong> updates missed it (starved detectors ran far fewer cycles), DETECTOR DOWN was raised 257 times (prio: 0), and the alarm rules went without a detector update for 3,544 of 4,122 bed-seconds (prio: 0). Newest sample to the alarm rules p99: 3.0 ms vs 10.1 s. No beat was lost in either build (6,672 each): late detectors resume from their checkpoint."
   },
   {
    "value": "99.77%",
@@ -102,32 +106,32 @@
    "html": "of ventricular beats were labelled V by beatnet on the 22 DS2 records it was not trained on (its features were revised once after seeing DS2 errors); 81.2% of its V labels were right. It is weak on supraventricular beats, which drive no alarm here."
   },
   {
-   "value": "9",
-   "html": "beats lost or changed out of <strong>20,425</strong> while <strong>1,113</strong> random crashes, kills and hangs hit the pipeline in 2 runs of 30 minutes, 223 of them landing 0.3 s after another fault. 20,416 of 20,425 matched an uninterrupted run; 0 missed, 9 labelled differently. ECG samples lost: 0."
+   "value": "0",
+   "html": "beats lost or changed out of <strong>20,426</strong> while <strong>1,112</strong> random crashes, kills and hangs hit the pipeline in 2 runs of 30 minutes, 223 of them landing 0.3 s after another fault. Every beat matched an uninterrupted run. ECG samples lost: 0."
   },
   {
-   "value": "2,446 ms",
+   "value": "3,079 ms",
    "html": "slowest of 46 alarms during those faults, from the beat that triggered it to the alarm being raised. While the alarm engine itself is hung, alarms wait until faultd's watchdog has replaced it. The alarm engine flags anything over 10 s as late."
   },
   {
-   "value": "483",
-   "html": "beats missed, and 570 labelled differently, out of 10,212, when a 30-minute run of 445 faults hit a build whose detectors restart fresh instead of resuming from their checkpoint. The same 445 faults with resume: 0 missed, 0 different."
+   "value": "494",
+   "html": "beats missed, and 622 labelled differently, out of 10,215, when a 30-minute run of 445 faults hit a build whose detectors restart fresh instead of resuming from their checkpoint. The same 445 faults with resume: 0 missed, 0 different."
   }
  ],
  "counterfactual": {
   "resume": {
-   "ref_beats": 10212,
-   "found": 10212,
+   "ref_beats": 10213,
+   "found": 10213,
    "missed": 0,
    "extra": 0,
-   "same_label": 10212
+   "same_label": 10213
   },
   "no_resume": {
-   "ref_beats": 10212,
-   "found": 9729,
-   "missed": 483,
-   "extra": 13,
-   "same_label": 9159
+   "ref_beats": 10215,
+   "found": 9721,
+   "missed": 494,
+   "extra": 17,
+   "same_label": 9099
   },
   "faults": 445,
   "minutes": 30
@@ -142,12 +146,12 @@
      "blind_bed_s": 0.0,
      "beds_blind": 0.0,
      "missed": 0.0,
-     "extra": 1.5,
+     "extra": 1.1,
      "label_changed": 0.0,
      "station_restarts": 0.0,
      "qrsd_restarts": 0.0,
      "display_gap_s": 0.0,
-     "max_gap_ms": 411.5,
+     "max_gap_ms": 400.2,
      "breaker_trips": 0.0,
      "late_alarms": 0.0,
      "beds_no_data": 0.0,
@@ -164,65 +168,65 @@
     },
     "mono": {
      "n": 10,
-     "blind_bed_s": 4.85,
+     "blind_bed_s": 4.74,
      "beds_blind": 4.0,
      "missed": 0.0,
-     "extra": 1.6,
+     "extra": 0.8,
      "label_changed": 0.0,
      "station_restarts": 1.0,
      "qrsd_restarts": 4.0,
-     "display_gap_s": 1.85,
-     "max_gap_ms": 1664.3,
+     "display_gap_s": 1.84,
+     "max_gap_ms": 1651.1,
      "breaker_trips": 0.0,
      "late_alarms": 0.0,
      "beds_no_data": 0.0,
-     "ann_beats": 226.3,
+     "ann_beats": 226.0,
      "ann_missed": 0.0,
      "blind_ci95": [
-      4.72,
-      4.96
+      4.67,
+      4.81
      ],
-     "blind_max": 5.16,
+     "blind_max": 4.92,
      "missed_max": 0,
      "trials_any_blind": 10,
      "trials_missed_beats": 0
     },
     "plain": {
      "n": 10,
-     "blind_bed_s": 4.84,
+     "blind_bed_s": 5.14,
      "beds_blind": 4.0,
-     "missed": 5.9,
-     "extra": 1.0,
+     "missed": 6.5,
+     "extra": 1.2,
      "label_changed": 18.9,
      "station_restarts": 1.0,
      "qrsd_restarts": 4.0,
-     "display_gap_s": 1.86,
-     "max_gap_ms": 1615.2,
+     "display_gap_s": 1.9,
+     "max_gap_ms": 1724.0,
      "breaker_trips": 0.0,
      "late_alarms": 0.0,
      "beds_no_data": 0.0,
-     "ann_beats": 226.7,
-     "ann_missed": 5.8,
+     "ann_beats": 227.1,
+     "ann_missed": 6.3,
      "blind_ci95": [
-      4.74,
-      4.92
+      4.89,
+      5.56
      ],
-     "blind_max": 5.07,
-     "missed_max": 6,
+     "blind_max": 6.84,
+     "missed_max": 9,
      "trials_any_blind": 10,
      "trials_missed_beats": 10,
      "diff_blind_ci95": [
-      4.75,
-      4.93
+      4.89,
+      5.54
      ],
      "diff_missed_ci95": [
-      5.7,
-      6.0
+      6.0,
+      7.1
      ]
     },
     "diff_blind_ci95": [
-     4.72,
-     4.97
+     4.67,
+     4.81
     ]
    },
    "rollover": {
@@ -231,12 +235,190 @@
      "blind_bed_s": 0.0,
      "beds_blind": 0.0,
      "missed": 0.0,
-     "extra": 1.2,
+     "extra": 1.3,
      "label_changed": 0.0,
      "station_restarts": 0.0,
      "qrsd_restarts": 0.0,
      "display_gap_s": 0.0,
-     "max_gap_ms": 402.3,
+     "max_gap_ms": 401.0,
+     "breaker_trips": 0.0,
+     "late_alarms": 0.0,
+     "beds_no_data": 0.0,
+     "ann_beats": 228.9,
+     "ann_missed": 0.0,
+     "blind_ci95": [
+      0.0,
+      0.0
+     ],
+     "blind_max": 0.0,
+     "missed_max": 0,
+     "trials_any_blind": 0,
+     "trials_missed_beats": 0
+    },
+    "mono": {
+     "n": 10,
+     "blind_bed_s": 5.1,
+     "beds_blind": 4.0,
+     "missed": 0.0,
+     "extra": 1.6,
+     "label_changed": 0.0,
+     "station_restarts": 1.0,
+     "qrsd_restarts": 4.0,
+     "display_gap_s": 2.02,
+     "max_gap_ms": 1595.7,
+     "breaker_trips": 0.0,
+     "late_alarms": 0.0,
+     "beds_no_data": 0.0,
+     "ann_beats": 225.7,
+     "ann_missed": 0.0,
+     "blind_ci95": [
+      5.02,
+      5.17
+     ],
+     "blind_max": 5.24,
+     "missed_max": 0,
+     "trials_any_blind": 10,
+     "trials_missed_beats": 0
+    },
+    "plain": {
+     "n": 10,
+     "blind_bed_s": 5.05,
+     "beds_blind": 4.0,
+     "missed": 11.8,
+     "extra": 1.3,
+     "label_changed": 17.0,
+     "station_restarts": 1.0,
+     "qrsd_restarts": 4.0,
+     "display_gap_s": 2.04,
+     "max_gap_ms": 1555.4,
+     "breaker_trips": 0.0,
+     "late_alarms": 0.0,
+     "beds_no_data": 0.0,
+     "ann_beats": 227.6,
+     "ann_missed": 11.8,
+     "blind_ci95": [
+      4.91,
+      5.2
+     ],
+     "blind_max": 5.4,
+     "missed_max": 13,
+     "trials_any_blind": 10,
+     "trials_missed_beats": 10,
+     "diff_blind_ci95": [
+      4.91,
+      5.19
+     ],
+     "diff_missed_ci95": [
+      11.3,
+      12.2
+     ]
+    },
+    "diff_blind_ci95": [
+     5.02,
+     5.17
+    ]
+   },
+   "freeze": {
+    "micro": {
+     "n": 10,
+     "blind_bed_s": 0.0,
+     "beds_blind": 0.0,
+     "missed": 0.0,
+     "extra": 2.2,
+     "label_changed": 0.0,
+     "station_restarts": 0.0,
+     "qrsd_restarts": 0.0,
+     "display_gap_s": 2.25,
+     "max_gap_ms": 401.6,
+     "breaker_trips": 0.0,
+     "late_alarms": 0.0,
+     "beds_no_data": 0.0,
+     "ann_beats": 228.3,
+     "ann_missed": 0.0,
+     "blind_ci95": [
+      0.0,
+      0.0
+     ],
+     "blind_max": 0.0,
+     "missed_max": 0,
+     "trials_any_blind": 0,
+     "trials_missed_beats": 0
+    },
+    "mono": {
+     "n": 10,
+     "blind_bed_s": 4.81,
+     "beds_blind": 4.0,
+     "missed": 0.0,
+     "extra": 2.8,
+     "label_changed": 0.0,
+     "station_restarts": 1.0,
+     "qrsd_restarts": 4.0,
+     "display_gap_s": 3.68,
+     "max_gap_ms": 1573.3,
+     "breaker_trips": 0.0,
+     "late_alarms": 0.0,
+     "beds_no_data": 0.0,
+     "ann_beats": 228.4,
+     "ann_missed": 0.0,
+     "blind_ci95": [
+      4.69,
+      4.94
+     ],
+     "blind_max": 5.12,
+     "missed_max": 0,
+     "trials_any_blind": 10,
+     "trials_missed_beats": 0
+    },
+    "plain": {
+     "n": 10,
+     "blind_bed_s": 5.2,
+     "beds_blind": 4.0,
+     "missed": 11.4,
+     "extra": 2.2,
+     "label_changed": 17.0,
+     "station_restarts": 1.0,
+     "qrsd_restarts": 4.0,
+     "display_gap_s": 4.07,
+     "max_gap_ms": 1618.6,
+     "breaker_trips": 0.0,
+     "late_alarms": 0.0,
+     "beds_no_data": 0.0,
+     "ann_beats": 227.9,
+     "ann_missed": 11.4,
+     "blind_ci95": [
+      5.0,
+      5.48
+     ],
+     "blind_max": 6.31,
+     "missed_max": 12,
+     "trials_any_blind": 10,
+     "trials_missed_beats": 10,
+     "diff_blind_ci95": [
+      5.0,
+      5.48
+     ],
+     "diff_missed_ci95": [
+      11.1,
+      11.7
+     ]
+    },
+    "diff_blind_ci95": [
+     4.69,
+     4.95
+    ]
+   },
+   "scribble": {
+    "micro": {
+     "n": 10,
+     "blind_bed_s": 0.0,
+     "beds_blind": 0.0,
+     "missed": 0.0,
+     "extra": 1.3,
+     "label_changed": 0.0,
+     "station_restarts": 0.0,
+     "qrsd_restarts": 0.0,
+     "display_gap_s": 0.0,
+     "max_gap_ms": 400.7,
      "breaker_trips": 0.0,
      "late_alarms": 0.0,
      "beds_no_data": 0.0,
@@ -253,243 +435,65 @@
     },
     "mono": {
      "n": 10,
-     "blind_bed_s": 5.15,
-     "beds_blind": 4.0,
-     "missed": 0.0,
-     "extra": 1.2,
-     "label_changed": 0.0,
-     "station_restarts": 1.0,
-     "qrsd_restarts": 4.0,
-     "display_gap_s": 2.03,
-     "max_gap_ms": 1632.0,
+     "blind_bed_s": 0.49,
+     "beds_blind": 0.4,
+     "missed": 0.3,
+     "extra": 3.8,
+     "label_changed": 2.9,
+     "station_restarts": 0.1,
+     "qrsd_restarts": 0.4,
+     "display_gap_s": 0.18,
+     "max_gap_ms": 531.6,
      "breaker_trips": 0.0,
-     "late_alarms": 0.0,
+     "late_alarms": 0.1,
      "beds_no_data": 0.0,
-     "ann_beats": 226.3,
-     "ann_missed": 0.0,
-     "blind_ci95": [
-      5.03,
-      5.28
-     ],
-     "blind_max": 5.44,
-     "missed_max": 0,
-     "trials_any_blind": 10,
-     "trials_missed_beats": 0
-    },
-    "plain": {
-     "n": 10,
-     "blind_bed_s": 4.8,
-     "beds_blind": 4.0,
-     "missed": 12.0,
-     "extra": 2.0,
-     "label_changed": 17.4,
-     "station_restarts": 1.0,
-     "qrsd_restarts": 4.0,
-     "display_gap_s": 2.04,
-     "max_gap_ms": 1573.5,
-     "breaker_trips": 0.0,
-     "late_alarms": 0.0,
-     "beds_no_data": 0.0,
-     "ann_beats": 226.7,
-     "ann_missed": 12.0,
-     "blind_ci95": [
-      4.67,
-      4.94
-     ],
-     "blind_max": 5.28,
-     "missed_max": 13,
-     "trials_any_blind": 10,
-     "trials_missed_beats": 10,
-     "diff_blind_ci95": [
-      4.67,
-      4.94
-     ],
-     "diff_missed_ci95": [
-      11.4,
-      12.5
-     ]
-    },
-    "diff_blind_ci95": [
-     5.03,
-     5.27
-    ]
-   },
-   "freeze": {
-    "micro": {
-     "n": 10,
-     "blind_bed_s": 0.0,
-     "beds_blind": 0.0,
-     "missed": 0.0,
-     "extra": 1.9,
-     "label_changed": 0.0,
-     "station_restarts": 0.0,
-     "qrsd_restarts": 0.0,
-     "display_gap_s": 1.95,
-     "max_gap_ms": 403.8,
-     "breaker_trips": 0.0,
-     "late_alarms": 0.0,
-     "beds_no_data": 0.0,
-     "ann_beats": 228.7,
-     "ann_missed": 0.0,
+     "ann_beats": 229.6,
+     "ann_missed": 0.4,
      "blind_ci95": [
       0.0,
-      0.0
+      1.48
      ],
-     "blind_max": 0.0,
-     "missed_max": 0,
-     "trials_any_blind": 0,
-     "trials_missed_beats": 0
-    },
-    "mono": {
-     "n": 10,
-     "blind_bed_s": 4.75,
-     "beds_blind": 4.0,
-     "missed": 0.0,
-     "extra": 2.2,
-     "label_changed": 0.0,
-     "station_restarts": 1.0,
-     "qrsd_restarts": 4.0,
-     "display_gap_s": 3.75,
-     "max_gap_ms": 1558.2,
-     "breaker_trips": 0.0,
-     "late_alarms": 0.0,
-     "beds_no_data": 0.0,
-     "ann_beats": 228.0,
-     "ann_missed": 0.0,
-     "blind_ci95": [
-      4.61,
-      4.91
-     ],
-     "blind_max": 5.24,
-     "missed_max": 0,
-     "trials_any_blind": 10,
-     "trials_missed_beats": 0
-    },
-    "plain": {
-     "n": 10,
-     "blind_bed_s": 5.06,
-     "beds_blind": 4.0,
-     "missed": 10.9,
-     "extra": 1.8,
-     "label_changed": 17.5,
-     "station_restarts": 1.0,
-     "qrsd_restarts": 4.0,
-     "display_gap_s": 3.83,
-     "max_gap_ms": 1647.3,
-     "breaker_trips": 0.0,
-     "late_alarms": 0.0,
-     "beds_no_data": 0.0,
-     "ann_beats": 227.7,
-     "ann_missed": 10.9,
-     "blind_ci95": [
-      4.92,
-      5.21
-     ],
-     "blind_max": 5.48,
-     "missed_max": 11,
-     "trials_any_blind": 10,
-     "trials_missed_beats": 10,
-     "diff_blind_ci95": [
-      4.91,
-      5.21
-     ],
-     "diff_missed_ci95": [
-      10.7,
-      11.0
-     ]
-    },
-    "diff_blind_ci95": [
-     4.61,
-     4.91
-    ]
-   },
-   "scribble": {
-    "micro": {
-     "n": 10,
-     "blind_bed_s": 0.0,
-     "beds_blind": 0.0,
-     "missed": 0.0,
-     "extra": 1.2,
-     "label_changed": 0.0,
-     "station_restarts": 0.0,
-     "qrsd_restarts": 0.0,
-     "display_gap_s": 0.94,
-     "max_gap_ms": 406.0,
-     "breaker_trips": 0.0,
-     "late_alarms": 0.0,
-     "beds_no_data": 0.0,
-     "ann_beats": 229.3,
-     "ann_missed": 0.0,
-     "blind_ci95": [
-      0.0,
-      0.0
-     ],
-     "blind_max": 0.0,
-     "missed_max": 0,
-     "trials_any_blind": 0,
-     "trials_missed_beats": 0
-    },
-    "mono": {
-     "n": 10,
-     "blind_bed_s": 1.45,
-     "beds_blind": 1.2,
-     "missed": 4.3,
-     "extra": 1.2,
-     "label_changed": 12.4,
-     "station_restarts": 0.3,
-     "qrsd_restarts": 1.2,
-     "display_gap_s": 0.57,
-     "max_gap_ms": 773.2,
-     "breaker_trips": 0.0,
-     "late_alarms": 0.0,
-     "beds_no_data": 0.0,
-     "ann_beats": 229.3,
-     "ann_missed": 4.3,
-     "blind_ci95": [
-      0.0,
-      2.92
-     ],
-     "blind_max": 5.12,
-     "missed_max": 43,
-     "trials_any_blind": 3,
+     "blind_max": 4.92,
+     "missed_max": 3,
+     "trials_any_blind": 1,
      "trials_missed_beats": 1
     },
     "plain": {
      "n": 10,
-     "blind_bed_s": 0.0,
-     "beds_blind": 0.0,
-     "missed": 11.5,
-     "extra": 1.7,
-     "label_changed": 3.0,
-     "station_restarts": 0.0,
-     "qrsd_restarts": 0.0,
-     "display_gap_s": 0.0,
-     "max_gap_ms": 406.4,
+     "blind_bed_s": 0.47,
+     "beds_blind": 0.4,
+     "missed": 12.2,
+     "extra": 1.2,
+     "label_changed": 1.9,
+     "station_restarts": 0.1,
+     "qrsd_restarts": 0.4,
+     "display_gap_s": 0.18,
+     "max_gap_ms": 526.7,
      "breaker_trips": 0.0,
-     "late_alarms": 0.0,
+     "late_alarms": 0.2,
      "beds_no_data": 0.0,
-     "ann_beats": 230.8,
-     "ann_missed": 11.5,
+     "ann_beats": 230.0,
+     "ann_missed": 12.2,
      "blind_ci95": [
       0.0,
-      0.0
+      1.43
      ],
-     "blind_max": 0.0,
-     "missed_max": 72,
-     "trials_any_blind": 0,
-     "trials_missed_beats": 2,
+     "blind_max": 4.75,
+     "missed_max": 67,
+     "trials_any_blind": 1,
+     "trials_missed_beats": 3,
      "diff_blind_ci95": [
       0.0,
-      0.0
+      1.43
      ],
      "diff_missed_ci95": [
       0.0,
-      28.8
+      28.1
      ]
     },
     "diff_blind_ci95": [
      0.0,
-     2.92
+     1.48
     ]
    },
    "loop": {
@@ -498,16 +502,16 @@
      "blind_bed_s": 0.0,
      "beds_blind": 0.0,
      "missed": 1.9,
-     "extra": 1.5,
-     "label_changed": 4.8,
+     "extra": 1.2,
+     "label_changed": 3.8,
      "station_restarts": 0.0,
      "qrsd_restarts": 1.0,
      "display_gap_s": 0.0,
-     "max_gap_ms": 434.7,
+     "max_gap_ms": 412.8,
      "breaker_trips": 1.0,
      "late_alarms": 0.0,
      "beds_no_data": 0.0,
-     "ann_beats": 229.5,
+     "ann_beats": 229.4,
      "ann_missed": 1.9,
      "blind_ci95": [
       0.0,
@@ -520,65 +524,65 @@
     },
     "mono": {
      "n": 10,
-     "blind_bed_s": 12.2,
+     "blind_bed_s": 12.22,
      "beds_blind": 4.0,
      "missed": 6.0,
-     "extra": 1.6,
-     "label_changed": 5.7,
+     "extra": 1.7,
+     "label_changed": 6.0,
      "station_restarts": 3.0,
      "qrsd_restarts": 6.2,
-     "display_gap_s": 3.79,
-     "max_gap_ms": 3609.1,
+     "display_gap_s": 3.71,
+     "max_gap_ms": 3539.5,
      "breaker_trips": 1.0,
      "late_alarms": 0.0,
      "beds_no_data": 0.0,
-     "ann_beats": 229.3,
+     "ann_beats": 228.6,
      "ann_missed": 6.0,
      "blind_ci95": [
-      11.47,
-      12.96
+      11.48,
+      12.98
      ],
-     "blind_max": 14.36,
+     "blind_max": 14.49,
      "missed_max": 7,
      "trials_any_blind": 10,
      "trials_missed_beats": 10
     },
     "plain": {
      "n": 10,
-     "blind_bed_s": 5.13,
+     "blind_bed_s": 5.2,
      "beds_blind": 4.0,
-     "missed": 12.0,
-     "extra": 1.5,
-     "label_changed": 21.8,
+     "missed": 11.6,
+     "extra": 1.6,
+     "label_changed": 16.7,
      "station_restarts": 1.0,
      "qrsd_restarts": 4.0,
-     "display_gap_s": 1.91,
-     "max_gap_ms": 1615.5,
+     "display_gap_s": 1.93,
+     "max_gap_ms": 1687.7,
      "breaker_trips": 0.0,
      "late_alarms": 0.0,
      "beds_no_data": 0.0,
-     "ann_beats": 229.3,
-     "ann_missed": 12.0,
+     "ann_beats": 229.1,
+     "ann_missed": 11.6,
      "blind_ci95": [
       5.04,
-      5.22
+      5.38
      ],
-     "blind_max": 5.36,
+     "blind_max": 5.66,
      "missed_max": 13,
      "trials_any_blind": 10,
      "trials_missed_beats": 10,
      "diff_blind_ci95": [
-      5.04,
-      5.23
+      5.05,
+      5.38
      ],
      "diff_missed_ci95": [
-      9.5,
-      10.6
+      9.0,
+      10.4
      ]
     },
     "diff_blind_ci95": [
      11.48,
-     12.96
+     12.98
     ]
    },
    "control": {
@@ -587,16 +591,16 @@
      "blind_bed_s": 0.0,
      "beds_blind": 0.0,
      "missed": 0.0,
-     "extra": 1.4,
+     "extra": 1.0,
      "label_changed": 0.0,
      "station_restarts": 0.0,
      "qrsd_restarts": 0.0,
      "display_gap_s": 0.0,
-     "max_gap_ms": 407.8,
+     "max_gap_ms": 400.6,
      "breaker_trips": 0.0,
      "late_alarms": 0.0,
      "beds_no_data": 0.0,
-     "ann_beats": 229.4,
+     "ann_beats": 228.6,
      "ann_missed": 0.0,
      "blind_ci95": [
       0.0,
@@ -612,12 +616,12 @@
      "blind_bed_s": 0.0,
      "beds_blind": 0.0,
      "missed": 0.0,
-     "extra": 1.2,
+     "extra": 0.4,
      "label_changed": 0.0,
      "station_restarts": 0.0,
      "qrsd_restarts": 0.0,
      "display_gap_s": 0.0,
-     "max_gap_ms": 437.0,
+     "max_gap_ms": 401.4,
      "breaker_trips": 0.0,
      "late_alarms": 0.0,
      "beds_no_data": 0.0,
@@ -637,16 +641,16 @@
      "blind_bed_s": 0.0,
      "beds_blind": 0.0,
      "missed": 0.0,
-     "extra": 1.8,
+     "extra": 0.8,
      "label_changed": 0.0,
      "station_restarts": 0.0,
      "qrsd_restarts": 0.0,
      "display_gap_s": 0.0,
-     "max_gap_ms": 434.4,
+     "max_gap_ms": 400.8,
      "breaker_trips": 0.0,
      "late_alarms": 0.0,
      "beds_no_data": 0.0,
-     "ann_beats": 230.2,
+     "ann_beats": 229.8,
      "ann_missed": 0.0,
      "blind_ci95": [
       0.0,
@@ -673,11 +677,11 @@
   },
   "exposure": {
    "micro": {
-    "writable_kb": 656,
+    "writable_kb": 676,
     "writable_shared_kb": 0
    },
    "mono": {
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    }
   },
@@ -686,25 +690,25 @@
     "runs": 50,
     "blind_bed_s": 0.0,
     "missed": 19.0,
-    "label_changed": 48.0,
-    "ann_beats": 11455.0,
+    "label_changed": 38.0,
+    "ann_beats": 11446.0,
     "ann_missed": 19.0
    },
    "mono": {
     "runs": 50,
-    "blind_bed_s": 284.0,
-    "missed": 103.0,
-    "label_changed": 181.0,
-    "ann_beats": 11392.0,
-    "ann_missed": 103.0
+    "blind_bed_s": 273.6,
+    "missed": 63.0,
+    "label_changed": 89.0,
+    "ann_beats": 11383.0,
+    "ann_missed": 64.0
    },
    "plain": {
     "runs": 50,
-    "blind_bed_s": 198.3,
-    "missed": 523.0,
-    "label_changed": 786.0,
-    "ann_beats": 11412.0,
-    "ann_missed": 522.0
+    "blind_bed_s": 210.6,
+    "missed": 535.0,
+    "label_changed": 715.0,
+    "ann_beats": 11417.0,
+    "ann_missed": 533.0
    }
   },
   "method_html": "Measured: each fault class replayed 10 times (different seeds) on each build in QEMU, 20 s of monitoring, the fault, then 45 s. <em>Blind</em>: time the alarm engine got no update from a bed's detector for more than 0.5 s, summed over the 4 beds. Beats missed (on the cards): scored against the MIT-BIH cardiologists' annotations. Beats relabelled, and the counts on the run tiles: compared by position with an uninterrupted replay of the same recordings. The one-process build runs the same code, with the same checkpoints and the same QNX restart (SLM), as one process with one thread per component. The defects are planted on purpose and marked in the source; scribble is a fault model, not an exploit."
@@ -729,6 +733,10 @@
      "policy": "SCHED_RR",
      "priority": 10
     },
+    "gatewayd": {
+     "policy": "SCHED_RR",
+     "priority": 10
+    },
     "qrsd1": {
      "policy": "SCHED_RR",
      "priority": 10
@@ -742,10 +750,6 @@
      "priority": 10
     },
     "qrsd4": {
-     "policy": "SCHED_RR",
-     "priority": 10
-    },
-    "gatewayd": {
      "policy": "SCHED_RR",
      "priority": 10
     }
@@ -799,56 +803,68 @@
       "qrsd_cycle": 0,
       "ecgd_tick": 0
      },
+     "deadline_misses_fault": {
+      "qrsd_cycle": 0,
+      "ecgd_tick": 0
+     },
+     "missed_beats": null,
+     "alarms_on": {
+      "V-TACH": 10,
+      "TACHY": 10
+     },
+     "fault_s": 600.0,
+     "blind_s": 0.0,
+     "watchdog_kills_by": {},
      "qrsd_wake_jitter": {
-      "n": 12004,
+      "n": 12006,
       "p50": 0.04,
-      "p99": 0.18,
-      "max": 2.68
+      "p99": 2.08,
+      "max": 7.85
      },
      "qrsd_cycle": {
-      "n": 6780,
-      "p50": 0.06,
-      "p99": 0.22,
-      "max": 2.19
+      "n": 6797,
+      "p50": 0.04,
+      "p99": 0.3,
+      "max": 8.08
      },
      "cycle_response": {
-      "n": 6780,
-      "p50": 0.61,
-      "p99": 1.24,
-      "max": 2.97
+      "n": 6797,
+      "p50": 0.82,
+      "p99": 2.81,
+      "max": 10.26
      },
      "ecgd_tick_jitter": {
       "n": 1200,
       "p50": 0.05,
-      "p99": 0.23,
-      "max": 4.91
+      "p99": 2.13,
+      "max": 5.61
      },
      "alarmd_tick_jitter": {
-      "n": 3000,
+      "n": 3001,
       "p50": 0.05,
-      "p99": 0.21,
-      "max": 1.79
+      "p99": 2.25,
+      "max": 6.57
      },
      "sample_to_rules": {
-      "n": 6780,
-      "p50": 1.24,
-      "p99": 2.82,
-      "max": 4.19
+      "n": 6797,
+      "p50": 1.55,
+      "p99": 3.01,
+      "max": 9.35
      },
      "beat_to_rules": {
-      "n": 3485,
-      "p50": 933.97,
-      "p99": 1538.68,
-      "max": 1642.2
+      "n": 3488,
+      "p50": 944.14,
+      "p99": 1525.71,
+      "max": 1636.38
      },
      "median_run_p99": {
-      "qrsd_wake_jitter": 0.18,
-      "qrsd_cycle": 0.21,
-      "cycle_response": 1.15,
-      "ecgd_tick_jitter": 0.2,
-      "alarmd_tick_jitter": 0.2,
-      "sample_to_rules": 2.64,
-      "beat_to_rules": 1533.06
+      "qrsd_wake_jitter": 0.29,
+      "qrsd_cycle": 0.12,
+      "cycle_response": 1.28,
+      "ecgd_tick_jitter": 0.35,
+      "alarmd_tick_jitter": 0.28,
+      "sample_to_rules": 2.93,
+      "beat_to_rules": 1525.42
      }
     },
     "prio": {
@@ -859,56 +875,68 @@
       "qrsd_cycle": 0,
       "ecgd_tick": 0
      },
+     "deadline_misses_fault": {
+      "qrsd_cycle": 0,
+      "ecgd_tick": 0
+     },
+     "missed_beats": null,
+     "alarms_on": {
+      "V-TACH": 10,
+      "TACHY": 10
+     },
+     "fault_s": 600.0,
+     "blind_s": 0.0,
+     "watchdog_kills_by": {},
      "qrsd_wake_jitter": {
-      "n": 12000,
+      "n": 11999,
       "p50": 0.04,
-      "p99": 0.17,
-      "max": 2.71
+      "p99": 2.17,
+      "max": 6.39
      },
      "qrsd_cycle": {
-      "n": 6777,
-      "p50": 0.06,
-      "p99": 0.21,
-      "max": 0.92
+      "n": 6778,
+      "p50": 0.04,
+      "p99": 0.29,
+      "max": 3.25
      },
      "cycle_response": {
-      "n": 6777,
-      "p50": 0.68,
-      "p99": 1.21,
-      "max": 2.43
+      "n": 6778,
+      "p50": 0.53,
+      "p99": 2.92,
+      "max": 7.09
      },
      "ecgd_tick_jitter": {
-      "n": 1200,
+      "n": 1201,
       "p50": 0.05,
-      "p99": 0.22,
-      "max": 0.59
+      "p99": 1.78,
+      "max": 6.62
      },
      "alarmd_tick_jitter": {
-      "n": 3000,
+      "n": 3002,
       "p50": 0.05,
-      "p99": 0.2,
-      "max": 2.49
+      "p99": 2.29,
+      "max": 7.54
      },
      "sample_to_rules": {
-      "n": 6777,
-      "p50": 1.56,
-      "p99": 2.93,
-      "max": 3.16
+      "n": 6778,
+      "p50": 1.36,
+      "p99": 3.01,
+      "max": 4.79
      },
      "beat_to_rules": {
-      "n": 3489,
-      "p50": 937.14,
-      "p99": 1535.4,
-      "max": 1642.52
+      "n": 3484,
+      "p50": 939.59,
+      "p99": 1532.99,
+      "max": 1641.99
      },
      "median_run_p99": {
-      "qrsd_wake_jitter": 0.17,
-      "qrsd_cycle": 0.21,
+      "qrsd_wake_jitter": 0.32,
+      "qrsd_cycle": 0.12,
       "cycle_response": 1.17,
-      "ecgd_tick_jitter": 0.18,
-      "alarmd_tick_jitter": 0.2,
-      "sample_to_rules": 2.49,
-      "beat_to_rules": 1533.67
+      "ecgd_tick_jitter": 0.21,
+      "alarmd_tick_jitter": 0.34,
+      "sample_to_rules": 2.71,
+      "beat_to_rules": 1531.02
      }
     }
    },
@@ -921,56 +949,72 @@
       "qrsd_cycle": 0,
       "ecgd_tick": 0
      },
+     "deadline_misses_fault": {
+      "qrsd_cycle": 0,
+      "ecgd_tick": 0
+     },
+     "missed_beats": {
+      "ref": 2085,
+      "missing": 0,
+      "extra": 0
+     },
+     "alarms_on": {
+      "V-TACH": 5,
+      "TACHY": 5
+     },
+     "fault_s": 300.1,
+     "blind_s": 0.0,
+     "watchdog_kills_by": {},
      "qrsd_wake_jitter": {
-      "n": 6004,
-      "p50": 0.02,
-      "p99": 0.1,
-      "max": 2.72
+      "n": 6011,
+      "p50": 0.01,
+      "p99": 1.7,
+      "max": 6.45
      },
      "qrsd_cycle": {
-      "n": 3402,
-      "p50": 0.06,
-      "p99": 0.17,
-      "max": 2.47
+      "n": 3399,
+      "p50": 0.05,
+      "p99": 0.28,
+      "max": 5.17
      },
      "cycle_response": {
-      "n": 3402,
+      "n": 3399,
       "p50": 0.39,
-      "p99": 1.08,
-      "max": 3.34
+      "p99": 2.49,
+      "max": 6.97
      },
      "ecgd_tick_jitter": {
       "n": 600,
       "p50": 0.02,
-      "p99": 0.09,
-      "max": 0.18
+      "p99": 2.22,
+      "max": 4.86
      },
      "alarmd_tick_jitter": {
       "n": 1500,
       "p50": 0.02,
-      "p99": 0.1,
-      "max": 2.53
+      "p99": 1.27,
+      "max": 4.11
      },
      "sample_to_rules": {
-      "n": 3402,
-      "p50": 1.7,
-      "p99": 2.93,
-      "max": 5.05
+      "n": 3399,
+      "p50": 1.53,
+      "p99": 3.02,
+      "max": 6.89
      },
      "beat_to_rules": {
       "n": 1744,
-      "p50": 937.46,
-      "p99": 1549.78,
-      "max": 1641.83
+      "p50": 945.02,
+      "p99": 1544.03,
+      "max": 1628.76
      },
      "median_run_p99": {
-      "qrsd_wake_jitter": 0.09,
-      "qrsd_cycle": 0.17,
-      "cycle_response": 0.93,
-      "ecgd_tick_jitter": 0.08,
-      "alarmd_tick_jitter": 0.07,
-      "sample_to_rules": 2.79,
-      "beat_to_rules": 1557.85
+      "qrsd_wake_jitter": 1.49,
+      "qrsd_cycle": 0.26,
+      "cycle_response": 2.22,
+      "ecgd_tick_jitter": 0.67,
+      "alarmd_tick_jitter": 0.91,
+      "sample_to_rules": 2.88,
+      "beat_to_rules": 1539.67
      }
     },
     "prio": {
@@ -981,305 +1025,550 @@
       "qrsd_cycle": 0,
       "ecgd_tick": 0
      },
+     "deadline_misses_fault": {
+      "qrsd_cycle": 0,
+      "ecgd_tick": 0
+     },
+     "missed_beats": {
+      "ref": 2085,
+      "missing": 0,
+      "extra": 0
+     },
+     "alarms_on": {
+      "V-TACH": 5,
+      "TACHY": 5
+     },
+     "fault_s": 300.1,
+     "blind_s": 0.0,
+     "watchdog_kills_by": {},
      "qrsd_wake_jitter": {
-      "n": 6000,
-      "p50": 0.02,
-      "p99": 0.06,
-      "max": 2.41
+      "n": 6003,
+      "p50": 0.01,
+      "p99": 1.82,
+      "max": 6.8
      },
      "qrsd_cycle": {
-      "n": 3398,
-      "p50": 0.06,
-      "p99": 0.17,
-      "max": 0.95
+      "n": 3401,
+      "p50": 0.05,
+      "p99": 0.23,
+      "max": 3.62
      },
      "cycle_response": {
-      "n": 3398,
-      "p50": 0.54,
-      "p99": 1.08,
-      "max": 2.51
+      "n": 3401,
+      "p50": 0.61,
+      "p99": 2.47,
+      "max": 7.53
      },
      "ecgd_tick_jitter": {
-      "n": 600,
+      "n": 601,
       "p50": 0.02,
-      "p99": 0.08,
-      "max": 0.32
+      "p99": 2.39,
+      "max": 5.65
      },
      "alarmd_tick_jitter": {
-      "n": 1500,
+      "n": 1501,
       "p50": 0.02,
-      "p99": 0.08,
-      "max": 1.48
+      "p99": 1.36,
+      "max": 4.17
      },
      "sample_to_rules": {
-      "n": 3398,
-      "p50": 1.64,
-      "p99": 3.04,
-      "max": 3.61
+      "n": 3401,
+      "p50": 1.2,
+      "p99": 2.63,
+      "max": 3.87
      },
      "beat_to_rules": {
-      "n": 1743,
-      "p50": 935.87,
-      "p99": 1567.56,
-      "max": 1642.55
+      "n": 1741,
+      "p50": 934.74,
+      "p99": 1551.27,
+      "max": 1639.74
      },
      "median_run_p99": {
-      "qrsd_wake_jitter": 0.05,
-      "qrsd_cycle": 0.17,
-      "cycle_response": 1.06,
-      "ecgd_tick_jitter": 0.06,
-      "alarmd_tick_jitter": 0.07,
-      "sample_to_rules": 2.95,
-      "beat_to_rules": 1575.02
+      "qrsd_wake_jitter": 1.57,
+      "qrsd_cycle": 0.28,
+      "cycle_response": 2.42,
+      "ecgd_tick_jitter": 0.66,
+      "alarmd_tick_jitter": 0.58,
+      "sample_to_rules": 2.43,
+      "beat_to_rules": 1543.63
      }
     }
    },
    "flood": {
     "flat": {
      "runs": 16,
-     "injections": 782,
-     "hit_s": 27.0,
+     "injections": 781,
+     "hit_s": 23.7,
      "deadline_misses": {
       "qrsd_cycle": 0,
       "ecgd_tick": 0
      },
+     "deadline_misses_fault": {
+      "qrsd_cycle": 0,
+      "ecgd_tick": 0
+     },
+     "missed_beats": {
+      "ref": 6672,
+      "missing": 0,
+      "extra": 0
+     },
+     "alarms_on": {
+      "V-TACH": 16,
+      "TACHY": 16
+     },
+     "fault_s": 969.1,
+     "blind_s": 0.6,
+     "watchdog_kills_by": {},
      "qrsd_wake_jitter": {
-      "n": 19445,
+      "n": 19385,
       "p50": 0.03,
-      "p99": 2.12,
-      "max": 12.14
+      "p99": 2.13,
+      "max": 171.56
      },
      "qrsd_cycle": {
-      "n": 11020,
+      "n": 10964,
       "p50": 0.06,
-      "p99": 0.56,
-      "max": 8.32
+      "p99": 0.54,
+      "max": 7.38
      },
      "cycle_response": {
-      "n": 11020,
-      "p50": 0.52,
-      "p99": 3.1,
-      "max": 9.99
+      "n": 10964,
+      "p50": 0.6,
+      "p99": 3.0,
+      "max": 174.44
      },
      "ecgd_tick_jitter": {
-      "n": 1946,
+      "n": 1943,
       "p50": 0.04,
-      "p99": 1.89,
-      "max": 7.65
+      "p99": 1.66,
+      "max": 132.6
      },
      "alarmd_tick_jitter": {
-      "n": 4859,
+      "n": 4844,
       "p50": 0.04,
-      "p99": 2.16,
-      "max": 7.92
+      "p99": 2.55,
+      "max": 100.65
      },
      "sample_to_rules": {
-      "n": 11019,
-      "p50": 1.45,
-      "p99": 3.03,
-      "max": 8.23
+      "n": 10964,
+      "p50": 1.37,
+      "p99": 2.94,
+      "max": 5.67
      },
      "beat_to_rules": {
-      "n": 5653,
-      "p50": 934.98,
-      "p99": 1554.7,
-      "max": 1646.6
+      "n": 5630,
+      "p50": 941.68,
+      "p99": 1533.99,
+      "max": 1645.93
      },
      "median_run_p99": {
-      "qrsd_wake_jitter": 1.16,
-      "qrsd_cycle": 0.54,
-      "cycle_response": 2.76,
-      "ecgd_tick_jitter": 0.77,
-      "alarmd_tick_jitter": 1.26,
-      "sample_to_rules": 2.86,
-      "beat_to_rules": 1556.96
+      "qrsd_wake_jitter": 0.82,
+      "qrsd_cycle": 0.56,
+      "cycle_response": 2.24,
+      "ecgd_tick_jitter": 1.3,
+      "alarmd_tick_jitter": 0.58,
+      "sample_to_rules": 2.66,
+      "beat_to_rules": 1533.7
      }
     },
     "prio": {
      "runs": 16,
-     "injections": 782,
-     "hit_s": 27.4,
+     "injections": 781,
+     "hit_s": 24.2,
      "deadline_misses": {
       "qrsd_cycle": 0,
       "ecgd_tick": 0
      },
+     "deadline_misses_fault": {
+      "qrsd_cycle": 0,
+      "ecgd_tick": 0
+     },
+     "missed_beats": {
+      "ref": 6672,
+      "missing": 0,
+      "extra": 0
+     },
+     "alarms_on": {
+      "V-TACH": 16,
+      "TACHY": 16
+     },
+     "fault_s": 969.5,
+     "blind_s": 0.0,
+     "watchdog_kills_by": {},
      "qrsd_wake_jitter": {
-      "n": 19457,
+      "n": 19394,
       "p50": 0.03,
-      "p99": 1.48,
-      "max": 8.98
+      "p99": 1.87,
+      "max": 11.11
      },
      "qrsd_cycle": {
-      "n": 11014,
+      "n": 10962,
       "p50": 0.06,
-      "p99": 0.28,
-      "max": 4.9
+      "p99": 0.23,
+      "max": 5.05
      },
      "cycle_response": {
-      "n": 11014,
-      "p50": 0.61,
-      "p99": 2.03,
-      "max": 9.45
+      "n": 10962,
+      "p50": 0.65,
+      "p99": 2.66,
+      "max": 10.31
      },
      "ecgd_tick_jitter": {
-      "n": 1947,
+      "n": 1943,
       "p50": 0.04,
-      "p99": 0.84,
-      "max": 7.69
+      "p99": 1.42,
+      "max": 6.95
      },
      "alarmd_tick_jitter": {
-      "n": 4867,
-      "p50": 0.04,
-      "p99": 1.16,
-      "max": 10.66
+      "n": 4849,
+      "p50": 0.05,
+      "p99": 1.39,
+      "max": 26.21
      },
      "sample_to_rules": {
-      "n": 11014,
-      "p50": 1.53,
-      "p99": 3.02,
-      "max": 6.36
+      "n": 10962,
+      "p50": 1.37,
+      "p99": 2.96,
+      "max": 7.82
      },
      "beat_to_rules": {
-      "n": 5652,
-      "p50": 937.08,
-      "p99": 1554.35,
-      "max": 1646.24
+      "n": 5636,
+      "p50": 935.51,
+      "p99": 1540.21,
+      "max": 1644.99
      },
      "median_run_p99": {
-      "qrsd_wake_jitter": 0.21,
+      "qrsd_wake_jitter": 0.18,
       "qrsd_cycle": 0.2,
-      "cycle_response": 1.3,
-      "ecgd_tick_jitter": 0.2,
-      "alarmd_tick_jitter": 0.18,
-      "sample_to_rules": 2.78,
-      "beat_to_rules": 1554.37
+      "cycle_response": 1.15,
+      "ecgd_tick_jitter": 0.14,
+      "alarmd_tick_jitter": 0.23,
+      "sample_to_rules": 2.7,
+      "beat_to_rules": 1536.16
      }
     }
    },
    "freeze": {
     "flat": {
      "runs": 16,
-     "injections": 288,
-     "hit_s": 654.4,
+     "injections": 268,
+     "hit_s": 667.8,
      "deadline_misses": {
       "qrsd_cycle": 0,
       "ecgd_tick": 0
      },
+     "deadline_misses_fault": {
+      "qrsd_cycle": 0,
+      "ecgd_tick": 0
+     },
+     "missed_beats": {
+      "ref": 6672,
+      "missing": 0,
+      "extra": 0
+     },
+     "alarms_on": {
+      "V-TACH": 16,
+      "TACHY": 16
+     },
+     "fault_s": 991.8,
+     "blind_s": 0.0,
+     "watchdog_kills_by": {
+      "gatewayd": 268
+     },
      "qrsd_wake_jitter": {
-      "n": 20059,
-      "p50": 0.18,
-      "p99": 4.11,
-      "max": 23.86
+      "n": 19836,
+      "p50": 1.0,
+      "p99": 4.04,
+      "max": 15.31
      },
      "qrsd_cycle": {
-      "n": 11330,
+      "n": 11209,
       "p50": 7.99,
-      "p99": 17.0,
-      "max": 30.8
+      "p99": 16.98,
+      "max": 149.37
      },
      "cycle_response": {
-      "n": 11330,
-      "p50": 6.47,
-      "p99": 16.33,
-      "max": 30.8
+      "n": 11209,
+      "p50": 6.7,
+      "p99": 16.02,
+      "max": 38.79
      },
      "ecgd_tick_jitter": {
-      "n": 2014,
+      "n": 1992,
       "p50": 0.11,
-      "p99": 3.1,
-      "max": 9.53
+      "p99": 3.16,
+      "max": 26.04
      },
      "alarmd_tick_jitter": {
-      "n": 5017,
-      "p50": 0.14,
-      "p99": 3.22,
-      "max": 10.46
+      "n": 4959,
+      "p50": 1.0,
+      "p99": 3.11,
+      "max": 95.03
      },
      "sample_to_rules": {
-      "n": 11330,
-      "p50": 5.38,
-      "p99": 12.82,
-      "max": 23.94
+      "n": 11209,
+      "p50": 5.49,
+      "p99": 13.13,
+      "max": 22.6
      },
      "beat_to_rules": {
-      "n": 5820,
-      "p50": 947.03,
-      "p99": 1551.06,
-      "max": 1650.99
+      "n": 5754,
+      "p50": 945.12,
+      "p99": 1552.19,
+      "max": 1654.49
      },
      "median_run_p99": {
-      "qrsd_wake_jitter": 3.81,
-      "qrsd_cycle": 16.96,
-      "cycle_response": 15.98,
-      "ecgd_tick_jitter": 3.06,
-      "alarmd_tick_jitter": 3.07,
-      "sample_to_rules": 12.48,
-      "beat_to_rules": 1550.39
+      "qrsd_wake_jitter": 3.11,
+      "qrsd_cycle": 16.02,
+      "cycle_response": 15.75,
+      "ecgd_tick_jitter": 3.03,
+      "alarmd_tick_jitter": 3.06,
+      "sample_to_rules": 12.84,
+      "beat_to_rules": 1548.12
      }
     },
     "prio": {
      "runs": 16,
-     "injections": 288,
-     "hit_s": 652.6,
+     "injections": 265,
+     "hit_s": 667.4,
      "deadline_misses": {
       "qrsd_cycle": 0,
       "ecgd_tick": 0
      },
+     "deadline_misses_fault": {
+      "qrsd_cycle": 0,
+      "ecgd_tick": 0
+     },
+     "missed_beats": {
+      "ref": 6672,
+      "missing": 0,
+      "extra": 0
+     },
+     "alarms_on": {
+      "V-TACH": 16,
+      "TACHY": 16
+     },
+     "fault_s": 988.3,
+     "blind_s": 0.0,
+     "watchdog_kills_by": {
+      "gatewayd": 265
+     },
      "qrsd_wake_jitter": {
-      "n": 20020,
+      "n": 19755,
       "p50": 0.02,
-      "p99": 0.63,
-      "max": 15.42
+      "p99": 0.94,
+      "max": 8.44
      },
      "qrsd_cycle": {
-      "n": 11321,
-      "p50": 0.06,
-      "p99": 0.3,
-      "max": 7.84
+      "n": 11166,
+      "p50": 0.05,
+      "p99": 0.23,
+      "max": 3.35
      },
      "cycle_response": {
-      "n": 11321,
-      "p50": 0.54,
-      "p99": 1.61,
-      "max": 16.39
+      "n": 11166,
+      "p50": 0.52,
+      "p99": 1.59,
+      "max": 8.58
      },
      "ecgd_tick_jitter": {
-      "n": 2011,
+      "n": 1986,
       "p50": 0.03,
-      "p99": 0.35,
-      "max": 9.12
+      "p99": 1.01,
+      "max": 4.73
      },
      "alarmd_tick_jitter": {
-      "n": 5008,
+      "n": 4941,
       "p50": 0.03,
-      "p99": 0.41,
-      "max": 6.65
+      "p99": 0.82,
+      "max": 5.23
      },
      "sample_to_rules": {
-      "n": 11321,
-      "p50": 1.53,
-      "p99": 2.86,
-      "max": 10.22
+      "n": 11166,
+      "p50": 1.29,
+      "p99": 3.02,
+      "max": 3.55
      },
      "beat_to_rules": {
-      "n": 5813,
-      "p50": 934.73,
-      "p99": 1544.33,
-      "max": 1644.48
+      "n": 5731,
+      "p50": 934.4,
+      "p99": 1542.2,
+      "max": 1645.45
      },
      "median_run_p99": {
-      "qrsd_wake_jitter": 0.15,
-      "qrsd_cycle": 0.17,
-      "cycle_response": 1.05,
-      "ecgd_tick_jitter": 0.15,
+      "qrsd_wake_jitter": 0.19,
+      "qrsd_cycle": 0.2,
+      "cycle_response": 1.0,
+      "ecgd_tick_jitter": 0.2,
+      "alarmd_tick_jitter": 0.16,
+      "sample_to_rules": 2.59,
+      "beat_to_rules": 1543.48
+     }
+    }
+   },
+   "storm32": {
+    "flat": {
+     "runs": 16,
+     "injections": 80,
+     "hit_s": 935.3,
+     "deadline_misses": {
+      "qrsd_cycle": 1265,
+      "ecgd_tick": 1503
+     },
+     "deadline_misses_fault": {
+      "qrsd_cycle": 1265,
+      "ecgd_tick": 1503
+     },
+     "missed_beats": {
+      "ref": 6672,
+      "missing": 0,
+      "extra": 0
+     },
+     "alarms_on": {
+      "DETECTOR DOWN": 257,
+      "V-TACH": 16,
+      "TACHY": 16
+     },
+     "fault_s": 1030.6,
+     "blind_s": 3544.3,
+     "watchdog_kills_by": {
+      "gatewayd": 80,
+      "alarmd": 11
+     },
+     "qrsd_wake_jitter": {
+      "n": 11596,
+      "p50": 3044.25,
+      "p99": 10453.01,
+      "max": 11630.24
+     },
+     "qrsd_cycle": {
+      "n": 2715,
+      "p50": 1.51,
+      "p99": 10153.61,
+      "max": 11337.33
+     },
+     "cycle_response": {
+      "n": 2331,
+      "p50": 46.33,
+      "p99": 11095.9,
+      "max": 11568.0
+     },
+     "ecgd_tick_jitter": {
+      "n": 2065,
+      "p50": 3453.21,
+      "p99": 9928.09,
+      "max": 10433.03
+     },
+     "alarmd_tick_jitter": {
+      "n": 4623,
+      "p50": 3383.13,
+      "p99": 10099.11,
+      "max": 10718.14
+     },
+     "sample_to_rules": {
+      "n": 2331,
+      "p50": 5.11,
+      "p99": 10071.39,
+      "max": 10815.95
+     },
+     "beat_to_rules": {
+      "n": 5968,
+      "p50": 5101.04,
+      "p99": 11789.56,
+      "max": 12755.37
+     },
+     "median_run_p99": {
+      "qrsd_wake_jitter": 10446.94,
+      "qrsd_cycle": 10186.4,
+      "cycle_response": 11103.05,
+      "ecgd_tick_jitter": 9864.77,
+      "alarmd_tick_jitter": 10090.6,
+      "sample_to_rules": 10061.83,
+      "beat_to_rules": 11793.4
+     }
+    },
+    "prio": {
+     "runs": 16,
+     "injections": 269,
+     "hit_s": 659.2,
+     "deadline_misses": {
+      "qrsd_cycle": 0,
+      "ecgd_tick": 0
+     },
+     "deadline_misses_fault": {
+      "qrsd_cycle": 0,
+      "ecgd_tick": 0
+     },
+     "missed_beats": {
+      "ref": 6672,
+      "missing": 0,
+      "extra": 0
+     },
+     "alarms_on": {
+      "V-TACH": 16,
+      "TACHY": 16
+     },
+     "fault_s": 984.8,
+     "blind_s": 0.0,
+     "watchdog_kills_by": {
+      "gatewayd": 269
+     },
+     "qrsd_wake_jitter": {
+      "n": 19676,
+      "p50": 0.03,
+      "p99": 0.17,
+      "max": 4.54
+     },
+     "qrsd_cycle": {
+      "n": 11127,
+      "p50": 0.07,
+      "p99": 0.28,
+      "max": 6.74
+     },
+     "cycle_response": {
+      "n": 11127,
+      "p50": 0.61,
+      "p99": 1.22,
+      "max": 7.08
+     },
+     "ecgd_tick_jitter": {
+      "n": 1973,
+      "p50": 0.04,
+      "p99": 0.19,
+      "max": 3.93
+     },
+     "alarmd_tick_jitter": {
+      "n": 4924,
+      "p50": 0.04,
+      "p99": 0.18,
+      "max": 4.22
+     },
+     "sample_to_rules": {
+      "n": 11127,
+      "p50": 1.77,
+      "p99": 3.05,
+      "max": 7.71
+     },
+     "beat_to_rules": {
+      "n": 5716,
+      "p50": 934.94,
+      "p99": 1543.8,
+      "max": 1644.49
+     },
+     "median_run_p99": {
+      "qrsd_wake_jitter": 0.14,
+      "qrsd_cycle": 0.21,
+      "cycle_response": 1.15,
+      "ecgd_tick_jitter": 0.16,
       "alarmd_tick_jitter": 0.15,
-      "sample_to_rules": 2.6,
-      "beat_to_rules": 1541.69
+      "sample_to_rules": 2.96,
+      "beat_to_rules": 1541.96
      }
     }
    }
   },
-  "headline": "While gatewayd spins in the freeze fault, a detector cycle takes 56 \u00b5s (p50) / 304 \u00b5s (p99) with Steadybeat's priorities and 8.0 ms / 17.0 ms when every process runs at gatewayd's priority; release-to-alarm-rules p99 1.6 ms vs 16.3 ms (11321 and 11330 cycles, 16 runs per build, 0 missed 200 ms deadlines in either).",
+  "headline": "While gatewayd spins in the freeze fault, a detector cycle takes 51 \u00b5s (p50) / 230 \u00b5s (p99) with Steadybeat's priorities and 8.0 ms / 17.0 ms when every process runs at gatewayd's priority; release-to-alarm-rules p99 1.6 ms vs 16.0 ms (11166 and 11209 cycles, 16 runs per build, 0 missed 200 ms deadlines in either).",
+  "headline_storm32": "While 32 threads of gatewayd spin at once (thread storm), detector updates reach the alarm rules 1.2 ms (p99) after release with Steadybeat's priorities and 11095.9 ms when every process runs at gatewayd's priority; 0 of 11127 vs 1265 of 2715 updates missed the 200 ms deadline; newest sample to alarm rules p99 3.1 ms vs 10071.4 ms (16 runs per build).",
   "method_html": "Two measurement builds of the same source, identical except for one flag: <b>prio</b> (the priorities Steadybeat sets) and <b>flat</b> (FLAT_PRIO=1: no process raises its priority, so all run at SCHED_RR 10, gatewayd's). Each trial boots a fresh image in QEMU/KVM (1 vCPU), 15 s of monitoring with a client connected, then 60 s in which the fault is injected again and again, then 8 s. Our own processes timestamp every timer expiry, detector cycle, beat and alarm-rule run with CLOCK_MONOTONIC into a shared-memory ring; nothing is timed from the host. Same seeds and ECG records on both builds, run side by side; no-fault controls for both."
  }
 }

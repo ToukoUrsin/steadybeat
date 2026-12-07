@@ -47,14 +47,14 @@
      "sum": 0
     },
     "extra": {
-     "mean": 1.5,
+     "mean": 1.1,
      "ci95": [
-      1.2,
-      1.8
+      0.8,
+      1.4
      ],
-     "min": 1,
+     "min": 0,
      "max": 2,
-     "sum": 15
+     "sum": 11
     },
     "label_changed": {
      "mean": 0.0,
@@ -97,14 +97,14 @@
      "sum": 0
     },
     "max_gap_ms": {
-     "mean": 411.5,
+     "mean": 400.2,
      "ci95": [
-      401.0,
-      427.5
+      400.0,
+      400.5
      ],
      "min": 400,
-     "max": 480,
-     "sum": 4115
+     "max": 401,
+     "sum": 4002
     },
     "qrsd_restarts": {
      "mean": 0.0,
@@ -158,7 +158,7 @@
     },
     "trials_any_blind": 0,
     "trials_missed_beats": 0,
-    "writable_kb": 656,
+    "writable_kb": 676,
     "writable_shared_kb": 0
    },
    "mono": {
@@ -176,14 +176,14 @@
      10
     ],
     "blind_bed_s": {
-     "mean": 4.85,
+     "mean": 4.74,
      "ci95": [
-      4.72,
-      4.96
+      4.67,
+      4.81
      ],
-     "min": 4.48,
-     "max": 5.16,
-     "sum": 48.47
+     "min": 4.52,
+     "max": 4.92,
+     "sum": 47.41
     },
     "beds_blind": {
      "mean": 4.0,
@@ -206,14 +206,14 @@
      "sum": 0
     },
     "extra": {
-     "mean": 1.6,
+     "mean": 0.8,
      "ci95": [
-      0.8,
-      2.4
+      0.3,
+      1.4
      ],
      "min": 0,
-     "max": 4,
-     "sum": 16
+     "max": 3,
+     "sum": 8
     },
     "label_changed": {
      "mean": 0.0,
@@ -236,14 +236,14 @@
      "sum": 0
     },
     "display_gap_s": {
-     "mean": 1.85,
+     "mean": 1.84,
      "ci95": [
-      1.84,
+      1.83,
       1.85
      ],
      "min": 1.83,
-     "max": 1.87,
-     "sum": 18.46
+     "max": 1.86,
+     "sum": 18.42
     },
     "station_restarts": {
      "mean": 1.0,
@@ -256,14 +256,14 @@
      "sum": 10
     },
     "max_gap_ms": {
-     "mean": 1664.3,
+     "mean": 1651.1,
      "ci95": [
-      1615.6,
-      1711.2
+      1614.5,
+      1684.6
      ],
-     "min": 1552,
-     "max": 1781,
-     "sum": 16643
+     "min": 1531,
+     "max": 1722,
+     "sum": 16511
     },
     "qrsd_restarts": {
      "mean": 4.0,
@@ -296,14 +296,14 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 226.3,
+     "mean": 226.0,
      "ci95": [
       226.0,
-      226.7
+      226.0
      ],
      "min": 226,
-     "max": 228,
-     "sum": 2263
+     "max": 226,
+     "sum": 2260
     },
     "ann_missed": {
      "mean": 0.0,
@@ -317,7 +317,7 @@
     },
     "trials_any_blind": 10,
     "trials_missed_beats": 0,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "plain": {
@@ -335,14 +335,14 @@
      10
     ],
     "blind_bed_s": {
-     "mean": 4.84,
+     "mean": 5.14,
      "ci95": [
-      4.74,
-      4.92
+      4.89,
+      5.56
      ],
-     "min": 4.6,
-     "max": 5.07,
-     "sum": 48.37
+     "min": 4.8,
+     "max": 6.84,
+     "sum": 51.44
     },
     "beds_blind": {
      "mean": 4.0,
@@ -355,32 +355,32 @@
      "sum": 40
     },
     "missed": {
-     "mean": 5.9,
+     "mean": 6.5,
      "ci95": [
-      5.7,
-      6.0
+      6.0,
+      7.1
      ],
-     "min": 5,
-     "max": 6,
-     "sum": 59
+     "min": 6,
+     "max": 9,
+     "sum": 65
     },
     "extra": {
-     "mean": 1.0,
+     "mean": 1.2,
      "ci95": [
-      0.5,
-      1.6
+      0.8,
+      1.7
      ],
      "min": 0,
      "max": 3,
-     "sum": 10
+     "sum": 12
     },
     "label_changed": {
      "mean": 18.9,
      "ci95": [
-      18.0,
-      19.7
+      18.2,
+      19.6
      ],
-     "min": 16,
+     "min": 17,
      "max": 21,
      "sum": 189
     },
@@ -395,14 +395,14 @@
      "sum": 0
     },
     "display_gap_s": {
-     "mean": 1.86,
+     "mean": 1.9,
      "ci95": [
-      1.86,
-      1.87
+      1.84,
+      2.01
      ],
-     "min": 1.85,
-     "max": 1.89,
-     "sum": 18.62
+     "min": 1.83,
+     "max": 2.4,
+     "sum": 18.96
     },
     "station_restarts": {
      "mean": 1.0,
@@ -415,14 +415,14 @@
      "sum": 10
     },
     "max_gap_ms": {
-     "mean": 1615.2,
+     "mean": 1724.0,
      "ci95": [
-      1547.0,
-      1679.0
+      1668.6,
+      1797.0
      ],
-     "min": 1413,
-     "max": 1735,
-     "sum": 16152
+     "min": 1572,
+     "max": 2004,
+     "sum": 17240
     },
     "qrsd_restarts": {
      "mean": 4.0,
@@ -455,37 +455,37 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 226.7,
+     "mean": 227.1,
      "ci95": [
-      226.1,
-      227.4
+      226.0,
+      228.4
      ],
      "min": 226,
-     "max": 229,
-     "sum": 2267
+     "max": 232,
+     "sum": 2271
     },
     "ann_missed": {
-     "mean": 5.8,
+     "mean": 6.3,
      "ci95": [
-      5.4,
-      6.0
+      6.0,
+      6.9
      ],
-     "min": 4,
-     "max": 6,
-     "sum": 58
+     "min": 6,
+     "max": 9,
+     "sum": 63
     },
     "trials_any_blind": 10,
     "trials_missed_beats": 10,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "mono_minus_micro": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 4.85,
+     "mean": 4.74,
      "ci95": [
-      4.72,
-      4.97
+      4.67,
+      4.81
      ]
     },
     "missed": {
@@ -503,7 +503,7 @@
      ]
     },
     "display_gap_s": {
-     "mean": 1.85,
+     "mean": 1.84,
      "ci95": [
       1.84,
       1.85
@@ -513,62 +513,62 @@
    "plain_minus_micro": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 4.84,
+     "mean": 5.14,
      "ci95": [
-      4.75,
-      4.93
+      4.89,
+      5.54
      ]
     },
     "missed": {
-     "mean": 5.9,
+     "mean": 6.5,
      "ci95": [
-      5.7,
-      6.0
+      6.0,
+      7.1
      ]
     },
     "label_changed": {
      "mean": 18.9,
      "ci95": [
-      18.0,
-      19.7
+      18.2,
+      19.6
      ]
     },
     "display_gap_s": {
-     "mean": 1.86,
+     "mean": 1.9,
      "ci95": [
-      1.86,
-      1.87
+      1.84,
+      2.01
      ]
     }
    },
    "plain_minus_mono": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": -0.01,
+     "mean": 0.4,
      "ci95": [
-      -0.15,
-      0.14
+      0.1,
+      0.84
      ]
     },
     "missed": {
-     "mean": 5.9,
+     "mean": 6.5,
      "ci95": [
-      5.7,
-      6.0
+      6.0,
+      7.1
      ]
     },
     "label_changed": {
      "mean": 18.9,
      "ci95": [
-      18.0,
-      19.7
+      18.2,
+      19.6
      ]
     },
     "display_gap_s": {
-     "mean": 0.02,
+     "mean": 0.05,
      "ci95": [
-      0.01,
-      0.02
+      -0.01,
+      0.17
      ]
     }
    }
@@ -619,14 +619,14 @@
      "sum": 0
     },
     "extra": {
-     "mean": 1.2,
+     "mean": 1.3,
      "ci95": [
-      0.8,
-      1.6
+      0.9,
+      1.7
      ],
      "min": 0,
      "max": 2,
-     "sum": 12
+     "sum": 13
     },
     "label_changed": {
      "mean": 0.0,
@@ -669,14 +669,14 @@
      "sum": 0
     },
     "max_gap_ms": {
-     "mean": 402.3,
+     "mean": 401.0,
      "ci95": [
-      400.9,
-      403.8
+      400.3,
+      402.1
      ],
      "min": 400,
-     "max": 407,
-     "sum": 4023
+     "max": 405,
+     "sum": 4010
     },
     "qrsd_restarts": {
      "mean": 0.0,
@@ -709,14 +709,14 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 229.0,
+     "mean": 228.9,
      "ci95": [
       228.7,
-      229.3
+      229.0
      ],
      "min": 228,
-     "max": 230,
-     "sum": 2290
+     "max": 229,
+     "sum": 2289
     },
     "ann_missed": {
      "mean": 0.0,
@@ -730,7 +730,7 @@
     },
     "trials_any_blind": 0,
     "trials_missed_beats": 0,
-    "writable_kb": 656,
+    "writable_kb": 676,
     "writable_shared_kb": 0
    },
    "mono": {
@@ -748,14 +748,14 @@
      10
     ],
     "blind_bed_s": {
-     "mean": 5.15,
+     "mean": 5.1,
      "ci95": [
-      5.03,
-      5.28
+      5.02,
+      5.17
      ],
-     "min": 4.77,
-     "max": 5.44,
-     "sum": 51.52
+     "min": 4.84,
+     "max": 5.24,
+     "sum": 51.01
     },
     "beds_blind": {
      "mean": 4.0,
@@ -778,14 +778,14 @@
      "sum": 0
     },
     "extra": {
-     "mean": 1.2,
+     "mean": 1.6,
      "ci95": [
-      0.6,
-      1.9
+      0.7,
+      2.7
      ],
      "min": 0,
-     "max": 3,
-     "sum": 12
+     "max": 4,
+     "sum": 16
     },
     "label_changed": {
      "mean": 0.0,
@@ -808,14 +808,14 @@
      "sum": 0
     },
     "display_gap_s": {
-     "mean": 2.03,
+     "mean": 2.02,
      "ci95": [
-      2.02,
-      2.04
+      2.01,
+      2.02
      ],
-     "min": 2.02,
-     "max": 2.07,
-     "sum": 20.26
+     "min": 2.01,
+     "max": 2.02,
+     "sum": 20.16
     },
     "station_restarts": {
      "mean": 1.0,
@@ -828,14 +828,14 @@
      "sum": 10
     },
     "max_gap_ms": {
-     "mean": 1632.0,
+     "mean": 1595.7,
      "ci95": [
-      1541.6,
-      1716.5
+      1508.7,
+      1683.4
      ],
-     "min": 1434,
-     "max": 1787,
-     "sum": 16320
+     "min": 1406,
+     "max": 1783,
+     "sum": 15957
     },
     "qrsd_restarts": {
      "mean": 4.0,
@@ -868,14 +868,14 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 226.3,
+     "mean": 225.7,
      "ci95": [
-      226.0,
-      226.7
+      225.4,
+      226.0
      ],
-     "min": 226,
-     "max": 228,
-     "sum": 2263
+     "min": 225,
+     "max": 226,
+     "sum": 2257
     },
     "ann_missed": {
      "mean": 0.0,
@@ -889,7 +889,7 @@
     },
     "trials_any_blind": 10,
     "trials_missed_beats": 0,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "plain": {
@@ -907,14 +907,14 @@
      10
     ],
     "blind_bed_s": {
-     "mean": 4.8,
+     "mean": 5.05,
      "ci95": [
-      4.67,
-      4.94
+      4.91,
+      5.2
      ],
-     "min": 4.51,
-     "max": 5.28,
-     "sum": 47.97
+     "min": 4.71,
+     "max": 5.4,
+     "sum": 50.5
     },
     "beds_blind": {
      "mean": 4.0,
@@ -927,34 +927,34 @@
      "sum": 40
     },
     "missed": {
-     "mean": 12.0,
+     "mean": 11.8,
      "ci95": [
-      11.5,
-      12.6
+      11.3,
+      12.2
      ],
-     "min": 11,
+     "min": 10,
      "max": 13,
-     "sum": 120
+     "sum": 118
     },
     "extra": {
-     "mean": 2.0,
+     "mean": 1.3,
      "ci95": [
-      1.3,
-      2.7
+      0.7,
+      2.1
      ],
-     "min": 1,
+     "min": 0,
      "max": 4,
-     "sum": 20
+     "sum": 13
     },
     "label_changed": {
-     "mean": 17.4,
+     "mean": 17.0,
      "ci95": [
       16.2,
-      19.1
+      18.2
      ],
-     "min": 15,
-     "max": 24,
-     "sum": 174
+     "min": 16,
+     "max": 22,
+     "sum": 170
     },
     "late_alarms": {
      "mean": 0.0,
@@ -969,12 +969,12 @@
     "display_gap_s": {
      "mean": 2.04,
      "ci95": [
-      2.03,
-      2.05
+      2.02,
+      2.07
      ],
-     "min": 2.02,
-     "max": 2.08,
-     "sum": 20.38
+     "min": 2.01,
+     "max": 2.14,
+     "sum": 20.44
     },
     "station_restarts": {
      "mean": 1.0,
@@ -987,14 +987,14 @@
      "sum": 10
     },
     "max_gap_ms": {
-     "mean": 1573.5,
+     "mean": 1555.4,
      "ci95": [
-      1527.7,
-      1620.4
+      1489.2,
+      1626.5
      ],
-     "min": 1450,
-     "max": 1700,
-     "sum": 15735
+     "min": 1409,
+     "max": 1733,
+     "sum": 15554
     },
     "qrsd_restarts": {
      "mean": 4.0,
@@ -1027,37 +1027,37 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 226.7,
+     "mean": 227.6,
      "ci95": [
-      226.0,
-      227.4
+      226.3,
+      229.1
      ],
      "min": 225,
-     "max": 228,
-     "sum": 2267
+     "max": 233,
+     "sum": 2276
     },
     "ann_missed": {
-     "mean": 12.0,
+     "mean": 11.8,
      "ci95": [
-      11.5,
-      12.6
+      11.3,
+      12.2
      ],
-     "min": 11,
+     "min": 10,
      "max": 13,
-     "sum": 120
+     "sum": 118
     },
     "trials_any_blind": 10,
     "trials_missed_beats": 10,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "mono_minus_micro": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 5.15,
+     "mean": 5.1,
      "ci95": [
-      5.03,
-      5.27
+      5.02,
+      5.17
      ]
     },
     "missed": {
@@ -1075,72 +1075,72 @@
      ]
     },
     "display_gap_s": {
-     "mean": 2.03,
+     "mean": 2.02,
      "ci95": [
-      2.02,
-      2.04
+      2.01,
+      2.02
      ]
     }
    },
    "plain_minus_micro": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 4.8,
+     "mean": 5.05,
      "ci95": [
-      4.67,
-      4.94
+      4.91,
+      5.19
      ]
     },
     "missed": {
-     "mean": 12.0,
+     "mean": 11.8,
      "ci95": [
-      11.4,
-      12.5
+      11.3,
+      12.2
      ]
     },
     "label_changed": {
-     "mean": 17.4,
+     "mean": 17.0,
      "ci95": [
       16.2,
-      19.0
+      18.2
      ]
     },
     "display_gap_s": {
      "mean": 2.04,
      "ci95": [
-      2.03,
-      2.05
+      2.02,
+      2.07
      ]
     }
    },
    "plain_minus_mono": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": -0.36,
+     "mean": -0.05,
      "ci95": [
-      -0.54,
-      -0.18
+      -0.19,
+      0.08
      ]
     },
     "missed": {
-     "mean": 12.0,
+     "mean": 11.8,
      "ci95": [
-      11.4,
-      12.5
+      11.3,
+      12.2
      ]
     },
     "label_changed": {
-     "mean": 17.4,
+     "mean": 17.0,
      "ci95": [
       16.2,
-      19.0
+      18.2
      ]
     },
     "display_gap_s": {
-     "mean": 0.01,
+     "mean": 0.03,
      "ci95": [
-      -0.0,
-      0.03
+      0.01,
+      0.06
      ]
     }
    }
@@ -1191,172 +1191,13 @@
      "sum": 0
     },
     "extra": {
-     "mean": 1.9,
-     "ci95": [
-      1.3,
-      2.5
-     ],
-     "min": 0,
-     "max": 3,
-     "sum": 19
-    },
-    "label_changed": {
-     "mean": 0.0,
-     "ci95": [
-      0.0,
-      0.0
-     ],
-     "min": 0,
-     "max": 0,
-     "sum": 0
-    },
-    "late_alarms": {
-     "mean": 0.0,
-     "ci95": [
-      0.0,
-      0.0
-     ],
-     "min": 0,
-     "max": 0,
-     "sum": 0
-    },
-    "display_gap_s": {
-     "mean": 1.95,
-     "ci95": [
-      1.72,
-      2.17
-     ],
-     "min": 1.38,
-     "max": 2.47,
-     "sum": 19.54
-    },
-    "station_restarts": {
-     "mean": 0.0,
-     "ci95": [
-      0.0,
-      0.0
-     ],
-     "min": 0,
-     "max": 0,
-     "sum": 0
-    },
-    "max_gap_ms": {
-     "mean": 403.8,
-     "ci95": [
-      400.9,
-      407.7
-     ],
-     "min": 400,
-     "max": 419,
-     "sum": 4038
-    },
-    "qrsd_restarts": {
-     "mean": 0.0,
-     "ci95": [
-      0.0,
-      0.0
-     ],
-     "min": 0,
-     "max": 0,
-     "sum": 0
-    },
-    "beds_no_data": {
-     "mean": 0.0,
-     "ci95": [
-      0.0,
-      0.0
-     ],
-     "min": 0,
-     "max": 0,
-     "sum": 0
-    },
-    "breaker_trips": {
-     "mean": 0.0,
-     "ci95": [
-      0.0,
-      0.0
-     ],
-     "min": 0,
-     "max": 0,
-     "sum": 0
-    },
-    "ann_beats": {
-     "mean": 228.7,
-     "ci95": [
-      227.8,
-      229.7
-     ],
-     "min": 227,
-     "max": 232,
-     "sum": 2287
-    },
-    "ann_missed": {
-     "mean": 0.0,
-     "ci95": [
-      0.0,
-      0.0
-     ],
-     "min": 0,
-     "max": 0,
-     "sum": 0
-    },
-    "trials_any_blind": 0,
-    "trials_missed_beats": 0,
-    "writable_kb": 656,
-    "writable_shared_kb": 0
-   },
-   "mono": {
-    "n": 10,
-    "seeds": [
-     1,
-     2,
-     3,
-     4,
-     5,
-     6,
-     7,
-     8,
-     9,
-     10
-    ],
-    "blind_bed_s": {
-     "mean": 4.75,
-     "ci95": [
-      4.61,
-      4.91
-     ],
-     "min": 4.46,
-     "max": 5.24,
-     "sum": 47.49
-    },
-    "beds_blind": {
-     "mean": 4.0,
-     "ci95": [
-      4.0,
-      4.0
-     ],
-     "min": 4,
-     "max": 4,
-     "sum": 40
-    },
-    "missed": {
-     "mean": 0.0,
-     "ci95": [
-      0.0,
-      0.0
-     ],
-     "min": 0,
-     "max": 0,
-     "sum": 0
-    },
-    "extra": {
      "mean": 2.2,
      "ci95": [
-      1.8,
-      2.7
+      2.0,
+      2.5
      ],
-     "min": 1,
-     "max": 4,
+     "min": 2,
+     "max": 3,
      "sum": 22
     },
     "label_changed": {
@@ -1380,14 +1221,173 @@
      "sum": 0
     },
     "display_gap_s": {
-     "mean": 3.75,
+     "mean": 2.25,
      "ci95": [
-      3.49,
+      2.01,
+      2.48
+     ],
+     "min": 1.73,
+     "max": 2.8,
+     "sum": 22.49
+    },
+    "station_restarts": {
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "max_gap_ms": {
+     "mean": 401.6,
+     "ci95": [
+      400.1,
+      403.9
+     ],
+     "min": 400,
+     "max": 411,
+     "sum": 4016
+    },
+    "qrsd_restarts": {
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "beds_no_data": {
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "breaker_trips": {
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "ann_beats": {
+     "mean": 228.3,
+     "ci95": [
+      227.4,
+      229.2
+     ],
+     "min": 226,
+     "max": 231,
+     "sum": 2283
+    },
+    "ann_missed": {
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "trials_any_blind": 0,
+    "trials_missed_beats": 0,
+    "writable_kb": 676,
+    "writable_shared_kb": 0
+   },
+   "mono": {
+    "n": 10,
+    "seeds": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "blind_bed_s": {
+     "mean": 4.81,
+     "ci95": [
+      4.69,
+      4.94
+     ],
+     "min": 4.44,
+     "max": 5.12,
+     "sum": 48.15
+    },
+    "beds_blind": {
+     "mean": 4.0,
+     "ci95": [
+      4.0,
       4.0
      ],
-     "min": 3.21,
+     "min": 4,
+     "max": 4,
+     "sum": 40
+    },
+    "missed": {
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "extra": {
+     "mean": 2.8,
+     "ci95": [
+      2.1,
+      3.5
+     ],
+     "min": 1,
+     "max": 4,
+     "sum": 28
+    },
+    "label_changed": {
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "late_alarms": {
+     "mean": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "min": 0,
+     "max": 0,
+     "sum": 0
+    },
+    "display_gap_s": {
+     "mean": 3.68,
+     "ci95": [
+      3.41,
+      3.96
+     ],
+     "min": 3.14,
      "max": 4.41,
-     "sum": 37.53
+     "sum": 36.77
     },
     "station_restarts": {
      "mean": 1.0,
@@ -1400,14 +1400,14 @@
      "sum": 10
     },
     "max_gap_ms": {
-     "mean": 1558.2,
+     "mean": 1573.3,
      "ci95": [
-      1488.3,
-      1635.0
+      1506.1,
+      1637.2
      ],
-     "min": 1400,
-     "max": 1777,
-     "sum": 15582
+     "min": 1396,
+     "max": 1731,
+     "sum": 15733
     },
     "qrsd_restarts": {
      "mean": 4.0,
@@ -1440,14 +1440,14 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 228.0,
+     "mean": 228.4,
      "ci95": [
-      227.1,
-      229.0
+      227.4,
+      229.4
      ],
      "min": 226,
-     "max": 231,
-     "sum": 2280
+     "max": 230,
+     "sum": 2284
     },
     "ann_missed": {
      "mean": 0.0,
@@ -1461,7 +1461,7 @@
     },
     "trials_any_blind": 10,
     "trials_missed_beats": 0,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "plain": {
@@ -1479,14 +1479,14 @@
      10
     ],
     "blind_bed_s": {
-     "mean": 5.06,
+     "mean": 5.2,
      "ci95": [
-      4.92,
-      5.21
+      5.0,
+      5.48
      ],
-     "min": 4.68,
-     "max": 5.48,
-     "sum": 50.65
+     "min": 4.72,
+     "max": 6.31,
+     "sum": 52.01
     },
     "beds_blind": {
      "mean": 4.0,
@@ -1499,34 +1499,34 @@
      "sum": 40
     },
     "missed": {
-     "mean": 10.9,
+     "mean": 11.4,
      "ci95": [
-      10.7,
-      11.0
+      11.1,
+      11.7
      ],
-     "min": 10,
-     "max": 11,
-     "sum": 109
+     "min": 11,
+     "max": 12,
+     "sum": 114
     },
     "extra": {
-     "mean": 1.8,
+     "mean": 2.2,
      "ci95": [
-      1.3,
-      2.4
+      1.6,
+      2.8
      ],
      "min": 1,
      "max": 4,
-     "sum": 18
+     "sum": 22
     },
     "label_changed": {
-     "mean": 17.5,
+     "mean": 17.0,
      "ci95": [
-      15.8,
-      19.3
+      15.5,
+      18.6
      ],
-     "min": 14,
+     "min": 13,
      "max": 21,
-     "sum": 175
+     "sum": 170
     },
     "late_alarms": {
      "mean": 0.0,
@@ -1539,14 +1539,14 @@
      "sum": 0
     },
     "display_gap_s": {
-     "mean": 3.83,
+     "mean": 4.07,
      "ci95": [
-      3.65,
-      4.0
+      3.94,
+      4.22
      ],
-     "min": 3.19,
-     "max": 4.28,
-     "sum": 38.34
+     "min": 3.83,
+     "max": 4.46,
+     "sum": 40.73
     },
     "station_restarts": {
      "mean": 1.0,
@@ -1559,14 +1559,14 @@
      "sum": 10
     },
     "max_gap_ms": {
-     "mean": 1647.3,
+     "mean": 1618.6,
      "ci95": [
-      1573.7,
-      1712.5
+      1522.0,
+      1716.1
      ],
-     "min": 1395,
-     "max": 1775,
-     "sum": 16473
+     "min": 1427,
+     "max": 1882,
+     "sum": 16186
     },
     "qrsd_restarts": {
      "mean": 4.0,
@@ -1599,37 +1599,37 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 227.7,
+     "mean": 227.9,
      "ci95": [
-      226.3,
-      229.4
+      226.8,
+      229.2
      ],
-     "min": 225,
-     "max": 234,
-     "sum": 2277
+     "min": 226,
+     "max": 232,
+     "sum": 2279
     },
     "ann_missed": {
-     "mean": 10.9,
+     "mean": 11.4,
      "ci95": [
-      10.7,
-      11.0
+      11.1,
+      11.7
      ],
-     "min": 10,
-     "max": 11,
-     "sum": 109
+     "min": 11,
+     "max": 12,
+     "sum": 114
     },
     "trials_any_blind": 10,
     "trials_missed_beats": 10,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "mono_minus_micro": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 4.75,
+     "mean": 4.81,
      "ci95": [
-      4.61,
-      4.91
+      4.69,
+      4.95
      ]
     },
     "missed": {
@@ -1647,72 +1647,72 @@
      ]
     },
     "display_gap_s": {
-     "mean": 1.8,
+     "mean": 1.43,
      "ci95": [
-      1.57,
-      1.99
+      1.08,
+      1.82
      ]
     }
    },
    "plain_minus_micro": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 5.06,
+     "mean": 5.2,
      "ci95": [
-      4.91,
-      5.21
+      5.0,
+      5.48
      ]
     },
     "missed": {
-     "mean": 10.9,
+     "mean": 11.4,
      "ci95": [
-      10.7,
-      11.0
+      11.1,
+      11.7
      ]
     },
     "label_changed": {
-     "mean": 17.5,
+     "mean": 17.0,
      "ci95": [
-      15.8,
-      19.2
+      15.5,
+      18.6
      ]
     },
     "display_gap_s": {
-     "mean": 1.88,
+     "mean": 1.82,
      "ci95": [
-      1.66,
-      2.1
+      1.5,
+      2.16
      ]
     }
    },
    "plain_minus_mono": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 0.32,
+     "mean": 0.39,
      "ci95": [
-      0.12,
-      0.51
+      0.09,
+      0.73
      ]
     },
     "missed": {
-     "mean": 10.9,
+     "mean": 11.4,
      "ci95": [
-      10.7,
-      11.0
+      11.1,
+      11.7
      ]
     },
     "label_changed": {
-     "mean": 17.5,
+     "mean": 17.0,
      "ci95": [
-      15.8,
-      19.2
+      15.5,
+      18.6
      ]
     },
     "display_gap_s": {
-     "mean": 0.08,
+     "mean": 0.4,
      "ci95": [
-      -0.16,
-      0.32
+      0.04,
+      0.75
      ]
     }
    }
@@ -1763,14 +1763,14 @@
      "sum": 0
     },
     "extra": {
-     "mean": 1.2,
+     "mean": 1.3,
      "ci95": [
       1.0,
-      1.5
+      1.6
      ],
      "min": 1,
      "max": 2,
-     "sum": 12
+     "sum": 13
     },
     "label_changed": {
      "mean": 0.0,
@@ -1793,14 +1793,14 @@
      "sum": 0
     },
     "display_gap_s": {
-     "mean": 0.94,
+     "mean": 0.0,
      "ci95": [
       0.0,
-      1.89
+      0.0
      ],
      "min": 0,
-     "max": 3.21,
-     "sum": 9.44
+     "max": 0,
+     "sum": 0
     },
     "station_restarts": {
      "mean": 0.0,
@@ -1813,14 +1813,14 @@
      "sum": 0
     },
     "max_gap_ms": {
-     "mean": 406.0,
+     "mean": 400.7,
      "ci95": [
-      401.2,
-      414.2
+      400.2,
+      401.3
      ],
      "min": 400,
-     "max": 441,
-     "sum": 4060
+     "max": 403,
+     "sum": 4007
     },
     "qrsd_restarts": {
      "mean": 0.0,
@@ -1853,14 +1853,14 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 229.3,
+     "mean": 229.0,
      "ci95": [
-      228.8,
-      230.0
+      229.0,
+      229.0
      ],
-     "min": 228,
-     "max": 232,
-     "sum": 2293
+     "min": 229,
+     "max": 229,
+     "sum": 2290
     },
     "ann_missed": {
      "mean": 0.0,
@@ -1874,7 +1874,7 @@
     },
     "trials_any_blind": 0,
     "trials_missed_beats": 0,
-    "writable_kb": 656,
+    "writable_kb": 676,
     "writable_shared_kb": 0
    },
    "mono": {
@@ -1892,104 +1892,104 @@
      10
     ],
     "blind_bed_s": {
-     "mean": 1.45,
+     "mean": 0.49,
      "ci95": [
       0.0,
-      2.92
+      1.48
      ],
      "min": 0.0,
-     "max": 5.12,
-     "sum": 14.53
+     "max": 4.92,
+     "sum": 4.92
     },
     "beds_blind": {
-     "mean": 1.2,
+     "mean": 0.4,
      "ci95": [
       0.0,
-      2.4
+      1.2
      ],
      "min": 0,
      "max": 4,
-     "sum": 12
+     "sum": 4
     },
     "missed": {
-     "mean": 4.3,
-     "ci95": [
-      0.0,
-      12.9
-     ],
-     "min": 0,
-     "max": 43,
-     "sum": 43
-    },
-    "extra": {
-     "mean": 1.2,
-     "ci95": [
-      0.7,
-      1.6
-     ],
-     "min": 0,
-     "max": 2,
-     "sum": 12
-    },
-    "label_changed": {
-     "mean": 12.4,
-     "ci95": [
-      0.6,
-      24.5
-     ],
-     "min": 0,
-     "max": 49,
-     "sum": 124
-    },
-    "late_alarms": {
-     "mean": 0.0,
-     "ci95": [
-      0.0,
-      0.0
-     ],
-     "min": 0,
-     "max": 0,
-     "sum": 0
-    },
-    "display_gap_s": {
-     "mean": 0.57,
-     "ci95": [
-      0.0,
-      1.13
-     ],
-     "min": 0,
-     "max": 2.01,
-     "sum": 5.67
-    },
-    "station_restarts": {
      "mean": 0.3,
      "ci95": [
       0.0,
-      0.6
+      0.9
+     ],
+     "min": 0,
+     "max": 3,
+     "sum": 3
+    },
+    "extra": {
+     "mean": 3.8,
+     "ci95": [
+      1.7,
+      7.4
+     ],
+     "min": 1,
+     "max": 19,
+     "sum": 38
+    },
+    "label_changed": {
+     "mean": 2.9,
+     "ci95": [
+      0.0,
+      7.7
+     ],
+     "min": 0,
+     "max": 23,
+     "sum": 29
+    },
+    "late_alarms": {
+     "mean": 0.1,
+     "ci95": [
+      0.0,
+      0.3
      ],
      "min": 0,
      "max": 1,
-     "sum": 3
+     "sum": 1
     },
-    "max_gap_ms": {
-     "mean": 773.2,
-     "ci95": [
-      456.8,
-      1121.2
-     ],
-     "min": 400,
-     "max": 1642,
-     "sum": 7732
-    },
-    "qrsd_restarts": {
-     "mean": 1.2,
+    "display_gap_s": {
+     "mean": 0.18,
      "ci95": [
       0.0,
-      2.4
+      0.55
+     ],
+     "min": 0,
+     "max": 1.82,
+     "sum": 1.82
+    },
+    "station_restarts": {
+     "mean": 0.1,
+     "ci95": [
+      0.0,
+      0.3
+     ],
+     "min": 0,
+     "max": 1,
+     "sum": 1
+    },
+    "max_gap_ms": {
+     "mean": 531.6,
+     "ci95": [
+      400.4,
+      787.3
+     ],
+     "min": 400,
+     "max": 1677,
+     "sum": 5316
+    },
+    "qrsd_restarts": {
+     "mean": 0.4,
+     "ci95": [
+      0.0,
+      1.2
      ],
      "min": 0,
      "max": 4,
-     "sum": 12
+     "sum": 4
     },
     "beds_no_data": {
      "mean": 0.0,
@@ -2012,28 +2012,28 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 229.3,
+     "mean": 229.6,
      "ci95": [
-      228.1,
-      230.4
+      228.8,
+      230.0
      ],
      "min": 226,
-     "max": 231,
-     "sum": 2293
+     "max": 230,
+     "sum": 2296
     },
     "ann_missed": {
-     "mean": 4.3,
+     "mean": 0.4,
      "ci95": [
       0.0,
-      12.9
+      1.2
      ],
      "min": 0,
-     "max": 43,
-     "sum": 43
+     "max": 4,
+     "sum": 4
     },
-    "trials_any_blind": 3,
+    "trials_any_blind": 1,
     "trials_missed_beats": 1,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "plain": {
@@ -2051,104 +2051,104 @@
      10
     ],
     "blind_bed_s": {
-     "mean": 0.0,
+     "mean": 0.47,
      "ci95": [
       0.0,
-      0.0
+      1.43
      ],
      "min": 0.0,
-     "max": 0.0,
-     "sum": 0.0
+     "max": 4.75,
+     "sum": 4.75
     },
     "beds_blind": {
-     "mean": 0.0,
+     "mean": 0.4,
      "ci95": [
       0.0,
-      0.0
+      1.2
      ],
      "min": 0,
-     "max": 0,
-     "sum": 0
+     "max": 4,
+     "sum": 4
     },
     "missed": {
-     "mean": 11.5,
+     "mean": 12.2,
      "ci95": [
       0.0,
-      27.3
+      28.1
      ],
      "min": 0,
-     "max": 72,
-     "sum": 115
+     "max": 67,
+     "sum": 122
     },
     "extra": {
-     "mean": 1.7,
+     "mean": 1.2,
      "ci95": [
-      1.4,
-      2.0
+      0.7,
+      1.6
      ],
-     "min": 1,
+     "min": 0,
      "max": 2,
-     "sum": 17
+     "sum": 12
     },
     "label_changed": {
-     "mean": 3.0,
+     "mean": 1.9,
      "ci95": [
       0.0,
-      9.0
+      5.7
      ],
      "min": 0,
-     "max": 30,
-     "sum": 30
+     "max": 19,
+     "sum": 19
     },
     "late_alarms": {
-     "mean": 0.0,
+     "mean": 0.2,
      "ci95": [
       0.0,
-      0.0
+      0.5
      ],
      "min": 0,
-     "max": 0,
-     "sum": 0
+     "max": 1,
+     "sum": 2
     },
     "display_gap_s": {
-     "mean": 0.0,
+     "mean": 0.18,
      "ci95": [
       0.0,
-      0.0
+      0.55
      ],
      "min": 0,
-     "max": 0,
-     "sum": 0
+     "max": 1.82,
+     "sum": 1.82
     },
     "station_restarts": {
-     "mean": 0.0,
+     "mean": 0.1,
      "ci95": [
       0.0,
-      0.0
+      0.3
      ],
      "min": 0,
-     "max": 0,
-     "sum": 0
+     "max": 1,
+     "sum": 1
     },
     "max_gap_ms": {
-     "mean": 406.4,
+     "mean": 526.7,
      "ci95": [
-      402.4,
-      411.7
+      400.9,
+      774.0
      ],
      "min": 400,
-     "max": 427,
-     "sum": 4064
+     "max": 1636,
+     "sum": 5267
     },
     "qrsd_restarts": {
-     "mean": 0.0,
+     "mean": 0.4,
      "ci95": [
       0.0,
-      0.0
+      1.2
      ],
      "min": 0,
-     "max": 0,
-     "sum": 0
+     "max": 4,
+     "sum": 4
     },
     "beds_no_data": {
      "mean": 0.0,
@@ -2171,120 +2171,120 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 230.8,
+     "mean": 230.0,
      "ci95": [
-      230.4,
-      231.3
+      229.0,
+      230.7
      ],
-     "min": 230,
-     "max": 232,
-     "sum": 2308
+     "min": 226,
+     "max": 231,
+     "sum": 2300
     },
     "ann_missed": {
-     "mean": 11.5,
+     "mean": 12.2,
      "ci95": [
       0.0,
-      27.3
+      28.1
      ],
      "min": 0,
-     "max": 72,
-     "sum": 115
+     "max": 67,
+     "sum": 122
     },
-    "trials_any_blind": 0,
-    "trials_missed_beats": 2,
-    "writable_kb": 5724,
+    "trials_any_blind": 1,
+    "trials_missed_beats": 3,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "mono_minus_micro": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 1.45,
+     "mean": 0.49,
      "ci95": [
       0.0,
-      2.92
+      1.48
      ]
     },
     "missed": {
-     "mean": 4.3,
+     "mean": 0.3,
      "ci95": [
       0.0,
-      12.9
+      0.9
      ]
     },
     "label_changed": {
-     "mean": 12.4,
+     "mean": 2.9,
      "ci95": [
-      0.4,
-      24.6
+      0.0,
+      7.7
      ]
     },
     "display_gap_s": {
-     "mean": -0.38,
+     "mean": 0.18,
      "ci95": [
-      -1.38,
-      0.6
+      0.0,
+      0.55
      ]
     }
    },
    "plain_minus_micro": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 0.0,
+     "mean": 0.47,
      "ci95": [
       0.0,
-      0.0
+      1.43
      ]
     },
     "missed": {
-     "mean": 11.5,
+     "mean": 12.2,
      "ci95": [
       0.0,
-      28.8
+      28.1
      ]
     },
     "label_changed": {
-     "mean": 3.0,
+     "mean": 1.9,
      "ci95": [
       0.0,
-      9.0
+      5.7
      ]
     },
     "display_gap_s": {
-     "mean": -0.94,
+     "mean": 0.18,
      "ci95": [
-      -1.89,
-      0.0
+      0.0,
+      0.55
      ]
     }
    },
    "plain_minus_mono": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": -1.45,
+     "mean": -0.02,
      "ci95": [
-      -2.92,
-      0.0
+      -1.48,
+      1.43
      ]
     },
     "missed": {
-     "mean": 7.2,
+     "mean": 11.9,
      "ci95": [
-      -8.6,
-      25.9
+      0.0,
+      27.5
      ]
     },
     "label_changed": {
-     "mean": -9.4,
+     "mean": -1.0,
      "ci95": [
-      -23.4,
-      3.7
+      -7.3,
+      5.1
      ]
     },
     "display_gap_s": {
-     "mean": -0.57,
+     "mean": 0.0,
      "ci95": [
-      -1.13,
-      0.0
+      -0.55,
+      0.55
      ]
     }
    }
@@ -2335,24 +2335,24 @@
      "sum": 19
     },
     "extra": {
-     "mean": 1.5,
+     "mean": 1.2,
      "ci95": [
-      0.9,
-      2.2
+      1.0,
+      1.5
      ],
-     "min": 0,
-     "max": 4,
-     "sum": 15
+     "min": 1,
+     "max": 2,
+     "sum": 12
     },
     "label_changed": {
-     "mean": 4.8,
+     "mean": 3.8,
      "ci95": [
-      1.2,
-      8.8
+      0.9,
+      7.1
      ],
      "min": 0,
-     "max": 14,
-     "sum": 48
+     "max": 13,
+     "sum": 38
     },
     "late_alarms": {
      "mean": 0.0,
@@ -2385,14 +2385,14 @@
      "sum": 0
     },
     "max_gap_ms": {
-     "mean": 434.7,
+     "mean": 412.8,
      "ci95": [
-      419.4,
-      458.5
+      407.5,
+      417.6
      ],
-     "min": 407,
-     "max": 534,
-     "sum": 4347
+     "min": 400,
+     "max": 420,
+     "sum": 4128
     },
     "qrsd_restarts": {
      "mean": 1.0,
@@ -2425,14 +2425,14 @@
      "sum": 10
     },
     "ann_beats": {
-     "mean": 229.5,
+     "mean": 229.4,
      "ci95": [
       229.1,
-      229.9
+      229.7
      ],
-     "min": 228,
+     "min": 229,
      "max": 230,
-     "sum": 2295
+     "sum": 2294
     },
     "ann_missed": {
      "mean": 1.9,
@@ -2446,7 +2446,7 @@
     },
     "trials_any_blind": 0,
     "trials_missed_beats": 10,
-    "writable_kb": 656,
+    "writable_kb": 676,
     "writable_shared_kb": 0
    },
    "mono": {
@@ -2464,14 +2464,14 @@
      10
     ],
     "blind_bed_s": {
-     "mean": 12.2,
+     "mean": 12.22,
      "ci95": [
-      11.47,
-      12.96
+      11.48,
+      12.98
      ],
-     "min": 10.62,
-     "max": 14.36,
-     "sum": 122.04
+     "min": 10.59,
+     "max": 14.49,
+     "sum": 122.18
     },
     "beds_blind": {
      "mean": 4.0,
@@ -2494,24 +2494,24 @@
      "sum": 60
     },
     "extra": {
-     "mean": 1.6,
+     "mean": 1.7,
      "ci95": [
-      0.8,
-      2.5
+      1.1,
+      2.3
      ],
      "min": 0,
-     "max": 5,
-     "sum": 16
+     "max": 3,
+     "sum": 17
     },
     "label_changed": {
-     "mean": 5.7,
+     "mean": 6.0,
      "ci95": [
-      2.2,
-      9.4
+      2.4,
+      9.7
      ],
      "min": 0,
      "max": 14,
-     "sum": 57
+     "sum": 60
     },
     "late_alarms": {
      "mean": 0.0,
@@ -2524,14 +2524,14 @@
      "sum": 0
     },
     "display_gap_s": {
-     "mean": 3.79,
+     "mean": 3.71,
      "ci95": [
-      3.55,
-      4.03
+      3.49,
+      3.96
      ],
-     "min": 3.27,
-     "max": 4.56,
-     "sum": 37.86
+     "min": 3.24,
+     "max": 4.51,
+     "sum": 37.14
     },
     "station_restarts": {
      "mean": 3.0,
@@ -2544,14 +2544,14 @@
      "sum": 30
     },
     "max_gap_ms": {
-     "mean": 3609.1,
+     "mean": 3539.5,
      "ci95": [
-      3357.3,
-      3887.4
+      3272.3,
+      3835.9
      ],
-     "min": 3104,
-     "max": 4589,
-     "sum": 36091
+     "min": 2896,
+     "max": 4576,
+     "sum": 35395
     },
     "qrsd_restarts": {
      "mean": 6.2,
@@ -2584,14 +2584,14 @@
      "sum": 10
     },
     "ann_beats": {
-     "mean": 229.3,
+     "mean": 228.6,
      "ci95": [
-      227.8,
-      230.7
+      227.0,
+      230.2
      ],
      "min": 226,
      "max": 232,
-     "sum": 2293
+     "sum": 2286
     },
     "ann_missed": {
      "mean": 6.0,
@@ -2605,7 +2605,7 @@
     },
     "trials_any_blind": 10,
     "trials_missed_beats": 10,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "plain": {
@@ -2623,14 +2623,14 @@
      10
     ],
     "blind_bed_s": {
-     "mean": 5.13,
+     "mean": 5.2,
      "ci95": [
       5.04,
-      5.22
+      5.38
      ],
-     "min": 4.85,
-     "max": 5.36,
-     "sum": 51.35
+     "min": 4.92,
+     "max": 5.66,
+     "sum": 51.97
     },
     "beds_blind": {
      "mean": 4.0,
@@ -2643,34 +2643,34 @@
      "sum": 40
     },
     "missed": {
-     "mean": 12.0,
+     "mean": 11.6,
      "ci95": [
-      11.4,
-      12.6
+      11.0,
+      12.2
      ],
      "min": 11,
      "max": 13,
-     "sum": 120
+     "sum": 116
     },
     "extra": {
-     "mean": 1.5,
+     "mean": 1.6,
      "ci95": [
-      0.8,
-      2.2
+      1.1,
+      2.1
      ],
-     "min": 0,
+     "min": 1,
      "max": 3,
-     "sum": 15
+     "sum": 16
     },
     "label_changed": {
-     "mean": 21.8,
+     "mean": 16.7,
      "ci95": [
-      17.3,
-      26.9
+      14.9,
+      18.6
      ],
      "min": 13,
-     "max": 37,
-     "sum": 218
+     "max": 21,
+     "sum": 167
     },
     "late_alarms": {
      "mean": 0.0,
@@ -2683,14 +2683,14 @@
      "sum": 0
     },
     "display_gap_s": {
-     "mean": 1.91,
+     "mean": 1.93,
      "ci95": [
-      1.87,
-      1.97
+      1.89,
+      1.96
      ],
      "min": 1.83,
-     "max": 2.1,
-     "sum": 19.14
+     "max": 2.0,
+     "sum": 19.26
     },
     "station_restarts": {
      "mean": 1.0,
@@ -2703,14 +2703,14 @@
      "sum": 10
     },
     "max_gap_ms": {
-     "mean": 1615.5,
+     "mean": 1687.7,
      "ci95": [
-      1542.9,
-      1689.7
+      1628.6,
+      1748.5
      ],
-     "min": 1406,
-     "max": 1804,
-     "sum": 16155
+     "min": 1563,
+     "max": 1856,
+     "sum": 16877
     },
     "qrsd_restarts": {
      "mean": 4.0,
@@ -2743,120 +2743,120 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 229.3,
+     "mean": 229.1,
      "ci95": [
-      228.7,
-      229.9
+      229.0,
+      229.3
      ],
-     "min": 227,
-     "max": 231,
-     "sum": 2293
+     "min": 229,
+     "max": 230,
+     "sum": 2291
     },
     "ann_missed": {
-     "mean": 12.0,
+     "mean": 11.6,
      "ci95": [
-      11.4,
-      12.6
+      11.0,
+      12.2
      ],
      "min": 11,
      "max": 13,
-     "sum": 120
+     "sum": 116
     },
     "trials_any_blind": 10,
     "trials_missed_beats": 10,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "mono_minus_micro": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 12.2,
+     "mean": 12.22,
      "ci95": [
       11.48,
-      12.96
+      12.98
      ]
     },
     "missed": {
      "mean": 4.1,
      "ci95": [
-      3.7,
-      4.5
+      3.8,
+      4.4
      ]
     },
     "label_changed": {
-     "mean": 0.9,
+     "mean": 2.2,
      "ci95": [
-      -0.5,
-      2.7
+      0.6,
+      4.0
      ]
     },
     "display_gap_s": {
-     "mean": 3.79,
+     "mean": 3.71,
      "ci95": [
-      3.56,
-      4.04
+      3.5,
+      3.96
      ]
     }
    },
    "plain_minus_micro": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": 5.13,
+     "mean": 5.2,
      "ci95": [
-      5.04,
-      5.23
+      5.05,
+      5.38
      ]
     },
     "missed": {
-     "mean": 10.1,
+     "mean": 9.7,
      "ci95": [
-      9.5,
-      10.6
+      9.0,
+      10.4
      ]
     },
     "label_changed": {
-     "mean": 17.0,
+     "mean": 12.9,
      "ci95": [
-      10.7,
-      23.9
+      8.5,
+      16.8
      ]
     },
     "display_gap_s": {
-     "mean": 1.91,
+     "mean": 1.93,
      "ci95": [
-      1.87,
-      1.97
+      1.89,
+      1.96
      ]
     }
    },
    "plain_minus_mono": {
     "paired_seeds": 10,
     "blind_bed_s": {
-     "mean": -7.07,
+     "mean": -7.02,
      "ci95": [
-      -7.81,
-      -6.35
+      -7.83,
+      -6.25
      ]
     },
     "missed": {
-     "mean": 6.0,
+     "mean": 5.6,
      "ci95": [
-      5.2,
-      6.8
+      4.9,
+      6.5
      ]
     },
     "label_changed": {
-     "mean": 16.1,
+     "mean": 10.7,
      "ci95": [
-      9.7,
-      23.2
+      6.2,
+      14.9
      ]
     },
     "display_gap_s": {
-     "mean": -1.87,
+     "mean": -1.79,
      "ci95": [
-      -2.13,
-      -1.63
+      -2.04,
+      -1.57
      ]
     }
    }
@@ -2902,14 +2902,14 @@
      "sum": 0
     },
     "extra": {
-     "mean": 1.4,
+     "mean": 1.0,
      "ci95": [
-      0.4,
-      2.4
+      1.0,
+      1.0
      ],
-     "min": 0,
-     "max": 3,
-     "sum": 7
+     "min": 1,
+     "max": 1,
+     "sum": 5
     },
     "label_changed": {
      "mean": 0.0,
@@ -2952,14 +2952,14 @@
      "sum": 0
     },
     "max_gap_ms": {
-     "mean": 407.8,
+     "mean": 400.6,
      "ci95": [
-      401.8,
-      416.8
+      400.2,
+      401.0
      ],
      "min": 400,
-     "max": 425,
-     "sum": 2039
+     "max": 401,
+     "sum": 2003
     },
     "qrsd_restarts": {
      "mean": 0.0,
@@ -2992,14 +2992,14 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 229.4,
+     "mean": 228.6,
      "ci95": [
-      229.0,
-      230.2
+      228.2,
+      229.0
      ],
-     "min": 229,
-     "max": 231,
-     "sum": 1147
+     "min": 228,
+     "max": 229,
+     "sum": 1143
     },
     "ann_missed": {
      "mean": 0.0,
@@ -3013,7 +3013,7 @@
     },
     "trials_any_blind": 0,
     "trials_missed_beats": 0,
-    "writable_kb": 656,
+    "writable_kb": 676,
     "writable_shared_kb": 0
    },
    "mono": {
@@ -3056,14 +3056,14 @@
      "sum": 0
     },
     "extra": {
-     "mean": 1.2,
+     "mean": 0.4,
      "ci95": [
-      0.2,
-      2.2
+      0.0,
+      1.2
      ],
      "min": 0,
-     "max": 3,
-     "sum": 6
+     "max": 2,
+     "sum": 2
     },
     "label_changed": {
      "mean": 0.0,
@@ -3106,14 +3106,14 @@
      "sum": 0
     },
     "max_gap_ms": {
-     "mean": 437.0,
+     "mean": 401.4,
      "ci95": [
-      403.0,
-      503.2
+      400.6,
+      402.4
      ],
-     "min": 402,
-     "max": 569,
-     "sum": 2185
+     "min": 400,
+     "max": 403,
+     "sum": 2007
     },
     "qrsd_restarts": {
      "mean": 0.0,
@@ -3148,11 +3148,11 @@
     "ann_beats": {
      "mean": 230.0,
      "ci95": [
-      229.4,
-      230.6
+      230.0,
+      230.0
      ],
-     "min": 229,
-     "max": 231,
+     "min": 230,
+     "max": 230,
      "sum": 1150
     },
     "ann_missed": {
@@ -3167,7 +3167,7 @@
     },
     "trials_any_blind": 0,
     "trials_missed_beats": 0,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "plain": {
@@ -3210,14 +3210,14 @@
      "sum": 0
     },
     "extra": {
-     "mean": 1.8,
+     "mean": 0.8,
      "ci95": [
-      1.2,
+      0.0,
       2.4
      ],
-     "min": 1,
-     "max": 3,
-     "sum": 9
+     "min": 0,
+     "max": 4,
+     "sum": 4
     },
     "label_changed": {
      "mean": 0.0,
@@ -3260,14 +3260,14 @@
      "sum": 0
     },
     "max_gap_ms": {
-     "mean": 434.4,
+     "mean": 400.8,
      "ci95": [
-      404.4,
-      493.2
+      400.0,
+      402.0
      ],
-     "min": 404,
-     "max": 552,
-     "sum": 2172
+     "min": 400,
+     "max": 403,
+     "sum": 2004
     },
     "qrsd_restarts": {
      "mean": 0.0,
@@ -3300,14 +3300,14 @@
      "sum": 0
     },
     "ann_beats": {
-     "mean": 230.2,
+     "mean": 229.8,
      "ci95": [
-      229.2,
-      231.2
+      229.4,
+      230.0
      ],
      "min": 229,
-     "max": 232,
-     "sum": 1151
+     "max": 230,
+     "sum": 1149
     },
     "ann_missed": {
      "mean": 0.0,
@@ -3321,7 +3321,7 @@
     },
     "trials_any_blind": 0,
     "trials_missed_beats": 0,
-    "writable_kb": 5724,
+    "writable_kb": 5744,
     "writable_shared_kb": 380
    },
    "mono_minus_micro": {
