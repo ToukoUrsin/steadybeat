@@ -273,7 +273,7 @@ static void tick(void) {
             raise_if(b, SB_AL_SIGNAL_DOWN, 1, -1, 0);
         }
     }
-    sb_hello("alarmd", 0);
+    sb_hello("alarmd", 0);   /* a pulse after the first: never waits for faultd (steadybeat.h, SB_PULSE_HELLO) */
 }
 
 static void snapshot(int bedno, const sb_snapshot_t *s, sb_snapshot_reply_t *r) {

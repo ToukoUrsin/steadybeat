@@ -65,7 +65,7 @@ enum {
     SB_MSG_UPDATE,                       /* qrsd -> alarmd: new beats + checkpoint + progress */
     SB_MSG_RESUME,                       /* qrsd -> alarmd: last checkpoint for my bed */
     SB_MSG_SNAPSHOT,                     /* gatewayd -> alarmd */
-    SB_MSG_HELLO,                        /* everyone -> faultd, once a second */
+    SB_MSG_HELLO,                        /* everyone -> faultd: the first hello on a connection (then pulses, below) */
     SB_MSG_CRASH,                        /* gatewayd/alarmd -> faultd */
     SB_MSG_STATUS,                       /* gatewayd -> faultd */
     SB_MSG_ECGCTL,                       /* gatewayd -> faultd -> ecgd (record / lead-off) */
@@ -177,6 +177,33 @@ typedef struct {
 /* faultd */
 #define SB_COMP_NAME 16
 typedef struct { sb_hdr_t h; char name[SB_COMP_NAME]; int32_t pid; int32_t pad; } sb_hello_t;
+/* The once-a-second hello is a heartbeat for faultd's watchdog. Only the first one on a connection
+   is a message (SB_MSG_HELLO, MsgSend: it opens the connection and registers name, bed and pid);
+   every later one is a pulse (MsgSendPulse), which the kernel queues on faultd's channel without
+   blocking the sender. A message blocks its sender until faultd replies, and faultd's one thread
+   also runs the watchdog check: on QEMU without KVM, alarmd's hello took 100-317 ms 46 times in
+   10 minutes, and alarmd receives nothing while it waits (detector updates and gatewayd's snapshot
+   requests queue behind it). A pulse carries 32 bits: which component (SB_HELLO_NAMES) and bed;
+   faultd asks the kernel for the sender's pid (ConnectClientInfo on the pulse's scoid), so a
+   process cannot speak for another pid.
+   Priorities (all builds, FLAT_PRIO=1 included: faultd is the supervisor, not part of the pipeline
+   that build compares):
+   - SB_FAULTD_TICK_PRIO 15: faultd's 500 ms watchdog timer pulse. Fixed: with
+     SIGEV_PULSE_PRIO_INHERIT the check ran at whatever priority faultd's thread last inherited
+     from a client (10, 25, 28 and 30 seen). Above gatewayd (10, and 2 once its sporadic budget is
+     spent; its find workers too), so a spinning gatewayd (the freeze, a thread storm, any build)
+     cannot delay the watchdog that ends it; below every pipeline process (beatnet 20, qrsd 25,
+     alarmd 28, ecgd 30), so the check (procfs reads of a silent process) never delays a detector
+     cycle in the priority build.
+   - SB_HELLO_PRIO 16: heartbeat pulses, one above the timer pulse. A channel delivers pulses in
+     priority order, so every heartbeat already queued is counted before the next check runs: a
+     component is never judged silent because its heartbeat waited behind the timer pulse. */
+#define SB_PULSE_HELLO       1    /* pulse code (_PULSE_CODE_MINAVAIL + 1; faultd's timer uses MINAVAIL) */
+#define SB_HELLO_PRIO        16
+#define SB_FAULTD_TICK_PRIO  15
+enum { SB_HELLO_ECGD = 0, SB_HELLO_QRSD, SB_HELLO_BEATNET, SB_HELLO_ALARMD, SB_HELLO_GATEWAYD, SB_HELLO_NNAMES };
+static const char *const SB_HELLO_NAMES[SB_HELLO_NNAMES] = {"ecgd", "qrsd", "beatnet", "alarmd", "gatewayd"};
+#define SB_HELLO_VALUE(name_idx, bed) ((name_idx) * 256 + (bed))   /* the pulse's value */
 enum { SB_CRASH_SEGV = 0, SB_CRASH_KILL = 1, SB_CRASH_HANG = 2, SB_CRASH_WATCHDOG = 3, SB_CRASH_WARP = 4 };
 static const char *const SB_CRASH_NAME[] = {"segv", "kill", "hang", "watchdog", "warp"};
 typedef struct { sb_hdr_t h; char name[SB_COMP_NAME]; int32_t mode; int32_t pad; } sb_crash_t;   /* h.bed: 1..4 or 0 */
@@ -206,11 +233,12 @@ int  sb_send(const char *name, int *coid, const void *msg, int len, void *reply,
 /* gatewayd only: the same with a kernel timeout on the SEND and REPLY states (TimerTimeout); fails with
    ETIMEDOUT and keeps the connection. The REPLY phase is bounded only on channels without _NTO_CHF_UNBLOCK */
 int  sb_send_timeout(const char *name, int *coid, const void *msg, int len, void *reply, int rlen, uint64_t timeout_ns);
-void sb_hello(const char *comp, int bed);                    /* rate-limited to 1/s per component */
+void sb_hello(const char *comp, int bed);                    /* rate-limited to 1/s per component; a pulse after the first */
 #ifdef __QNX__
 #include <sys/procfs.h>
 int  sb_maps(procfs_mapinfo **out);                          /* this process's mappings (malloc'd) */
 void sb_maps_keep(void);                                     /* keep /proc/self/as open across a privilege drop */
+int  sb_self_as(void);                                       /* that descriptor (for DCMD_PROC_TIDSTATUS on our own threads) */
 uint64_t sb_limit_memory(uint64_t headroom);                 /* RLIMIT_AS = mapped now + headroom */
 #endif
 #define SB_MEM_HEADROOM (16u << 20)   /* the same 16 MB above the steady footprint in both builds */

@@ -76,10 +76,16 @@ int sb_send_timeout(const char *name, int *coid, const void *msg, int len, void 
     return -1;
 }
 
-/* Once a second per component. One table entry per (component, bed): in the one-process
-   build (stationd) every component calls this from its own thread in the same process. */
+/* Once a second per component: the heartbeat faultd's watchdog needs (steadybeat.h, SB_PULSE_HELLO).
+   One table entry per (component, bed): in the one-process build (stationd) every component calls
+   this from its own thread in the same process. The first hello on a connection is a message
+   (sb_send: connects, and faultd registers us before we go on); every later one is a pulse, which
+   never blocks: the kernel queues it on faultd's channel, whatever faultd is doing. A pulse that
+   fails (faultd restarted: the old connection is gone) is followed at once by a message hello on a
+   new connection, the same one reconnect sb_send makes. A name faultd has no pulse code for
+   (not in SB_HELLO_NAMES) always says hello with a message. */
 void sb_hello(const char *comp, int bed) {
-    static struct { char name[SB_COMP_NAME]; int bed; int coid; uint64_t last; } tab[SB_MAX_COMPS];
+    static struct { char name[SB_COMP_NAME]; int bed; int coid; int registered; uint64_t last; } tab[SB_MAX_COMPS];
     static int ntab;
     static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
     pthread_mutex_lock(&mu);
@@ -97,18 +103,29 @@ void sb_hello(const char *comp, int bed) {
     uint64_t now = sb_now_ns();
     if (tab[k].last && now - tab[k].last < 1000000000ull) { pthread_mutex_unlock(&mu); return; }
     tab[k].last = now;
-    int coid = tab[k].coid;
+    int coid = tab[k].coid, registered = tab[k].registered;
     tab[k].coid = -1;    /* this thread owns the connection until it puts it back */
     pthread_mutex_unlock(&mu);
-    sb_hello_t m;
-    memset(&m, 0, sizeof m);
-    m.h.type = SB_MSG_HELLO;
-    m.h.bed = bed;
-    strncpy(m.name, comp, sizeof m.name - 1);
-    m.pid = getpid();
-    sb_send(SB_NAME_FAULT, &coid, &m, sizeof m, NULL, 0);
+    int idx = -1;
+    for (int i = 0; i < SB_HELLO_NNAMES; i++)
+        if (strncmp(comp, SB_HELLO_NAMES[i], SB_COMP_NAME) == 0) idx = i;
+    int sent = 0;
+    if (idx >= 0 && registered && coid >= 0) {
+        if (MsgSendPulse(coid, SB_HELLO_PRIO, SB_PULSE_HELLO, SB_HELLO_VALUE(idx, bed)) == 0) sent = 1;
+        else { name_close(coid); coid = -1; }
+    }
+    if (!sent) {
+        sb_hello_t m;
+        memset(&m, 0, sizeof m);
+        m.h.type = SB_MSG_HELLO;
+        m.h.bed = bed;
+        strncpy(m.name, comp, sizeof m.name - 1);
+        m.pid = getpid();
+        registered = sb_send(SB_NAME_FAULT, &coid, &m, sizeof m, NULL, 0) >= 0;
+    }
     pthread_mutex_lock(&mu);
-    if (tab[k].coid < 0) tab[k].coid = coid; else if (coid >= 0) name_close(coid);
+    if (tab[k].coid < 0) { tab[k].coid = coid; tab[k].registered = registered && coid >= 0; }
+    else if (coid >= 0) name_close(coid);
     pthread_mutex_unlock(&mu);
 }
 
@@ -117,6 +134,12 @@ void sb_hello(const char *comp, int bed) {
    privileges it needs to open it. */
 static int g_asfd = -1;
 void sb_maps_keep(void) { if (g_asfd < 0) g_asfd = open("/proc/self/as", O_RDONLY); }
+/* this process's /proc/self/as for devctl (the descriptor sb_maps_keep() kept, else opened now; -1 if
+   it cannot be: a process without the privileges that did not keep it) */
+int sb_self_as(void) {
+    if (g_asfd < 0) g_asfd = open("/proc/self/as", O_RDONLY);
+    return g_asfd;
+}
 int sb_maps(procfs_mapinfo **out) {
     int fd = g_asfd >= 0 ? dup(g_asfd) : open("/proc/self/as", O_RDONLY);
     if (fd < 0) return -1;

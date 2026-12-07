@@ -59,7 +59,9 @@
 #include <sys/utsname.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <sys/dispatch.h>
 #include <sys/neutrino.h>
+#include <sys/states.h>
 
 #include "sbtrace.h"
 #include "steadybeat.h"
@@ -185,6 +187,7 @@ static void gw_thread_attr(pthread_attr_t *at, size_t stack, int64_t budget_ns, 
    so name_open (which talks to the server and has no timeout) never runs on the main loop. */
 #define GW_SEND_TIMEOUT_NS 250000000ull
 #define GW_SEND_WAIT_NS    (GW_SEND_TIMEOUT_NS + 50000000ull)   /* the courier's own timeout plus scheduling slack */
+#define GW_COURIER_SLACK_NS 50000000ull   /* a courier that saw its kernel timeout later than this was itself off the CPU (courier()) */
 #define GW_COURIER_STACK   (32 * 1024)   /* like a find worker's: name_open and MsgSend; small, as it counts in the probe's writable memory */
 typedef struct {
     const char *server;
@@ -200,9 +203,13 @@ typedef struct {
     union { sb_snapshot_reply_t snap; sb_status_reply_t status; sb_crash_reply_t crash; } rep;
     unsigned timeouts;            /* requests that failed with ETIMEDOUT (the kernel timeout, or the wait below) */
     unsigned held;                /* ... of them: the main loop stopped waiting for its courier (held in REPLY) */
+    uint64_t post_ns;             /* when the request now with the courier was posted */
+    uint64_t abandoned;           /* seq of the last request the main loop stopped waiting for */
+    int late_timeout;             /* ... and it then ended in the kernel timeout: reported by the next gw_send */
+    int hb_coid;                  /* faultd's courier: the main loop's own connection for heartbeat pulses (gw_hello) */
 } gw_courier_t;
-static gw_courier_t g_alarmc = {.server = SB_NAME_ALARM, .coid = -1};
-static gw_courier_t g_faultc = {.server = SB_NAME_FAULT, .coid = -1};
+static gw_courier_t g_alarmc = {.server = SB_NAME_ALARM, .coid = -1, .hb_coid = -1};
+static gw_courier_t g_faultc = {.server = SB_NAME_FAULT, .coid = -1, .hb_coid = -1};
 
 static void *courier(void *arg) {
     gw_courier_t *c = arg;
@@ -212,11 +219,38 @@ static void *courier(void *arg) {
         c->posted = 0;
         uint64_t seq = c->seq;
         pthread_mutex_unlock(&c->mu);
+        /* A relative TimerTimeout starts when it is called, not when MsgSend blocks (QNX docs,
+           TimerTimeout), and this thread runs at gatewayd's priority 10 (2 once its budget is
+           spent): on a busy TCG guest it can lose the CPU between the two for longer than the
+           timeout, and MsgSend then fails with ETIMEDOUT at once if alarmd is busy that instant,
+           though alarmd never kept the request waiting (seen once per 10 idle minutes, with
+           alarmd receiving within a few ms). A kernel timeout that took this thread more than
+           GW_COURIER_SLACK_NS beyond the timeout to see is not evidence the server is stuck: send
+           once more. A server that is not receiving (alarmd's injected hang) times out again;
+           with a courier that got the CPU in time (KVM, and most of the time on TCG) the first
+           timeout still counts at once. */
+        uint64_t t0 = sb_now_ns();
         int rc = sb_send_timeout(c->server, &c->coid, &c->msg, c->len, c->rlen ? (void *)&c->rep : NULL, c->rlen, GW_SEND_TIMEOUT_NS);
         int e = rc < 0 ? errno : 0;
+        if (rc < 0 && e == ETIMEDOUT && sb_now_ns() - t0 > GW_SEND_TIMEOUT_NS + GW_COURIER_SLACK_NS) {
+            rc = sb_send_timeout(c->server, &c->coid, &c->msg, c->len, c->rlen ? (void *)&c->rep : NULL, c->rlen, GW_SEND_TIMEOUT_NS);
+            e = rc < 0 ? errno : 0;
+        }
+        /* a hello faultd answered: open the main loop's heartbeat connection if it has none (only
+           here, while the main loop waits for or has given up on this request, is hb_coid set;
+           only the main loop closes it) */
+        int hb = -1;
+        if (rc >= 0 && c->msg.h.type == SB_MSG_HELLO) {
+            pthread_mutex_lock(&c->mu);
+            int need = c->hb_coid < 0;
+            pthread_mutex_unlock(&c->mu);
+            if (need) hb = name_open(c->server, 0);
+        }
         pthread_mutex_lock(&c->mu);
+        if (hb >= 0) c->hb_coid = hb;
         c->rc = rc;
         c->err = e;
+        if (c->abandoned == seq && rc < 0 && e == ETIMEDOUT) c->late_timeout = 1;
         c->done = seq;
         c->busy = 0;
         pthread_cond_broadcast(&c->cv);
@@ -239,7 +273,9 @@ static void courier_start(gw_courier_t *c) {
 }
 
 /* like sb_send, through the courier: returns within GW_SEND_WAIT_NS. -1 with errno ETIMEDOUT
-   when the server did not answer in time (or still holds the previous request) */
+   when the server did not answer in time (or still holds the previous request, or that request,
+   which we stopped waiting for, ended in the kernel timeout after all: then this one is not sent,
+   so a server that is not receiving counts as early as if we had waited for it) */
 static int gw_send(gw_courier_t *c, const void *msg, int len, void *reply, int rlen) {
     if (len > (int)sizeof c->msg || rlen > (int)sizeof c->rep) { errno = EMSGSIZE; return -1; }
     pthread_mutex_lock(&c->mu);
@@ -250,19 +286,28 @@ static int gw_send(gw_courier_t *c, const void *msg, int len, void *reply, int r
         errno = ETIMEDOUT;
         return -1;
     }
+    if (c->late_timeout) {
+        c->late_timeout = 0;
+        c->timeouts++;
+        pthread_mutex_unlock(&c->mu);
+        errno = ETIMEDOUT;
+        return -1;
+    }
     memcpy(&c->msg, msg, len);
     c->len = len;
     c->rlen = rlen;
     c->busy = c->posted = 1;
     uint64_t seq = ++c->seq;
     pthread_cond_broadcast(&c->cv);
-    uint64_t dl = sb_now_ns() + GW_SEND_WAIT_NS;
+    c->post_ns = sb_now_ns();
+    uint64_t dl = c->post_ns + GW_SEND_WAIT_NS;
     struct timespec ts = {.tv_sec = (time_t)(dl / 1000000000ull), .tv_nsec = (long)(dl % 1000000000ull)};
     while (c->done != seq)
         if (pthread_cond_timedwait(&c->cv, &c->mu, &ts) == ETIMEDOUT) break;
     if (c->done != seq) {
         c->timeouts++;
         c->held++;
+        c->abandoned = seq;
         pthread_mutex_unlock(&c->mu);
         errno = ETIMEDOUT;
         return -1;
@@ -275,11 +320,53 @@ static int gw_send(gw_courier_t *c, const void *msg, int len, void *reply, int r
     return rc;
 }
 
-/* sb_hello's once-a-second hello to faultd, through the courier */
+/* the request the main loop stopped waiting for is still with the courier: how long since it was
+   posted (0: the courier is free, so the server answered or the kernel timeout ended the send) */
+static uint64_t gw_inflight_ns(gw_courier_t *c) {
+    pthread_mutex_lock(&c->mu);
+    uint64_t t = c->busy ? sb_now_ns() - c->post_ns : 0;
+    pthread_mutex_unlock(&c->mu);
+    return t;
+}
+
+/* Does the server have the courier's request? The kernel's state of the courier thread: SEND (the
+   server has not received it) or REPLY (received, not answered) is 1. Anything else is 0: the
+   courier has not picked the request up yet, or it has its answer (or the kernel timeout) and only
+   waits for the CPU, which at gatewayd's priority 10 (2 once its budget is spent) can take seconds
+   on a busy TCG guest: right after a page connects, gatewayd's own work (probe, the first 2 s of
+   ECG) kept a courier that alarmd had answered from running for 2.7 s. -1: the kernel did not say. */
+static int gw_courier_with_server(gw_courier_t *c) {
+    int fd = sb_self_as();
+    if (fd < 0) return -1;
+    procfs_status s;
+    memset(&s, 0, sizeof s);
+    s.tid = (int)c->th;
+    if (devctl(fd, DCMD_PROC_TIDSTATUS, &s, sizeof s, NULL) != EOK || s.tid != (int)c->th) return -1;
+    return s.state == STATE_SEND || s.state == STATE_REPLY;
+}
+
+/* sb_hello's once-a-second heartbeat to faultd (steadybeat.h, SB_PULSE_HELLO): the first one a
+   message through the courier, which then also opens a connection of the main loop's own for the
+   heartbeat (name_open talks to faultd and has no timeout, so it never runs here); every later one
+   a pulse on that connection, sent from here: MsgSendPulse does not wait for faultd, and the
+   heartbeat does not wait for the courier either (a status request faultd has not answered yet
+   holds the courier, not the heartbeat). A failed pulse (faultd restarted): close it, and a message
+   hello again through the courier, which reconnects. Courier busy then: try again next round. */
 static void gw_hello(void) {
     static uint64_t last;
     uint64_t now = sb_now_ns();
     if (last && now - last < 1000000000ull) return;
+    pthread_mutex_lock(&g_faultc.mu);
+    int idle = !g_faultc.busy, hb = g_faultc.hb_coid;
+    pthread_mutex_unlock(&g_faultc.mu);
+    if (hb >= 0) {
+        if (MsgSendPulse(hb, SB_HELLO_PRIO, SB_PULSE_HELLO, SB_HELLO_VALUE(SB_HELLO_GATEWAYD, 0)) == 0) { last = now; return; }
+        name_close(hb);
+        pthread_mutex_lock(&g_faultc.mu);
+        g_faultc.hb_coid = -1;
+        pthread_mutex_unlock(&g_faultc.mu);
+    }
+    if (!idle) return;
     last = now;
     sb_hello_t m;
     memset(&m, 0, sizeof m);
@@ -291,6 +378,24 @@ static void gw_hello(void) {
 
 /* while alarmd does not answer: ask again once a second, and say so on the console once */
 #define GW_ALARM_RETRY_NS 1000000000ull
+/* A request still with the courier when the main loop stops waiting (GW_SEND_WAIT_NS) is late,
+   not unanswered. gatewayd's threads run at priority 10 (2 once a sporadic budget is spent) and
+   alarmd serves the request at the priority it inherits from the courier, so on a busy CPU the
+   round trip waits behind every detector, io-sock and the kernel. On QEMU without KVM (TCG, the
+   live site) those keep the CPU about 80% busy at idle, and with a page connected round trips of
+   300-925 ms came now and then (traced), with alarmd's own work done in a few ms; the console
+   said "alarmd did not answer" about twice a minute while alarmd was fine. Until the request is
+   GW_ALARM_LATE_NS old, a round goes without snapshots (the page keeps the last ones) and asks
+   again once the courier is free; after that, only while the kernel says alarmd still has it
+   (gw_courier_with_server: a courier that has its answer but waits for the CPU is gatewayd's own
+   lateness, not alarmd's). 2 s: above every round trip measured on TCG, below faultd's 3 s
+   watchdog for a silent server (faultd.c, SERVER_SILENT_NS), so a server that holds the request
+   (alarmd hung right after receiving it) is still reported before faultd replaces it.
+   A kernel timeout (alarmd not receiving for 250 ms: a hung alarmd sits in pause() before
+   MsgReceive) still counts at once, also when the main loop had already stopped waiting for it
+   (gw_send, late_timeout); only one the courier itself saw late is tried once more first
+   (courier(), GW_COURIER_SLACK_NS). */
+#define GW_ALARM_LATE_NS 2000000000ull
 static uint64_t g_alarm_retry_ns, g_alarm_silent_ns;
 static int g_ecg[SB_NBEDS] = {-1, -1, -1, -1};
 static int g_gain[SB_NBEDS];
@@ -474,13 +579,15 @@ static void send_snaps(void) {
                            .since_beat = g_since_beat[b], .since_event = g_since_event[b]};
         if (skip || gw_send(&g_alarmc, &m, sizeof m, &r, sizeof r) < 0) {
             if (!skip && errno == ETIMEDOUT) {
+                uint64_t late = gw_inflight_ns(&g_alarmc);
+                if (late && (late < GW_ALARM_LATE_NS || gw_courier_with_server(&g_alarmc) == 0)) return;   /* late: no snapshots for the rest of this round */
                 uint64_t now = sb_now_ns();
                 g_alarm_retry_ns = now + GW_ALARM_RETRY_NS;
                 skip = 1;   /* nor for the other beds of this round */
                 if (!g_alarm_silent_ns) {
                     g_alarm_silent_ns = now;
                     printf("gatewayd: alarmd did not answer in %llu ms: snapshots not ok, ECG stream continues\n",
-                           GW_SEND_TIMEOUT_NS / 1000000ull);
+                           (late ? late : GW_SEND_TIMEOUT_NS) / 1000000ull);
                     fflush(stdout);
                 }
             }

@@ -1,8 +1,9 @@
 /*
  * faultd: component registry and fault injector.
  *
- * Every Steadybeat process says hello once a second; faultd notices when a
- * component comes back with a new pid (it was restarted by SLM). It is also the one
+ * Every Steadybeat process says hello once a second (a heartbeat pulse after the first
+ * hello, steadybeat.h SB_PULSE_HELLO); faultd notices when a component comes back with a
+ * new pid (it was restarted by SLM), and its watchdog notices when one goes silent. It is also the one
  * place that may signal other processes: gatewayd asks it to crash a component
  * (SIGSEGV, SIGKILL, or a hang via SIGUSR1) and alarmd's watchdog asks it to kill a
  * hung detector. Requests to change a bed's ECG source also go through faultd,
@@ -51,6 +52,27 @@ static void hello(const char *name, int bed, int pid) {
         c->last_start_ns = now;
     }
     c->last_seen_ns = now;
+}
+
+/* a heartbeat pulse (steadybeat.h, SB_PULSE_HELLO): which component and bed in its value, the
+   sender's pid from the kernel. It refreshes a component registered with that pid, or registers
+   one we do not know (we were restarted; gatewayd may reach us first with a pulse). A pulse from
+   another pid than the registered one is dropped: a process's first hello is always a message,
+   so that is a pulse its dead predecessor queued before the restart, or a process speaking for
+   another. A pulse whose sender is already gone has no client information left and is dropped. */
+static void hello_pulse(const struct _pulse *p) {
+    int v = p->value.sival_int, idx = v / 256, bed = v % 256;
+    if (idx < 0 || idx >= SB_HELLO_NNAMES || bed > SB_NBEDS) return;
+    struct _client_info ci;
+    if (ConnectClientInfo(p->scoid, &ci, 0) == -1) {
+        static int told;
+        if (!told++) printf("faultd: heartbeat from %s%.0d: no client info for scoid %d (%s), dropped\n",
+                            SB_HELLO_NAMES[idx], bed, p->scoid, strerror(errno)), fflush(stdout);
+        return;
+    }
+    sb_comp_t *c = find(SB_HELLO_NAMES[idx], bed, 0);
+    if (c && c->pid > 0 && c->pid != ci.pid) return;
+    hello(SB_HELLO_NAMES[idx], bed, ci.pid);
 }
 
 /* Is pid making progress, as far as the kernel can tell? A detector that is silent but
@@ -144,8 +166,10 @@ static int crash(const sb_crash_t *m, int *pid_out) {
 
 /* faultd's own watchdog, for the two servers everything else waits on and for the network
    process. alarmd watches the detectors; faultd watches alarmd, ecgd and gatewayd through
-   their once-a-second hello. Same rule as for a detector: silent and not runnable is hung;
-   runnable is spared for up to 10 s, unless the kernel's count of its CPU time shows it used
+   their once-a-second hello (a heartbeat pulse: none of them ever waits for us, steadybeat.h).
+   It runs on our 500 ms timer pulse at SB_FAULTD_TICK_PRIO (15): above gatewayd, so a spinning
+   gatewayd cannot hold it off, and below the pipeline (steadybeat.h). Same rule as for a
+   detector: silent and not runnable is hung; runnable is spared for up to 10 s, unless the kernel's count of its CPU time shows it used
    more than a quarter of the silent time: then it is spinning in a loop, not waiting for the
    CPU or for another process, and it is killed after 2 s of silence. */
 #define SERVER_SILENT_NS 3000000000ull   /* silent and not runnable: stuck */
@@ -209,8 +233,8 @@ static int ecgctl(const sb_ecgctl_t *m) {
 }
 
 /* recall replay: ask alarmd to advance a bed's detector clock to warp_ms before its 32-bit
-   wrap. On a worker thread: alarmd sends its hello to us, so a send from this thread could
-   leave each blocked on the other. */
+   wrap. On a worker thread: alarmd's first hello (on start, and after we restart) is a message
+   to us, so a send from this thread could leave each blocked on the other. */
 typedef struct { int rcvid; sb_warp_t m; } warpjob_t;
 static void *warp_worker(void *arg) {
     warpjob_t *j = arg;
@@ -253,7 +277,10 @@ int main(void) {
     sb_rt_proc(SB_RT_C_FAULTD, 0);
     int self = ConnectAttach(0, 0, att->chid, _NTO_SIDE_CHANNEL, 0);
     struct sigevent ev;
-    SIGEV_PULSE_INIT(&ev, self, SIGEV_PULSE_PRIO_INHERIT, _PULSE_CODE_MINAVAIL, 0);
+    /* the watchdog's tick at a fixed priority, below the heartbeat pulses (steadybeat.h,
+       SB_FAULTD_TICK_PRIO): not SIGEV_PULSE_PRIO_INHERIT, which ran the check at whatever
+       priority this thread last inherited from a client (10 to 30) */
+    SIGEV_PULSE_INIT(&ev, self, SB_FAULTD_TICK_PRIO, _PULSE_CODE_MINAVAIL, 0);
     timer_t tid;
     timer_create(CLOCK_MONOTONIC, &ev, &tid);
     struct itimerspec its = {.it_value = {0, 500000000}, .it_interval = {0, 500000000}};
@@ -270,10 +297,12 @@ int main(void) {
     } msg;
     static sb_status_reply_t st;
     for (;;) {
-        rcvid_t rcvid = MsgReceive(att->chid, &msg, sizeof msg, NULL);
+        struct _msg_info info;
+        rcvid_t rcvid = MsgReceive(att->chid, &msg, sizeof msg, &info);
         if (rcvid == -1) continue;
         if (rcvid == 0) {
             if (msg.pulse.code == _PULSE_CODE_DISCONNECT) ConnectDetach(msg.pulse.scoid);
+            else if (msg.pulse.code == SB_PULSE_HELLO) hello_pulse(&msg.pulse);
             else if (msg.pulse.code == _PULSE_CODE_MINAVAIL) watch_servers();
             continue;
         }
@@ -284,7 +313,7 @@ int main(void) {
         case SB_MSG_HELLO: {
             char name[SB_COMP_NAME + 1] = {0};
             memcpy(name, msg.hello.name, SB_COMP_NAME);
-            hello(name, msg.h.bed, msg.hello.pid);
+            hello(name, msg.h.bed, info.pid);   /* the kernel's pid for the sender, as for a pulse */
             MsgReply(rcvid, EOK, NULL, 0);
             break;
         }
@@ -325,8 +354,8 @@ int main(void) {
             MsgReply(rcvid, EOK, &st, sizeof st);
             break;
         case SB_MSG_ECGCTL: {
-            /* ecgctl() sends to ecgd, and ecgd sends its heartbeat to us: doing it on this
-               thread could leave each blocked on the other. A worker thread does it and
+            /* ecgctl() sends to ecgd, and ecgd's first hello is a message to us: doing it on
+               this thread could leave each blocked on the other. A worker thread does it and
                replies, so this thread keeps receiving. */
             ecgjob_t *j = malloc(sizeof *j);
             if (j) { j->rcvid = rcvid; j->m = msg.ecgctl; }
