@@ -136,19 +136,35 @@ if rtp:
             continue
         rows.setdefault(row["cls"], {})[row["build"]] = {
             "runs": row["runs"], "injections": row.get("injections", 0), "hit_s": row.get("hit_s", 0),
-            "deadline_misses": row.get("deadline_misses", {}), **{m: ms(row["metrics"][m]) for m in RTM},
+            "deadline_misses": row.get("deadline_misses", {}), "deadline_misses_fault": row.get("deadline_misses_fault", {}),
+            "missed_beats": row.get("missed_beats"), "alarms_on": row.get("alarms_on", {}), "fault_s": row.get("fault_s"),
+            "blind_s": round(row.get("snap_delta", {}).get("blind_ms", 0) / 1000, 1), "watchdog_kills_by": row.get("watchdog_kills_by", {}),
+            **{m: ms(row["metrics"][m]) for m in RTM},
             "median_run_p99": {m: round(row["median_run_p99"][m] / 1000, 2) for m in RTM if row.get("median_run_p99", {}).get(m) is not None}}
     n["realtime"] = {
         "units": "ms", "builds": rt["priorities"], "classes": rows, "headline": rt.get("headline", ""),
+        **{k: v for k, v in rt.items() if k.startswith("headline_")},
         "method_html": rt.get("method_html", ""),
     }
     fp, ff = rows["freeze"]["prio"], rows["freeze"]["flat"]
-    miss = sum(sum(rows[c][b]["deadline_misses"].values()) for c in rows for b in rows[c])
-    cyc = sum(rows[c][b]["qrsd_cycle"]["n"] for c in rows for b in rows[c])
+    one = [c for c in rows if not c.startswith("storm")]   # one runaway process (the recall faults and controls)
+    miss = sum(sum(rows[c][b]["deadline_misses"].values()) for c in one for b in rows[c])
+    cyc = sum(rows[c][b]["qrsd_cycle"]["n"] for c in one for b in rows[c])
     n["evidence"].insert(2, {"value": f"{fp['qrsd_cycle']['p99']:g} ms",
         "html": f"p99 time for a beat detector's cycle while the network process spins at 100% CPU (the freeze fault, {fp['runs']} runs, {fp['qrsd_cycle']['n']:,} cycles), with Steadybeat's priorities: detectors SCHED_FIFO 25, gatewayd round-robin 10. "
                 f"The same build with every process at gatewayd's priority: <strong>{ff['qrsd_cycle']['p99']:.1f} ms</strong>; newest sample to the alarm rules p99 {fp['sample_to_rules']['p99']:.1f} vs {ff['sample_to_rules']['p99']:.1f} ms. "
-                f"{miss} of {cyc:,} cycles missed the 200 ms deadline in either build: with one runaway process, round-robin alone was enough here; the priorities make the timing {round(ff['qrsd_cycle']['p99'] / fp['qrsd_cycle']['p99'])}x tighter. "
+                f"{miss} of {cyc:,} cycles missed the 200 ms deadline in either build: with one runaway process, round-robin alone was enough here; the priorities make the timing {round(ff['qrsd_cycle']['p99'] / fp['qrsd_cycle']['p99'])}x tighter{'; with 32 runaway threads it was not (below)' if 'storm32' in rows else ''}. "
                 "Timed by our own processes (CLOCK_MONOTONIC on QNX, KVM). <a href=\"https://github.com/ToukoUrsin/steadybeat/tree/main/evidence/realtime\" target=\"_blank\" rel=\"noopener\">evidence/realtime</a>"})
+    if "storm32" in rows and all(b in rows["storm32"] for b in ("prio", "flat")):
+        sp, sf = rows["storm32"]["prio"], rows["storm32"]["flat"]
+        mp, mf = sp["deadline_misses_fault"].get("qrsd_cycle", 0), sf["deadline_misses_fault"].get("qrsd_cycle", 0)
+        lost = [r["missed_beats"] for r in (sp, sf) if r.get("missed_beats")]
+        nolost = len(lost) == 2 and all(x["missing"] == 0 for x in lost)
+        n["evidence"].insert(3, {"value": f"{mp} of {sp['qrsd_cycle']['n']:,}",
+            "html": f"detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, {sp['runs']} runs of 60 s), with Steadybeat's priorities. "
+                    f"The same build with every process at gatewayd's priority: <strong>{mf:,} of {sf['qrsd_cycle']['n']:,}</strong> updates missed it (starved detectors ran far fewer cycles), "
+                    f"DETECTOR DOWN was raised {sf['alarms_on'].get('DETECTOR DOWN', 0)} times (prio: {sp['alarms_on'].get('DETECTOR DOWN', 0)}), and the alarm rules went without a detector update for {sf['blind_s']:,.0f} of {4 * sf['fault_s']:,.0f} bed-seconds (prio: {sp['blind_s']:,.0f}). "
+                    f"Newest sample to the alarm rules p99: {sp['sample_to_rules']['p99']:.1f} ms vs {sf['sample_to_rules']['p99'] / 1000:.1f} s."
+                    + (f" No beat was lost in either build ({lost[0]['ref']:,} each): late detectors resume from their checkpoint." if nolost else "")})
 json.dump(n, open(out, "w"), indent=1)
 print(json.dumps({k: n[k] for k in ("detector", "classifier", "campaign")}, indent=1))
