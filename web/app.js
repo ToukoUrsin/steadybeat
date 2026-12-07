@@ -320,6 +320,7 @@ function onCmd(m) {
     log('Someone sent ' + sig + ' to ' + (m.name === 'qrsd' ? 'qrsd ' + m.bed : m.name) + '.', 'cmd', m.at);
   } else if (m.cmd === 'probe') log('Someone re-ran the security probe.', 'cmd', m.at);
   else if (m.cmd === 'recall') { log('Someone replayed a recall: ' + (RC[m.cls] ? RC[m.cls].title : m.cls) + (m.bed ? ', bed ' + m.bed : '') + '.', 'cmd', m.at); onRecall({ ...m, result: null }); }
+  else if (m.cmd === 'record' && m.auto) log('Bed ' + m.bed + ' is back on its default patient, MIT-BIH ' + m.name + recDesc(m.name) + ', after 5 minutes.', 'cmd', m.at);
   else if (m.cmd === 'record') log('Someone switched bed ' + m.bed + ' to MIT-BIH ' + m.name + recDesc(m.name) + '.', 'cmd', m.at);
   else if (m.cmd === 'noise' && m.mode === 2) { log('Someone pulled bed ' + m.bed + '\'s ECG lead.', 'cmd', m.at); leadBtn(m.bed, true); }
   else if (m.cmd === 'noise' && m.auto) { log('Bed ' + m.bed + '\'s lead is back on.', 'good', m.at); leadBtn(m.bed, false); }

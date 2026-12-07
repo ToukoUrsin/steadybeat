@@ -394,6 +394,7 @@ function recallView() {
   return v;
 }
 
+const DEFAULT_RECORDS = ['208', '203', '119', '100'], RECORD_RESET_MS = 5 * 60 * 1000, recordTimers = {};
 function command(body, ip) {
   if (gwDown) return { ok: false, status: 503, error: 'the network gateway is restarting; the beds are still monitored inside QNX' };
   if (!gw || !st.live) return { ok: false, status: 503, error: 'QNX is still booting' };
@@ -426,6 +427,13 @@ function command(body, ip) {
     return { ok: true, id: recall.id };
   } else return { ok: false, error: 'bad request' };
   if (queue.length >= QUEUE_MAX || queue.filter((q) => q.ip === ip).length >= QUEUE_PER_IP) return { ok: false, status: 429, error: 'busy' };
+  if (cmd.cmd === 'record') {
+    // a visitor's patient change is shared by everyone; put the default patient back after 5 quiet minutes,
+    // so the next visitor (and the live side of a recall replay) sees the beds the recorded runs used
+    const bed = cmd.bed, def = DEFAULT_RECORDS[bed - 1];
+    clearTimeout(recordTimers[bed]);
+    recordTimers[bed] = cmd.name === def ? null : setTimeout(() => { recordTimers[bed] = null; if (gw && st.live) sendCmd({ cmd: 'record', bed, name: def }, { auto: true }); }, RECORD_RESET_MS);
+  }
   if (cmd.cmd === 'noise') {
     const bed = cmd.bed;
     leadTimers[bed] = setTimeout(() => { leadTimers[bed] = null; if (gw && st.live) sendCmd({ cmd: 'noise', bed, mode: 0 }, { auto: true }); }, LEAD_OFF_MS);
