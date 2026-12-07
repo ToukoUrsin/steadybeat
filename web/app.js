@@ -333,6 +333,7 @@ function markDown(key, down) {
 }
 const kb = (n) => (+n).toLocaleString('en-US') + ' KB';
 function probeMem(live, mono) {
+  if (live && live.writable_kb != null) { const pn = $('#probe-num'); if (pn) pn.textContent = kb(live.writable_kb); }
   if (live && live.writable_kb != null) $('#probe-mem').innerHTML = '<b>' + kb(live.writable_kb) + '</b> ' + (live.writable_shared_kb ? kb(live.writable_shared_kb) + ' of it shared' : 'none of it patient data');
   if (mono && mono.writable_kb != null) $('#probe-mem-mono').innerHTML = '<b>' + kb(mono.writable_kb) + '</b> ' + (mono.writable_shared_kb ? kb(mono.writable_shared_kb) + ' of it ECG rings and alarm state' : 'none of it patient data');
 }
@@ -703,8 +704,8 @@ function recallCards() {
     h += '<div class="rc-acts"><button class="btn rc-btn" data-cls="' + cls + '">Replay on QNX</button>' +
       '<button type="button" class="link-btn rc-rec" data-cls="' + cls + '"' + (TWIN && !TWIN.classes[cls] ? ' hidden' : '') + '>See the recorded comparison</button></div>';
     card.innerHTML = h;
-    $('.rc-btn', card).addEventListener('click', async (e) => { rcMine = true; rcOrigin = 'card'; if (rcQ) rcQ.cls = cls; rcAfterPost(await post({ cmd: 'recall', cls }, e.currentTarget, 0), null); });
-    $('.rc-rec', card).addEventListener('click', () => { const rl = $('#rc-live'); if (rl && rcCur && rcCur.result) rl.hidden = true; Twin.showRec(cls, 'card', c.title); });
+    $('.rc-btn', card).addEventListener('click', async (e) => { rcMine = true; rcOrigin = 'hero'; if (rcQ) rcQ.cls = cls; rcAfterPost(await post({ cmd: 'recall', cls }, e.currentTarget, 0), null); });
+    $('.rc-rec', card).addEventListener('click', () => { const rl = $('#rc-live'); if (rl && rcCur && rcCur.result) rl.hidden = true; Twin.showRec(cls, 'hero', c.title).then(toStage); });
     grid.appendChild(card);
   }
   setButtons();
@@ -733,7 +734,8 @@ function replayGrid() {
   // the caption, from the data
   const by = (b) => runs.filter((r) => r.build === b);
   const cap = $('#rp-cap');
-  cap.innerHTML = '<b>' + runs.length + '</b> recorded runs, every one below. A bed lost its detector, or a beat was missed or relabelled, in ' +
+  const rn = $('#rp-n'); if (rn) rn.textContent = runs.length.toLocaleString('en-US');
+  cap.innerHTML = 'A bed lost its detector, or a beat was missed or relabelled, in ' +
     '<b class="' + (harmed(by('micro')) ? 'bad' : 'ok') + '">' + harmed(by('micro')) + ' of ' + by('micro').length + '</b> runs of this station and ' +
     '<b class="' + (harmed(by(base)) ? 'bad' : 'ok') + '">' + harmed(by(base)) + ' of ' + by(base).length + '</b> runs of ' + side[base] + '.';
   let h = '<div class="rp-row rp-head" aria-hidden="true"><span class="rp-cls">Seed</span><div class="rp-cells" style="--n:' + seeds.length + '">' + seeds.map((s) => '<span>' + s + '</span>').join('') + '</div></div>';
@@ -764,7 +766,7 @@ function replayGrid() {
   $('#rp-src').innerHTML = 'Each tile links to its run: the KVM recording and serial log in <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">evidence/recalls/runs</a>. Numbers from <a href="/replays.json">replays.json</a>, made by tools/make_twin.py. Three builds ran the same 55 runs (same fault classes and seeds): this station (runs/micro-*), one process with our checkpoints (runs/mono-*) and a plain one process without them (<a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">runs/plain-*</a>); the grid shows this station beside the one chosen above, totals in the README.';
   for (const b of grid.querySelectorAll('.rp-play')) b.addEventListener('click', () => {
     const c = b.dataset.cls;
-    Twin.showRec(c, 'card', name(c)).then(() => { const el = $('#rc-twin'); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+    Twin.showRec(c, 'hero', name(c)).then(toStage);
   });
 }
 for (const b of document.querySelectorAll('.rp-cmp .tw-base')) b.addEventListener('click', () => Twin.setBase(b.dataset.b));
@@ -773,6 +775,18 @@ fetch('/replays.json').then((r) => r.json()).then((j) => { REPLAYS = j.runs || [
 
 // ---------- the first screen: one recall in the FDA's words, one button ----------
 var heroSeen = true, TWIN = null;
+// every replay, live or recorded, plays in the Replay panel at the top: bring it into view when it is not
+// "See every run" opens the folded grid it points at
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href="#rp-h"]');
+  const d = a && $('#replays .fold-more');
+  if (d) d.open = true;
+});
+function toStage() {
+  const st = $('#stage'); if (!st) return;
+  const top = st.getBoundingClientRect().top;
+  if (top < -40 || top > innerHeight * 0.5) st.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
 function heroCta() {
   const lead = RECALLS.find((r) => r.number === RC.flood.lead) || RECALLS.find((r) => r.class === 'flood');
   if (!lead) return;
@@ -851,9 +865,9 @@ document.addEventListener('click', (e) => {
   const r = rcCur;
   if (!r || r.result) return;
   rcWatch = r.id;
-  rcOrigin = a.dataset.w === 'hero' ? 'hero' : 'card';
+  rcOrigin = 'hero';
   onRecall(r);
-  if (rcOrigin === 'card') { const el = $('#rc-twin'); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); }
+  toStage();
 });
 function rcAfterPost(j, note) {
   if (j && j.ok && j.queued) { rcQ = { ...(rcQ || {}), pos: j.pos, startsAt: j.startsAt, n: Math.max((rcQ && rcQ.n) || 0, j.pos), cls: (rcQ && rcQ.cls) || null }; rcButtons(); return; }
@@ -885,7 +899,7 @@ function twinFor(r) {
   const running = !r.result && Twin.now() - r.at < r.ms + 2000;
   if (r.id !== twinId && running && (r.mine || rcWatch === r.id)) {
     twinId = r.id;
-    const where = rcOrigin || (heroSeen ? 'hero' : 'card');
+    const where = 'hero';   // every replay plays in the Replay panel at the top, beside the beds
     rcOrigin = null;
     Twin.showLive(r, where, (RC[r.cls] || { title: r.cls }).title + (r.bed ? ', bed ' + r.bed : '') + (r.mine ? '' : ' (another visitor\'s)'));
   }
@@ -936,7 +950,7 @@ function onRecall(r) {
   rcSeen.add(r.id);
   twinFor(r);
   el.hidden = false;
-  if (rcMine && !r.result) { rcMine = false; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+  if (rcMine && !r.result) { rcMine = false; toStage(); }
   clearInterval(rcTimer);
   const c = RC[r.cls] || { title: r.cls };
   if (!r.result) {
@@ -967,6 +981,21 @@ function onRecall(r) {
 }
 
 // ---------- evidence (every number comes from numbers.json) ----------
+// split a measurement's html after its first sentence, outside any tag and parenthesis ('' when it cannot)
+function firstSentence(html) {
+  let depth = 0, par = 0;
+  for (let i = 0; i < html.length; i++) {
+    const ch = html[i];
+    if (ch === '<') { const j = html.indexOf('>', i); if (j < 0) break; const tag = html.slice(i, j + 1); if (/^<\//.test(tag)) depth--; else if (!/\/>$|^<(br|wbr|img)\b/i.test(tag)) depth++; i = j; continue; }
+    if (depth) continue;
+    if (ch === '(') par++; else if (ch === ')') par = Math.max(0, par - 1);
+    else if (ch === '.' && !par && /\s/.test(html[i + 1] || '') && /^\s+[A-Z0-9(<]/.test(html.slice(i + 1, i + 4))) {
+      const rest = html.slice(i + 1).trim();
+      return rest.length > 12 ? [html.slice(0, i + 1), rest] : [html, ''];
+    }
+  }
+  return [html, ''];
+}
 var scribbleAt = 0;
 fetch('/numbers.json').then((r) => r.json()).then((n) => {
   NUM = n;
@@ -979,22 +1008,14 @@ fetch('/numbers.json').then((r) => r.json()).then((n) => {
     n.recalls.latency_why.charAt(0).toUpperCase() + n.recalls.latency_why.slice(1) + '. Rate alarms need 8 beats, V-TACH 4 V beats in a row. The alarm engine counts anything over 10 s as late.';
   heroCta();
   const ul = $('#evidence');
+  const en = $('#ev-n'); if (en) en.textContent = n.evidence.length;
   for (const it of n.evidence) {
-    const li = document.createElement('li');
-    li.innerHTML = '<b></b><div class="ev-t"><span></span></div>';
-    li.firstChild.textContent = it.value;
-    const sp = li.querySelector('span');
-    sp.innerHTML = it.html;
-    // long measurements show three lines; the rest is one press away
-    if (sp.textContent.length > 90) {
-      sp.className = 'clamp';
-      // drop the button where the whole text already fits
-      requestAnimationFrame(() => { if (sp.classList.contains('clamp') && sp.scrollHeight <= sp.clientHeight + 1) { sp.classList.remove('clamp'); if (more.isConnected) more.remove(); } });
-      const more = document.createElement('button');
-      more.type = 'button'; more.className = 'link-btn ev-more'; more.textContent = 'Read all'; more.setAttribute('aria-expanded', 'false');
-      more.addEventListener('click', () => { const open = sp.classList.toggle('clamp') === false; more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Show less' : 'Read all'; });
-      li.lastChild.appendChild(more);
-    }
+    // one headline number and its first sentence; the rest of the measurement waits behind one press
+    const li = document.createElement('li'), [head, rest] = firstSentence(it.html);
+    li.innerHTML = rest ? '<details><summary><b></b><span class="ev-t"></span></summary><div class="ev-rest"></div></details>' : '<div class="ev-one"><b></b><span class="ev-t"></span></div>';
+    $('b', li).textContent = it.value;
+    $('.ev-t', li).innerHTML = head;
+    if (rest) $('.ev-rest', li).innerHTML = rest;
     ul.appendChild(li);
   }
 }).catch(() => {});

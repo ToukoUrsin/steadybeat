@@ -14,12 +14,34 @@
 <body>
 <header class="top">
   <div class="brand">steadybeat<i>.</i></div>
-  <p class="pitch"><b>Four ECG beds</b> watched by nine QNX processes. Replay the software fault behind <b>a real FDA recall</b>, and <b>only the failed part restarts</b> while the beds go on.</p>
+  <p class="tagline">An ECG central station on QNX that you can crash</p>
   <div id="chip" class="chip" data-state="connecting" role="status" aria-live="polite"><span class="dot"></span><span id="chip-text">Connecting</span></div>
 </header>
 
 <main>
-  <section class="hero" aria-label="Central station">
+  <!-- 1 + 2: the problem, in the FDA's words, and the one button -->
+  <section class="stage" id="stage" data-view="cta" aria-labelledby="cta-h">
+    <div class="cta" id="cta">
+      <div class="cta-quote">
+        <h1 id="cta-h" class="cta-k">A real FDA recall, in the FDA's words</h1>
+        <blockquote id="cta-q"><p class="q">&nbsp;</p><cite class="q-cite">&nbsp;</cite></blockquote>
+        <p class="cta-lead">Steadybeat watches <b>four ECG beds</b> with <b>nine QNX processes</b>. Replay this recall's fault on it: <b>only the failed part restarts</b> while the beds go on.</p>
+      </div>
+      <div class="cta-act">
+        <button id="hero-btn" class="btn btn-hero" disabled>Replay this recall on QNX</button>
+        <p class="cta-note" id="cta-note" aria-live="polite"></p>
+        <p class="cta-what" id="cta-what">&nbsp;</p>
+        <div class="cta-alt">
+          <button class="btn btn-ghost" id="hero-rec" type="button"><span>Watch the recorded comparison</span><span class="sub">no QNX needed</span></button>
+          <a class="btn btn-ghost jump" href="#break-h"><span>Crash any process yourself <i class="arr" aria-hidden="true"></i></span><span class="sub">SIGSEGV, SIGKILL or hang</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="twin-slot" id="hero-twin"></div>
+  </section>
+
+  <!-- 2: the live station the replay hits -->
+  <section class="hero" aria-label="Central station, live">
     <section class="beds" id="beds" aria-label="Patients">
       <template id="bed-tpl">
         <article class="bed">
@@ -44,38 +66,18 @@
     </section>
   </section>
 
-  <div class="station">
+  <!-- 3: what the replay shows, measured, in one line -->
+  <section class="result" id="headline" aria-labelledby="res-h">
+    <h2 id="res-h" class="res-k">Measured result <span id="hl-how-short">per network fault</span></h2>
+    <p class="res-line"><span class="res-side ok"><span class="res-l">Nine QNX processes</span> <b id="hl-micro">…</b> <span class="res-sub" id="hl-micro-sub"></span></span><span class="res-vs" aria-hidden="true">vs</span><span class="res-side bad"><span class="res-l">The same code as one process</span> <b id="hl-mono">…</b> <span class="res-sub" id="hl-mono-sub"></span></span></p>
+    <p class="res-foot"><span class="res-what">How long each bed went without a working beat detector.</span> <span id="hl-how"></span> <span id="hl-foot"></span> <a class="hl-more" href="#rp-h">See every run</a></p>
+  </section>
+  <div class="rc-live" id="rc-live" hidden aria-live="polite"></div>
 
-    <section class="stage" id="stage" data-view="cta" aria-labelledby="cta-h">
-      <div class="cta" id="cta">
-        <div class="cta-quote">
-          <h2 id="cta-h" class="cta-k">A real FDA recall, in the FDA's words</h2>
-          <blockquote id="cta-q"><p class="q">&nbsp;</p><cite class="q-cite">&nbsp;</cite></blockquote>
-        </div>
-        <div class="cta-act">
-          <figure class="headline" id="headline">
-            <figcaption>Per network fault, how long each bed went without a working beat detector</figcaption>
-            <div class="hl-pair">
-              <div class="hl-side ok"><span class="hl-l">This station: nine QNX processes</span><b id="hl-micro">0<i>s</i></b><span class="hl-sub" id="hl-micro-sub">0 beats missed</span></div>
-              <div class="hl-side bad"><span class="hl-l">The same code as one process</span><b id="hl-mono">1.2<i>s</i></b><span class="hl-sub" id="hl-mono-sub">all 4 beds; without our checkpoints also <b>about 10 beats missed</b></span></div>
-            </div>
-            <p class="hl-foot"><span id="hl-how">Mean of 10 recorded replays each of a flood, a clock rollover and a frozen process.</span> <span id="hl-foot">Nine processes, all 50 replays of all five faults: 17 beats missed, all in the crash loop.</span> <a class="hl-more" href="#rp-h">See every run</a></p>
-          </figure>
-          <button id="hero-btn" class="btn btn-hero" disabled>Replay this recall on QNX</button>
-          <p class="cta-what" id="cta-what">&nbsp;</p>
-          <p class="cta-note" id="cta-note" aria-live="polite"></p>
-          <div class="cta-alt">
-            <button class="btn btn-ghost" id="hero-rec" type="button"><span>Watch the recorded comparison</span><span class="sub">no QNX needed</span></button>
-            <a class="btn btn-ghost jump" href="#break-h"><span>Crash any process yourself <i class="arr" aria-hidden="true"></i></span><span class="sub">SIGSEGV, SIGKILL or hang</span></a>
-          </div>
-        </div>
-      </div>
-      <div class="twin-slot" id="hero-twin"></div>
-    </section>
-
-  <aside class="side">
-    <section class="break" aria-labelledby="break-h">
-      <h2 id="break-h">Break it</h2>
+  <!-- 4: crash it yourself -->
+  <section class="crash" aria-labelledby="break-h">
+    <div class="break">
+      <h2 id="break-h">Crash it yourself</h2>
       <p class="lede">Each button sends a real signal to a real QNX process. QNX's System Launch and Monitor (SLM) starts a new one, which picks up from the last checkpoint.</p>
       <table class="procs">
         <thead><tr><th>Process</th><th>pid</th><th title="Times restarted since boot">Restarts</th><th><span class="sr">Actions</span></th></tr></thead>
@@ -83,66 +85,103 @@
       </table>
       <p class="hint">faultd and gatewayd are not targets. Hang freezes a process without killing it.</p>
       <details class="more"><summary>How a hang is caught</summary><p class="hint">A hung detector: after 1.5 s of silence the alarm engine's watchdog raises DETECTOR DOWN, and faultd asks the QNX kernel whether it is stuck or only waiting for CPU, and kills it only if it is stuck. A hung alarm engine: faultd's own watchdog misses its heartbeat for 3 s and does the same. Meanwhile gatewayd stops waiting for it after 250 ms, so the ECG on this page keeps moving.</p></details>
-    </section>
-    <section class="log-sec" aria-labelledby="log-h">
-      <h2 id="log-h">What happened</h2>
-      <ol id="log" class="log" aria-live="polite"></ol>
-      <details class="more"><summary>Why an alarm comes most of a second after its beat</summary><p class="hint" id="lat-why">Each alarm's delay is counted from the moment its triggering beat was recorded. The detector confirms a beat only after up to 0.62 s more signal (its T-wave check and 150 ms integration window), the classifier labels a beat only once the next beat and 0.45 s after its R wave have arrived, and the detector reads the ECG every 0.2 s. Rate alarms need 8 beats, V-TACH 4 V beats in a row. The alarm engine counts anything over 10 s as late.</p></details>
-    </section>
-    <section class="patient" aria-labelledby="pat-h">
-      <h2 id="pat-h">Change the patient</h2>
-      <p class="lede">These go through the driver too. gatewayd may not write to /dev/ecg, so it asks faultd, which may.</p>
-      <table class="procs pats"><tbody id="pats"></tbody></table>
-    </section>
-  </aside>
-
-  <section class="recalls" aria-labelledby="rc-h">
-    <h2 id="rc-h">Replay a real recall</h2>
-    <p class="lede"><span id="rc-count">The</span> FDA recalls, in the FDA's own words, where one software fault froze, restarted or silenced a patient monitor, a display or a whole central station. Each card plants that kind of fault, marked as planted in the source, into one QNX process of this station. Press it and see what the rest of the station does.</p>
-    <div class="rc-live" id="rc-live" hidden aria-live="polite"></div>
-    <div class="twin-slot" id="rc-twin" hidden></div>
-    <p class="rc-swipe" aria-hidden="true">Swipe for every kind of fault</p>
-    <div class="rc-grid" id="rc-grid"></div>
-    <details class="more"><summary>How these were measured</summary><p class="hint" id="rc-method"></p></details>
-    <section class="replays" id="replays" aria-labelledby="rp-h">
-      <h2 id="rp-h">Every replay of both builds</h2>
-      <p class="rp-cap" id="rp-cap">Loading the recorded runs…</p>
-      <div class="tw-cmp rp-cmp" role="group" aria-label="One-process build on the grid"><span>Compare with</span><button type="button" class="tw-base" data-b="plain" aria-pressed="true">Plain one process, no checkpoints</button><button type="button" class="tw-base" data-b="mono" aria-pressed="false">One process with our checkpoints</button></div>
-      <ul class="rp-key" aria-label="How to read the tiles">
-        <li><span>Each pair of tiles is one seed: <b>left</b>, this station (nine processes); <b>right</b>, <span id="rp-key-right">a plain one-process monitor (no checkpoints)</span></span></li>
-        <li><i class="rp-t ok" aria-hidden="true"></i>no harm</li>
-        <li><i class="rp-t amb" aria-hidden="true"></i>beats missed or relabelled (count)</li>
-        <li><i class="rp-t red" aria-hidden="true" style="--k:.35"></i><i class="rp-t red" aria-hidden="true" style="--k:1"></i>a bed without a detector (bed-seconds)</li>
-      </ul>
-      <div class="rp-grid" id="rp-grid"></div>
-      <details class="more"><summary>Where each run is recorded</summary><p class="hint rp-src" id="rp-src"></p></details>
-    </section>
+      <details class="more patient"><summary id="pat-h">Change the patient</summary>
+        <p class="hint">These go through the driver too. gatewayd may not write to /dev/ecg, so it asks faultd, which may.</p>
+        <table class="procs pats" aria-labelledby="pat-h"><tbody id="pats"></tbody></table>
+      </details>
+    </div>
+    <div class="watch">
+      <section class="log-sec" aria-labelledby="log-h">
+        <h2 id="log-h">What happened</h2>
+        <ol id="log" class="log" aria-live="polite"></ol>
+        <details class="more"><summary>Why an alarm comes most of a second after its beat</summary><p class="hint" id="lat-why">Each alarm's delay is counted from the moment its triggering beat was recorded. The detector confirms a beat only after more signal (its T-wave check and integration window), the classifier labels a beat only once the next beat has arrived, and the detector reads the ECG in short steps. Rate alarms need 8 beats, V-TACH 4 V beats in a row. The alarm engine counts anything over 10 s as late.</p></details>
+      </section>
+      <section class="console-sec" aria-labelledby="con-h">
+        <h2 id="con-h">QNX console</h2>
+        <p class="con-note">The VM's serial console, read only, filtered to Steadybeat's processes and what SLM reports about them. Times are the server's.</p>
+        <pre id="console" class="console" tabindex="0" aria-label="QNX serial console, read only"></pre>
+      </section>
+    </div>
   </section>
 
-  <div class="lower">
-  <section class="probe" aria-labelledby="probe-h">
-    <h2 id="probe-h">The internet-facing process can only ask</h2>
-    <p class="lede">gatewayd is the only process that talks to this page. At start it drops to uid 101 and locks away every QNX ability (procmgr_ability). It then tries three harmful things on purpose.</p>
-    <dl class="probe-res">
-      <div class="pr-head" aria-hidden="true"><span></span><span>This station, live</span><span>Same code as one process, recorded</span></div>
-      <div class="pr-mem"><dt>Memory the network code can write</dt><dd id="probe-mem"><b>744 KB</b> none of it patient data</dd><dd class="bad" id="probe-mem-mono"><b>5,812 KB</b> 380 KB of it ECG rings and alarm state</dd></div>
-      <div><dt>Kill the alarm engine</dt><dd id="probe-kill">…</dd><dd class="pr-mono" data-k="kill">…</dd></div>
-      <div><dt>Open bed 1's ECG for writing</dt><dd id="probe-open">…</dd><dd class="pr-mono" data-k="open">…</dd></div>
-      <div><dt>Start a new process, fork()</dt><dd id="probe-fork">…</dd><dd class="pr-mono" data-k="fork">…</dd></div>
-    </dl>
-    <details class="more"><summary>Why each one fails, and the source</summary><p class="hint">The memory row is the difference that matters: in the one-process build the network code runs inside the alarm engine's own process, so it can write the ECG rings and the alarm state, and "kill the alarm engine" there means killing itself. Here gatewayd is a separate process that can write only its own memory. The first two probes would fail for any ordinary user; fork() is allowed to every user and fails only because the ability is gone. Everything this page can change, it asks faultd for, and faultd allows only the demo's faults and patient controls.</p><p class="hint pr-src" id="probe-src"></p></details>
-    <button id="probe-btn" class="btn btn-ghost">Run the probe again</button>
-  </section>
-  <section class="evidence" aria-labelledby="ev-h">
-    <h2 id="ev-h">Measured, not claimed</h2>
-    <ul class="ev" id="evidence"></ul>
-  </section>
-  </div>
-  <section class="console-sec" aria-labelledby="con-h">
-    <h2 id="con-h">QNX console</h2>
-    <p class="con-note">The VM's serial console, read only, filtered to Steadybeat's processes and what SLM reports about them. Times are the server's.</p>
-    <pre id="console" class="console" tabindex="0" aria-label="QNX serial console, read only"></pre>
-  </section>
+  <!-- 5: everything else, one headline number each, details folded -->
+  <div class="folds">
+    <h2 class="folds-h">The evidence</h2>
+
+    <section class="fold" id="recalls" aria-labelledby="rc-h">
+      <p class="fold-num"><b id="rc-count">…</b></p>
+      <div class="fold-body">
+        <h3 id="rc-h">FDA recalls behind the faults you can replay</h3>
+        <p class="fold-line">In the FDA's own words, one software fault froze, restarted or silenced a patient monitor, a display or a whole central station. Each card plants that kind of fault, marked as planted in the source, into one QNX process of this station.</p>
+        <details class="fold-more"><summary>Show each kind of fault, with its own Replay button</summary>
+          <p class="rc-swipe" aria-hidden="true">Swipe for every kind of fault</p>
+          <div class="rc-grid" id="rc-grid"></div>
+          <details class="more"><summary>How these were measured</summary><p class="hint" id="rc-method"></p></details>
+        </details>
+      </div>
+    </section>
+
+    <section class="fold replays" id="replays" aria-labelledby="rp-h">
+      <p class="fold-num"><b id="rp-n">…</b></p>
+      <div class="fold-body">
+        <h3 id="rp-h">Recorded replays of both builds</h3>
+        <p class="fold-line rp-cap" id="rp-cap">Loading the recorded runs…</p>
+        <div class="tw-cmp rp-cmp" role="group" aria-label="One-process build on the grid"><span>Compare with</span><button type="button" class="tw-base" data-b="plain" aria-pressed="true">Plain one process, no checkpoints</button><button type="button" class="tw-base" data-b="mono" aria-pressed="false">One process with our checkpoints</button></div>
+        <details class="fold-more"><summary>Show every run, each tile linked to its recording</summary>
+          <ul class="rp-key" aria-label="How to read the tiles">
+            <li><span>Each pair of tiles is one seed: <b>left</b>, this station (nine processes); <b>right</b>, <span id="rp-key-right">a plain one-process monitor (no checkpoints)</span></span></li>
+            <li><i class="rp-t ok" aria-hidden="true"></i>no harm</li>
+            <li><i class="rp-t amb" aria-hidden="true"></i>beats missed or relabelled (count)</li>
+            <li><i class="rp-t red" aria-hidden="true" style="--k:.35"></i><i class="rp-t red" aria-hidden="true" style="--k:1"></i>a bed without a detector (bed-seconds)</li>
+          </ul>
+          <div class="rp-grid" id="rp-grid"></div>
+          <details class="more"><summary>Where each run is recorded</summary><p class="hint rp-src" id="rp-src"></p></details>
+        </details>
+      </div>
+    </section>
+
+    <section class="fold probe" aria-labelledby="probe-h">
+      <p class="fold-num"><b id="probe-num">…</b></p>
+      <div class="fold-body">
+        <h3 id="probe-h">The internet-facing process can only ask</h3>
+        <p class="fold-line">gatewayd is the only process that talks to this page. At start it drops to uid 101 and locks away every QNX ability (procmgr_ability). It then tries three harmful things on purpose.</p>
+        <dl class="probe-res">
+          <div class="pr-head" aria-hidden="true"><span></span><span>This station, live</span><span>Same code as one process, recorded</span></div>
+          <div class="pr-mem"><dt>Memory the network code can write</dt><dd id="probe-mem">…</dd><dd class="bad" id="probe-mem-mono">…</dd></div>
+        </dl>
+        <details class="fold-more"><summary>Show the three probes and why each fails</summary>
+          <dl class="probe-res">
+            <div><dt>Kill the alarm engine</dt><dd id="probe-kill">…</dd><dd class="pr-mono" data-k="kill">…</dd></div>
+            <div><dt>Open bed 1's ECG for writing</dt><dd id="probe-open">…</dd><dd class="pr-mono" data-k="open">…</dd></div>
+            <div><dt>Start a new process, fork()</dt><dd id="probe-fork">…</dd><dd class="pr-mono" data-k="fork">…</dd></div>
+          </dl>
+          <p class="hint">The memory row is the difference that matters: in the one-process build the network code runs inside the alarm engine's own process, so it can write the ECG rings and the alarm state, and "kill the alarm engine" there means killing itself. Here gatewayd is a separate process that can write only its own memory. The first two probes would fail for any ordinary user; fork() is allowed to every user and fails only because the ability is gone. Everything this page can change, it asks faultd for, and faultd allows only the demo's faults and patient controls.</p>
+          <p class="hint pr-src" id="probe-src"></p>
+          <button id="probe-btn" class="btn btn-ghost">Run the probe again</button>
+        </details>
+      </div>
+    </section>
+
+    <section class="fold evidence" aria-labelledby="ev-h">
+      <p class="fold-num"><b id="ev-n">…</b></p>
+      <div class="fold-body">
+        <h3 id="ev-h">Measured, not claimed</h3>
+        <p class="fold-line">The detector against MIT-BIH, timing with a runaway network process, and random crashes, kills and hangs: each number with how it was measured.</p>
+        <details class="fold-more"><summary>Show the measurements</summary>
+          <ul class="ev" id="evidence"></ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="fold reuse" aria-labelledby="reuse-h">
+      <p class="fold-num fold-tag" aria-hidden="true">Reuse it</p>
+      <div class="fold-body">
+        <h3 id="reuse-h">For a monitor maker's software team</h3>
+        <p class="fold-line">Steadybeat is a research demo, not a certified product. What it gives the software team of a patient-monitor maker, and the biomedical engineers who test its builds, is a working QNX 8.0 layout for a monitor that must not stop: keep the layout, replace the medical parts.</p>
+        <p class="fold-link"><a class="btn btn-ghost" href="https://github.com/ToukoUrsin/steadybeat/blob/main/docs/REUSE.md" target="_blank" rel="noopener">What to reuse, piece by piece: docs/REUSE.md</a></p>
+        <details class="more"><summary>What it lists</summary><p class="hint">The <code>/dev/ecg</code> resource manager, the SLM configuration, the checkpoint protocol, the watchdog, the locked-down network process and the test harnesses, with the files, the QNX calls each relies on and what you replace. It also has a segregation table for IEC 62304 §5.3.5 and the steps for moving a one-process monitor to this layout.</p></details>
+      </div>
+    </section>
   </div>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
