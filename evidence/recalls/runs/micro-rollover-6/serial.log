@@ -48,14 +48,14 @@ alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
 ecgd: started, 4 beds, driver start #1
 gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17096 KB
-qrsd bed 1: fresh start at sample 51
-qrsd bed 2: fresh start at sample 52
-qrsd bed 3: fresh start at sample 53
-qrsd bed 4: fresh start at sample 54
+qrsd bed 1: fresh start at sample 54
+qrsd bed 2: fresh start at sample 55
+qrsd bed 3: fresh start at sample 56
+qrsd bed 4: fresh start at sample 57
 gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192524)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192524)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192524)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 756 ms)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 764 ms)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192524)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
 gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192524)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
 alarmd: bed 2 TACHY off
@@ -64,6 +64,6 @@ gatewayd: uptime clock went backwards (4294967111 -> 16): abort
 slm: Component 'sb-gatewayd' (pid 192531) terminated by uncaught signal 6
 gatewayd: listening on 7070, uid 101, abilities dropped, memory limit 17096 KB
 gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 192524)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 656 KB (shared 0 KB)
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 884 ms)
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 891 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 595 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 603 ms)

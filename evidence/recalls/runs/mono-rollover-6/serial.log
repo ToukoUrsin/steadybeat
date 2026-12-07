@@ -54,18 +54,18 @@ gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/d
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
 alarmd: bed 2 TACHY off
 gatewayd: uptime clock set to 4294964295 ms, 3000 ms before it wraps (49.7 days)
-gatewayd: uptime clock went backwards (4294967111 -> 16): abort
+gatewayd: uptime clock went backwards (4294967113 -> 18): abort
 slm: Component 'sb-stationd' (pid 192524) terminated by uncaught signal 6
 ecgd: resumed, 4 beds, driver start #2
 alarmd: start #2, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: resumed from checkpoint at sample 8961
-qrsd bed 2: resumed from checkpoint at sample 8972
-qrsd bed 3: resumed from checkpoint at sample 8984
+qrsd bed 1: resumed from checkpoint at sample 8817
+qrsd bed 2: resumed from checkpoint at sample 8828
+qrsd bed 3: resumed from checkpoint at sample 8912
 qrsd bed 4: resumed from checkpoint at sample 8923
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
 gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503822)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5724 KB (shared 380 KB)
 stationd: 8 components as threads of pid 503822, memory limit 27436 KB
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 848 ms)
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 937 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 559 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 648 ms)

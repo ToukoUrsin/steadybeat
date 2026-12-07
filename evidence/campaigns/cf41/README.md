@@ -6,7 +6,7 @@ Compared with the uninterrupted host replay by position (`tools/compare_pos.py`,
 
 | | reference beats | found | missed | extra | same label |
 |---|---|---|---|---|---|
-| resume (normal) | 10,210 | 10,210 | 0 | 0 | 10,210 |
-| no resume (`qrsd -n`) | 10,212 | 9,725 | 487 | 18 | 9,091 |
+| resume (normal) | 10,212 | 10,212 | 0 | 0 | 10,212 |
+| no resume (`qrsd -n`) | 10,212 | 9,729 | 483 | 13 | 9,159 |
 
 Full numbers: [compare.json](compare.json). Each directory holds the campaign output (`campaign.json`, `campaign-beats-N.json`) and the QNX console log (`serial.log`).

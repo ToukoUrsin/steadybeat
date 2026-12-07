@@ -15,9 +15,9 @@ priorities Steadybeat sets?
 
 `summary.json` `headline`, made by tools/rt_summary.py from the runs below:
 
-> While gatewayd spins in the freeze fault, a detector cycle takes 51 µs (p50) / 232 µs (p99) with
-> Steadybeat's priorities and 8.0 ms / 18.9 ms when every process runs at gatewayd's priority;
-> release-to-alarm-rules p99 2.7 ms vs 17.8 ms (11327 and 11343 cycles, 16 runs per build, 0 missed
+> While gatewayd spins in the freeze fault, a detector cycle takes 56 µs (p50) / 304 µs (p99) with
+> Steadybeat's priorities and 8.0 ms / 17.0 ms when every process runs at gatewayd's priority;
+> release-to-alarm-rules p99 1.6 ms vs 16.3 ms (11321 and 11330 cycles, 16 runs per build, 0 missed
 > 200 ms deadlines in either).
 
 Fault phase (60 s per run, every event in it pooled), in ms. "med run p99" is the median over runs
@@ -25,43 +25,43 @@ of each run's own p99; it is less affected by host noise than the pooled p99 (se
 
 | fault | build | runs | metric | n | p50 | p99 | max | med run p99 |
 |---|---|---|---|---|---|---|---|---|
-| freeze | prio | 16 | qrsd_cycle | 11327 | 0.05 | 0.23 | 3.51 | 0.15 |
-| freeze | flat | 16 | qrsd_cycle | 11343 | 8.01 | 18.91 | 34.81 | 16.89 |
-| freeze | prio | 16 | cycle_response | 11327 | 0.62 | 2.66 | 10.45 | 1.12 |
-| freeze | flat | 16 | cycle_response | 11343 | 7.40 | 17.78 | 40.27 | 16.15 |
-| freeze | prio | 16 | sample_to_rules | 11327 | 1.39 | 3.01 | 4.34 | 2.72 |
-| freeze | flat | 16 | sample_to_rules | 11343 | 5.87 | 13.51 | 22.83 | 12.27 |
-| freeze | prio | 16 | ecgd_tick_jitter | 2006 | 0.02 | 2.10 | 8.53 | 0.11 |
-| freeze | flat | 16 | ecgd_tick_jitter | 2009 | 1.00 | 4.88 | 10.63 | 3.06 |
-| freeze | prio | 16 | qrsd_wake_jitter | 20013 | 0.02 | 2.21 | 9.30 | 0.11 |
-| freeze | flat | 16 | qrsd_wake_jitter | 20036 | 1.01 | 4.43 | 21.23 | 3.19 |
-| freeze | prio | 16 | beat_to_rules | 5812 | 935 | 1546 | 1645 | 1544 |
-| freeze | flat | 16 | beat_to_rules | 5812 | 951 | 1556 | 1646 | 1551 |
-| flood | prio | 16 | qrsd_cycle | 10965 | 0.06 | 0.22 | 9.40 | 0.18 |
-| flood | flat | 16 | qrsd_cycle | 10975 | 0.06 | 0.63 | 15.18 | 0.51 |
-| flood | prio | 16 | cycle_response | 10965 | 0.60 | 3.94 | 16.43 | 1.31 |
-| flood | flat | 16 | cycle_response | 10975 | 0.70 | 4.54 | 23.04 | 2.59 |
-| flood | prio | 16 | ecgd_tick_jitter | 1941 | 0.04 | 3.40 | 20.79 | 0.18 |
-| flood | flat | 16 | ecgd_tick_jitter | 1943 | 0.03 | 3.48 | 14.35 | 2.00 |
-| flood | prio | 16 | qrsd_wake_jitter | 19383 | 0.03 | 3.28 | 15.75 | 0.16 |
-| flood | flat | 16 | qrsd_wake_jitter | 19384 | 0.02 | 3.63 | 28.07 | 1.33 |
-| control | prio | 10 | qrsd_cycle | 6788 | 0.06 | 0.34 | 4.69 | 0.28 |
-| control | flat | 10 | qrsd_cycle | 6801 | 0.06 | 0.34 | 6.97 | 0.29 |
-| control | prio | 10 | cycle_response | 6788 | 0.60 | 2.32 | 9.18 | 2.42 |
-| control | flat | 10 | cycle_response | 6801 | 0.63 | 2.74 | 12.13 | 2.71 |
-| control | prio | 10 | ecgd_tick_jitter | 1200 | 0.06 | 1.69 | 6.43 | 1.07 |
-| control | flat | 10 | ecgd_tick_jitter | 1200 | 0.06 | 2.03 | 4.24 | 1.76 |
-| control | prio | 10 | qrsd_wake_jitter | 12004 | 0.05 | 1.65 | 7.65 | 1.69 |
-| control | flat | 10 | qrsd_wake_jitter | 12000 | 0.05 | 1.84 | 11.14 | 1.95 |
-| control-busy | prio | 5 | qrsd_cycle | 3416 | 0.08 | 0.68 | 5.78 | 0.69 |
-| control-busy | flat | 5 | qrsd_cycle | 3408 | 0.08 | 1.26 | 6.48 | 1.18 |
-| control-busy | prio | 5 | qrsd_wake_jitter | 6006 | 0.02 | 3.41 | 9.45 | 3.48 |
-| control-busy | flat | 5 | qrsd_wake_jitter | 5998 | 0.03 | 3.39 | 11.10 | 3.47 |
+| freeze | prio | 16 | qrsd_cycle | 11321 | 0.06 | 0.30 | 7.84 | 0.17 |
+| freeze | flat | 16 | qrsd_cycle | 11330 | 7.99 | 17.00 | 30.80 | 16.96 |
+| freeze | prio | 16 | cycle_response | 11321 | 0.54 | 1.61 | 16.39 | 1.05 |
+| freeze | flat | 16 | cycle_response | 11330 | 6.47 | 16.33 | 30.80 | 15.98 |
+| freeze | prio | 16 | sample_to_rules | 11321 | 1.53 | 2.86 | 10.22 | 2.60 |
+| freeze | flat | 16 | sample_to_rules | 11330 | 5.38 | 12.82 | 23.94 | 12.48 |
+| freeze | prio | 16 | ecgd_tick_jitter | 2011 | 0.03 | 0.35 | 9.12 | 0.15 |
+| freeze | flat | 16 | ecgd_tick_jitter | 2014 | 0.11 | 3.10 | 9.53 | 3.06 |
+| freeze | prio | 16 | qrsd_wake_jitter | 20020 | 0.02 | 0.63 | 15.42 | 0.15 |
+| freeze | flat | 16 | qrsd_wake_jitter | 20059 | 0.18 | 4.11 | 23.86 | 3.81 |
+| freeze | prio | 16 | beat_to_rules | 5813 | 935 | 1544 | 1644 | 1542 |
+| freeze | flat | 16 | beat_to_rules | 5820 | 947 | 1551 | 1651 | 1550 |
+| flood | prio | 16 | qrsd_cycle | 11014 | 0.06 | 0.28 | 4.90 | 0.20 |
+| flood | flat | 16 | qrsd_cycle | 11020 | 0.06 | 0.56 | 8.32 | 0.54 |
+| flood | prio | 16 | cycle_response | 11014 | 0.61 | 2.03 | 9.45 | 1.30 |
+| flood | flat | 16 | cycle_response | 11020 | 0.52 | 3.10 | 9.99 | 2.76 |
+| flood | prio | 16 | ecgd_tick_jitter | 1947 | 0.04 | 0.84 | 7.69 | 0.20 |
+| flood | flat | 16 | ecgd_tick_jitter | 1946 | 0.04 | 1.89 | 7.65 | 0.77 |
+| flood | prio | 16 | qrsd_wake_jitter | 19457 | 0.03 | 1.48 | 8.98 | 0.21 |
+| flood | flat | 16 | qrsd_wake_jitter | 19445 | 0.03 | 2.12 | 12.14 | 1.16 |
+| control | prio | 10 | qrsd_cycle | 6777 | 0.06 | 0.21 | 0.92 | 0.21 |
+| control | flat | 10 | qrsd_cycle | 6780 | 0.06 | 0.22 | 2.19 | 0.21 |
+| control | prio | 10 | cycle_response | 6777 | 0.68 | 1.21 | 2.43 | 1.17 |
+| control | flat | 10 | cycle_response | 6780 | 0.61 | 1.24 | 2.97 | 1.15 |
+| control | prio | 10 | ecgd_tick_jitter | 1200 | 0.05 | 0.22 | 0.59 | 0.18 |
+| control | flat | 10 | ecgd_tick_jitter | 1200 | 0.05 | 0.23 | 4.91 | 0.20 |
+| control | prio | 10 | qrsd_wake_jitter | 12000 | 0.04 | 0.17 | 2.71 | 0.17 |
+| control | flat | 10 | qrsd_wake_jitter | 12004 | 0.04 | 0.18 | 2.68 | 0.18 |
+| control-busy | prio | 5 | qrsd_cycle | 3398 | 0.06 | 0.17 | 0.95 | 0.17 |
+| control-busy | flat | 5 | qrsd_cycle | 3402 | 0.06 | 0.17 | 2.47 | 0.17 |
+| control-busy | prio | 5 | qrsd_wake_jitter | 6000 | 0.02 | 0.06 | 2.41 | 0.05 |
+| control-busy | flat | 5 | qrsd_wake_jitter | 6004 | 0.02 | 0.10 | 2.72 | 0.09 |
 
-Only the time gatewayd was actually faulty ("hit" phase): freeze 729 s (prio) / 731 s (flat) over
-224 injections each, all 224 ended by faultd's watchdog; flood 30.5 s / 30.3 s over 775 injections
-each (gatewayd runs into its memory limit and crashes within about 40 ms). In the flood hit windows
-qrsd_cycle p99 is 0.63 ms (prio) vs 8.51 ms (flat), cycle_response p99 8.4 vs 13.3 ms (n = 345 / 340).
+Only the time gatewayd was actually faulty ("hit" phase): freeze 653 s (prio) / 654 s (flat) over
+288 injections each, all 288 ended by faultd's watchdog; flood 27.4 s / 27.0 s over 782 injections
+each (gatewayd runs into its memory limit and crashes within about 35 ms). In the flood hit windows
+qrsd_cycle p99 is 0.29 ms (prio) vs 5.93 ms (flat), cycle_response p99 6.0 vs 6.0 ms (n = 300 / 299).
 
 **Deadline misses: 0 in every run of both builds** (no detector update reached alarmd after the next
 200 ms cycle was due; no ecgd tick ran after the next 500 ms tick was due).
@@ -72,12 +72,12 @@ qrsd_cycle p99 is 0.63 ms (prio) vs 8.51 ms (flat), cycle_response p99 8.4 vs 13
   and the median run p99s are at or below the no-fault control's.
 - With every process at gatewayd's priority (SCHED_RR 10), each detector cycle waits behind
   gatewayd's round-robin time slices: cycle times cluster at 0 ms (cycles that ran
-  before gatewayd's slice) and at about 8, 12 and 16 ms (whole 4 ms slices, mostly two or three), and the newest sample reaches the alarm rules 4x later (p50 5.9 vs 1.4 ms).
-- Unfavourable to us: even flat, the worst cycle response is 40 ms against a 200 ms deadline, so on
+  before gatewayd's slice) and at about 8, 12 and 16 ms (whole 4 ms slices, mostly two or three), and the newest sample reaches the alarm rules 3.5x later (p50 5.4 vs 1.5 ms).
+- Unfavourable to us: even flat, the worst cycle response is 31 ms against a 200 ms deadline, so on
   this load (one spinner, a single CPU) round-robin alone already keeps every deadline. The priorities
-  buy a 7-100x smaller timing spread, not the difference between meeting and missing deadlines. A
+  buy a 10-100x smaller timing spread, not the difference between meeting and missing deadlines. A
   heavier load (several runaway processes, or a spin at a higher priority) was not tested.
-- The flood barely matters to the pipeline in either build: gatewayd is faulty for only about 40 ms
+- The flood barely matters to the pipeline in either build: gatewayd is faulty for only about 35 ms
   per injection.
 - beat_to_rules (about 0.94 s p50, 1.55 s p99, both builds) is algorithmic: a beat is classified
   once the next beat and 450 ms after its R peak are known, plus the 200 ms detector cycle. No
@@ -107,7 +107,7 @@ target/common/sbtrace.h) with CLOCK_MONOTONIC from its own code: ecgd's 500 ms a
 update delivered to alarmd), every beat (R-peak sample index, emit time), alarmd's 200 ms tick, update
 received and rules done, beat rules run, faultd's watchdog kills, gatewayd starts, and the runner's
 phase marks. gatewayd dumps the ring on the `{"cmd":"rt"}` request at the end of a run. No run
-overflowed the ring (largest: 6991 records). Nothing is timed from the host.
+overflowed the ring (largest: 6999 records). Nothing is timed from the host.
 
 **Runs.** tools/rt_one.sh boots a fresh image under QEMU/KVM with one virtual CPU (-smp 1; every
 Steadybeat process shares one CPU, so priority alone decides who runs) and runs tools/rt_trial.py
@@ -115,8 +115,8 @@ against it: 15 s of monitoring with a client connected (as the page does), then 
 then 8 s, then the dump. In the fault phase the fault is injected again and again: inject, wait until
 that gatewayd is gone and a new one serves, wait 1 s, inject again.
 - **freeze**: the recall replay's planted defect (tools/recall_trial.py): one request with a `\u`
-  escape makes gatewayd's parser loop forever at 100% CPU until faultd's watchdog kills it after 3 s
-  without a heartbeat and SLM restarts it.
+  escape makes gatewayd's parser loop forever at 100% CPU until faultd's watchdog kills it after 2 s
+  without a heartbeat (its CPU-time count shows it spinning) and SLM restarts it.
 - **flood**: 400 malformed requests in one write; gatewayd's planted leak runs it into its memory
   limit, it crashes and SLM restarts it.
 - **control**: nothing injected, same 60 s.
@@ -170,18 +170,23 @@ clock), `serial.log.gz` (the QNX console).
 
 ## Caveats and results that do not favour us
 
-- **Host noise sets the maxima.** The guest shares a 12-core host (load 6-9 during the runs, up to
-  4 VMs). Some runs show millisecond spikes in both builds at the same moment (the side-by-side pairs
-  of seeds 6/7 and 10/11): no-fault controls reach 7-11 ms maxima. Pooled p99s mix this in, so we
-  also give the median run p99. We could not remove it from inside the guest.
-- **The idle-guest hypothesis was wrong.** The controls had worse jitter than the prio freeze runs
-  (qrsd_wake_jitter median run p99 1.7 ms vs 0.11 ms). We guessed that the host was slow to wake an
-  idle virtual CPU, and ran control-busy to check: keeping the guest busy made it worse, not better
-  (3.5 ms in both builds). So the controls' millisecond jitter is not explained by idle wake-ups; it is
-  the same in both builds, and we report it as unexplained, probably host-side.
+- **Host noise sets the maxima.** The guest shares a 12-core host (load about 6-8 during the runs, up to
+  4 VMs). Some runs show millisecond spikes in both builds in the same batch (the side-by-side runs of
+  seeds 12 and 13: prio freeze maxima 7.8 ms qrsd_cycle and 15.4 ms qrsd_wake_jitter, flat 31 ms), while
+  the no-fault controls stay at or below 3 ms (ecgd_tick_jitter 4.9 ms once, flat). Pooled p99s mix this
+  in, so we also give the median run p99. We could not remove it from inside the guest.
+- **The control jitter of the first campaign did not reproduce.** In the first campaign (before the
+  current faultd watchdog) the controls had worse jitter than the prio freeze runs (qrsd_wake_jitter
+  median run p99 1.7 ms vs 0.11 ms), and control-busy, run to test whether the host was slow to wake an
+  idle virtual CPU, was worse still (3.5 ms in both builds); we reported it as unexplained, probably
+  host-side. In this rerun (same seeds, same host) the controls show 0.17 ms (prio) / 0.18 ms (flat) and
+  control-busy 0.05 / 0.09 ms, at or near the prio freeze runs (0.15 ms). The only code change since
+  (faultd's watchdog) acts only on a server silent for over 1 s, which no control has, so the earlier
+  millisecond jitter was most likely host-side noise during that campaign; idle wake-ups do not explain
+  it either way.
 - Timer lateness includes a constant 0-1 ms set by QNX's 1 ms tick; the jitter metrics subtract it.
 - Even the flat build met every deadline (above).
-- Flood windows are short (about 2 s of hit time per run), so its hit-phase n is small.
+- Flood windows are short (about 1.7 s of hit time per run), so its hit-phase n is small.
 - The measurement build differs from the shipped one: the trace ring (2 MB shared) shows up in
   gatewayd's probe as "writable 2708 KB (shared 2052 KB)"; gatewayd maps it before it sets its memory
   limit, so the flood hits the same limit.
@@ -191,7 +196,7 @@ clock), `serial.log.gz` (the QNX console).
 ## Product changes
 
 None to behaviour. The dominant pipeline latency is the detector's algorithmic look-ahead (about
-0.9-1.5 s, beat_to_rules), and with the priorities the scheduling part (sample_to_rules, 1.4 ms p50,
+0.9-1.5 s, beat_to_rules), and with the priorities the scheduling part (sample_to_rules, 1.5 ms p50,
 3.0 ms p99) does not change under either fault, so nothing here justified changing the monitor.
 The code changes are measurement-only and compile away in the normal build:
 target/common/sbtrace.h (new: trace ring and `sb_sched`), trace points in ecgd, qrsd, alarmd, beatnet,

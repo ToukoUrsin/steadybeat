@@ -62,7 +62,7 @@ n["evidence"] = [
 if c["runs"]:
     n["evidence"] += [
         {"value": f"{c['beats'] - c['identical']}",
-         "html": f"beats lost or changed out of <strong>{c['beats']:,}</strong> while <strong>{c['faults']:,}</strong> random crashes, kills and hangs hit the pipeline in {c['runs']} run{'s' if c['runs'] != 1 else ''} of {c['minutes'] / c['runs']:.0f} minutes{f', {c["paired"]} of them landing 0.3 s after another fault' if c['paired'] else ''}. Every beat matched an uninterrupted run. ECG samples lost: {c['lost_samples']}."},
+         "html": f"beats lost or changed out of <strong>{c['beats']:,}</strong> while <strong>{c['faults']:,}</strong> random crashes, kills and hangs hit the pipeline in {c['runs']} run{'s' if c['runs'] != 1 else ''} of {c['minutes'] / c['runs']:.0f} minutes{f', {c["paired"]} of them landing 0.3 s after another fault' if c['paired'] else ''}. {'Every beat matched an uninterrupted run.' if c['identical'] == c['beats'] else f"{c['identical']:,} of {c['beats']:,} matched an uninterrupted run; {c['missing']} missed, {c['different']} labelled differently."} ECG samples lost: {c['lost_samples']}."},
         {"value": f"{c['max_latency_ms']:,} ms",
          "html": f"slowest of {c['alarms']} alarms during those faults, from the beat that triggered it to the alarm being raised. While the alarm engine itself is hung, alarms wait until faultd's watchdog has replaced it. The alarm engine flags anything over 10 s as late."},
     ]

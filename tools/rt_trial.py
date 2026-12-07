@@ -13,7 +13,7 @@ Phases, all marked in the target's own trace through gatewayd ({"cmd":"rtmark"})
   post   --post s after the last recovery, then the trace is dumped ({"cmd":"rt"})
 Fault classes (the planted defects of the recall replay, tools/recall_trial.py):
   freeze   one request with a \\u escape: gatewayd's request parser loops forever (it spins
-           at 100% CPU until faultd's watchdog kills it after 3 s without a heartbeat)
+           at 100% CPU until faultd's watchdog sees it spinning and kills it after 2 s without a heartbeat)
   flood    400 malformed requests: gatewayd's planted leak runs it into its memory limit and it crashes
   control  nothing is injected
   control-busy  nothing is injected; tools/rt_one.sh started a busy loop at priority 1 (below
