@@ -119,7 +119,7 @@ let lastData = 0;
 setInterval(() => {
   if (mode !== 'live' || gwDownAt || !lastData) return;
   const chip = $('#chip'), quiet = Date.now() - lastData;
-  if (quiet > 2000) { chip.dataset.state = 'gw'; $('#chip-text').textContent = 'No data from gatewayd for ' + Math.floor(quiet / 1000) + ' s · beds still monitored in QNX'; }
+  if (quiet > 2000) { chip.dataset.state = 'gw'; $('#chip-text').textContent = 'No new data from QNX for ' + Math.floor(quiet / 1000) + ' s'; }
   else if (chip.dataset.state === 'gw') { chip.dataset.state = 'live'; $('#chip-text').textContent = 'Live from QNX'; }
 }, 500);
 
@@ -704,7 +704,7 @@ function heroBtn(left = heroLeft) {
   }
   const running = rcCur && !rcCur.result;
   b.disabled = left > 0;
-  b.textContent = left > 0 ? (running ? 'Replay running · ' + left + ' s' : 'Next replay in ' + left + ' s') : 'Replay this recall on QNX';
+  b.textContent = left > 0 ? (running && left > 10 ? 'Replay running · ' + (left - 10) + ' s' : 'Next replay in ' + left + ' s') : 'Replay this recall on QNX';
   if (!n.dataset.err) n.textContent = left > 0 && running ? 'One replay at a time, for everyone watching.' : '';
 }
 $('#hero-btn').addEventListener('click', async (e) => {
@@ -755,7 +755,7 @@ setInterval(() => {
   document.querySelectorAll('.rc-btn').forEach((b) => {
     if (mode !== 'live' || gwDownAt) return;
     b.disabled = left > 0;
-    b.textContent = left > 0 ? (rcCur.result ? 'Next replay in ' + left + ' s' : 'Replay running · ' + left + ' s') : 'Replay on QNX';
+    b.textContent = left > 0 ? (rcCur.result || left <= 10 ? 'Next replay in ' + left + ' s' : 'Replay running · ' + (left - 10) + ' s') : 'Replay on QNX';
   });
   heroBtn(left);
 }, 500);

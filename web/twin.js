@@ -299,7 +299,7 @@
   function srcHtml(run, mono, cls) {
     if (!run) return '';
     const path = 'evidence/recalls/runs/' + run.run + '/trial.json';
-    const med = mono && run.of > 1 ? ', the median of ' + run.of + ' runs by ' + (cls === 'scribble' ? 'missed and relabelled beats' : 'blind bed-seconds') : mono ? '' : ', same seed as the one-process run';
+    const med = mono && run.harmed_of ? ', the median by missed and relabelled beats of the ' + run.of + ' of ' + run.harmed_of + ' runs in which beats changed (in the other ' + (run.harmed_of - run.of) + ' the corruption hit nothing that mattered)' : mono && run.of > 1 ? ', the median of ' + run.of + ' runs by ' + (cls === 'scribble' ? 'missed and relabelled beats' : 'blind bed-seconds') : mono ? '' : ', same seed as the one-process run';
     return 'Recorded with KVM: run <code>' + esc(run.run) + '</code>' + med + '. Source: <a href="' + GH + encodeURIComponent(run.run) + '/trial.json" target="_blank" rel="noopener">' + esc(path) + '</a>';
   }
   function setup(v, mode, cls) {

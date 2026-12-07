@@ -68,9 +68,16 @@ for cls in sorted({n.split("-")[1] for n in names if n.startswith("mono-")}):
     # memory corruption mostly harms silently (beats missed or relabelled, no crash): rank those runs by that
     key = (lambda s: (s["missed"] + s["label_changed"], s["blind_bed_s"])) if cls == "scribble" else (lambda s: (s["blind_bed_s"], s["missed"]))
     order = sorted(mono, key=lambda n: (key(ts[n]["summary"]), n))
+    harmed = None
+    if cls == "scribble":
+        # most corrupted runs change nothing; the median of all would show no harm at all, so show the
+        # median of the runs where beats changed, and say how many of all runs that is
+        h = [n for n in order if key(ts[n]["summary"])[0] > 0]
+        if h: order, harmed = h, len(h)
     pick = order[(len(order) - 1) // 2]
     m = cut(ts[pick]); m["run"] = pick
     m["of"] = len(order)
+    if harmed is not None: m["harmed_of"] = len(mono)
     micro = f"micro-{cls}-{pick.rsplit('-', 1)[1]}"
     entry = {"mono": m}
     if os.path.exists(os.path.join(runs, micro, "trial.json")):
