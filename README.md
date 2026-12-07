@@ -1,6 +1,6 @@
 # Steadybeat
 
-**A four-bed ECG central station on QNX 8.0 that you can crash from a web page, and it keeps counting every beat.**
+**A four-bed ECG central station on QNX 8.0 that replays the software faults behind real FDA patient-monitor recalls against itself, live: only the failed process restarts while every bed stays watched.**
 
 Live demo: https://hk-qnx.fly.dev (QNX SDP 8.0 x86_64 running in QEMU; press SIGSEGV, SIGKILL or Hang on any process and watch it come back)
 
@@ -61,7 +61,7 @@ Simplified from the alarm categories of IEC 60601-2-27; the thresholds are commo
 - **beatnet** is stateless. While it is down, qrsd holds each beat for up to 3 s and retries; after that the beat is reported as unclassified ('?') rather than lost.
 - **alarmd** keeps active alarms, beat history and checkpoints in shared memory and picks them up again on restart.
 - **A hung detector** is caught by alarmd's watchdog: no update for 1.5 s raises DETECTOR DOWN and asks faultd to SIGKILL it, so SLM restarts it. Before killing, faultd asks the QNX kernel for the state of every thread of that process (`DCMD_PROC_TIDSTATUS` on `/proc/PID/as`). A detector that is only waiting for CPU or blocked on a server that is itself restarting (READY, RUNNING, SEND or REPLY) is spared for up to 10 s; only a really stuck one is killed. On a slow machine this is the difference between one restart and a cascade of needless ones.
-- **A hung alarmd, ecgd or gatewayd** is caught by faultd's own watchdog: each says hello to faultd once a second, and after 3 s of silence faultd applies the same kernel check and kills it (gatewayd holds no patient data, so it is replaced even when it is only starved of CPU: that costs the page one reconnect). The page has a Hang button for alarmd: the detectors wait on it, SLM starts a new one about 3 s later, and the new one picks up the shared-memory state with no beat missing.
+- **A hung alarmd, ecgd or gatewayd** is caught by faultd's own watchdog: each says hello to faultd once a second, and after 3 s of silence faultd applies the same kernel check and kills it. It also reads each thread's CPU time from the kernel: a silent process that used more than a quarter of the CPU since it went quiet is spinning in a loop, not waiting, and is killed after 2 s. One that is only waiting for the CPU or for another process (gatewayd while alarmd is hung, say) uses none and is spared. The page has a Hang button for alarmd: the detectors wait on it, SLM starts a new one about 3 s later, and the new one picks up the shared-memory state with no beat missing.
 
 ### The internet-facing process cannot hurt a patient
 
@@ -77,7 +77,7 @@ Steadybeat replays each kind of fault against itself, live on the page (press **
 |---|---|---|
 | flood: network overload, memory exhaustion (5) | `gatewayd` | it keeps a 64 KB copy of every request it cannot parse and never frees it; 400 malformed requests use up its memory limit (what it maps at start + 16 MB, the same headroom in both builds) and it crashes |
 | rollover: a 32-bit millisecond clock wraps after 49.7 days (3) | `gatewayd` | its uptime clock is set to 3 s before the wrap; an assert that does not allow for the wrap aborts it |
-| freeze (2) | `gatewayd` | its JSON parser loops forever on a `\u` escape; faultd hears no heartbeat for 3 s and kills it (the page's clients reconnect after 3 s of silence) |
+| freeze (2) | `gatewayd` | its JSON parser loops forever on a `\u` escape; faultd hears no heartbeat, sees from the kernel's CPU-time count that it is spinning, and kills it after 2 s |
 | scribble: memory corruption, an exploited network process (2) | `gatewayd` | a fault model, not an exploit: 1,000 random 8-byte writes into every writable mapping of the process |
 | loop: crash loop from saved state (2) | `qrsd` (one bed) | its 32-bit monitoring clock is part of the checkpoint it resumes from; set to 3 s before the wrap, it aborts, resumes the same clock, aborts again |
 
@@ -100,7 +100,7 @@ What the numbers say, and what they do not:
 - With one process, a fault in the network code restarts the ECG driver, the four detectors, the classifier and the alarm engine with it: every bed goes without a detector for about a second each time. The restart is fast and loses no beats because of this project's own checkpoints, which the one-process build also has. A monitor without them would lose much more (see the counterfactual below).
 - Memory corruption is the worst case for one process: in 6 of 10 runs it changed what the detectors reported. In 3 runs a bed missed 43 to 71 beats, in 3 more 9 to 36 beats got a different label, and 4 of these 6 runs had no crash and no gap in the detectors' updates: nothing told anyone. In the nine-process build the network process can write 656 KB, all of it its own (from QNX's own map of the process, `DCMD_PROC_MAPINFO`), and no run changed a beat; in the one-process build the same code can write 5,724 KB, 380 KB of it the ECG rings and alarm state.
 - Separate processes do not fix a crash loop whose cause is in the saved state: the detector resumes the bad clock every time. What ends it is alarmd's crash-loop breaker: after 3 resumes within 30 s from the same few seconds of signal it refuses the checkpoint, and the detector starts fresh from the live signal, which costs that one bed a few beats (1.7 on average). With one process the same breaker trips, but every loop iteration restarts the whole station.
-- The page itself is served by gatewayd, so a fault in gatewayd also pauses the data reaching the page, in both builds. Longest pause (mean per run, 9 processes vs 1 process): flood 0.0 vs 1.8 s, rollover 0.0 vs 2.0 s, freeze 2.6 vs 4.9 s, scribble 0.3 vs 0.4 s, loop 0.0 vs 3.8 s. A frozen gatewayd is replaced by faultd's watchdog after 3 s without a heartbeat; the beds inside QNX are monitored throughout in the nine-process build, and the page says so while it waits.
+- The page itself is served by gatewayd, so a fault in gatewayd also pauses the data reaching the page, in both builds. Longest pause (mean per run, 9 processes vs 1 process): flood 0.0 vs 1.8 s, rollover 0.0 vs 2.0 s, freeze 2.6 vs 4.9 s, scribble 0.3 vs 0.4 s, loop 0.0 vs 3.8 s. A frozen gatewayd is replaced by faultd's watchdog after 2 s without a heartbeat; the beds inside QNX are monitored throughout in the nine-process build, and the page says so while it waits.
 
 ## Measured, not claimed
 

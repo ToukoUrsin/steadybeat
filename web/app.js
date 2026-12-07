@@ -194,8 +194,10 @@ function feedFromConsole(e) {
     if (!e.old) { downSince[key] = Date.now(); markDown(key, true); }
   } else if ((m = L.match(/^faultd: watchdog spares qrsd(\d) pid \d+: silent (\d+) ms(?:.*kernel: ([^)]*))?/))) {
     log('Watchdog: qrsd ' + m[1] + ' silent for ' + m[2] + ' ms, but the QNX kernel reports ' + (m[3] || 'it runnable') + ': waiting, not stuck. Left running.', '', t);
-  } else if ((m = L.match(/^faultd: watchdog (alarmd|ecgd|gatewayd) pid (\d+) silent (\d+) ms, kernel: (.*)/))) {
-    log('Watchdog: ' + m[1] + ' silent for ' + (m[3] / 1000).toFixed(1) + ' s (QNX kernel: ' + m[4] + '). ' + (m[1] === 'gatewayd' ? 'gatewayd holds no patient data, so faultd replaced it without waiting longer.' : 'Not running for that long: stuck, so faultd killed it.'), 'bad', t);
+  } else if ((m = L.match(/^faultd: watchdog (alarmd|ecgd|gatewayd) pid (\d+) silent (\d+) ms, kernel: (.*?)(?:, CPU (\d+) of the last (\d+) ms: (\w+))?$/))) {
+    const why = m[7] === 'spinning' ? 'It used ' + (m[5] / 1000).toFixed(1) + ' s of CPU in the last ' + (m[6] / 1000).toFixed(1) + ' s: spinning in a loop, so faultd killed it.'
+      : m[7] === 'silent' ? 'Runnable but silent for 10 s, so faultd killed it.' : 'Not running and not waiting for the CPU: stuck, so faultd killed it.';
+    log('Watchdog: ' + m[1] + ' silent for ' + (m[3] / 1000).toFixed(1) + ' s (QNX kernel: ' + m[4] + '). ' + why, 'bad', t);
   } else if ((m = L.match(/^faultd: watchdog qrsd(\d) pid (\d+)(?:, kernel: (.*))?/))) {
     log('Watchdog: qrsd ' + m[1] + ' silent for 1.5 s. ' + (m[3] ? 'The QNX kernel reports ' + m[3] + ': stuck' : 'Stuck') + ', so faultd killed it.', 'bad', t);
   } else if ((m = L.match(/^qrsd bed (\d): resumed from checkpoint at sample (\d+)/))) {
@@ -215,8 +217,9 @@ function feedFromConsole(e) {
   } else if ((m = L.match(/^gatewayd: (\d+) bad requests kept \((\d+) KB, limit (\d+) KB\)/))) {
     log('gatewayd has kept ' + m[1] + ' bad requests (' + (+m[2]).toLocaleString('en-US') + ' KB) and never freed them. Its limit: ' + (+m[3]).toLocaleString('en-US') + ' KB.', 'bad', t);
   } else if ((m = L.match(/^gatewayd: uptime clock went backwards/))) {
-    log('gatewayd\'s 32-bit uptime clock wrapped and its assert fired. gatewayd aborts.', 'bad', t);
+    log(Date.now() - scribbleAt < 60000 ? 'The random writes corrupted a value gatewayd checks: its uptime assert fired and gatewayd aborts.' : 'gatewayd\'s 32-bit uptime clock wrapped and its assert fired. gatewayd aborts.', 'bad', t);
   } else if ((m = L.match(/^gatewayd: scribble: (\d+) random 8-byte writes over (\d+) KB/))) {
+    scribbleAt = Date.now();
     log('gatewayd: ' + m[1] + ' random writes over all ' + (+m[2]).toLocaleString('en-US') + ' KB it can write. None of it is patient data.', 'bad', t);
   } else if ((m = L.match(/^qrsd bed (\d): monitoring clock went backwards/))) {
     log('qrsd ' + m[1] + '\'s 32-bit monitoring clock wrapped: it aborts. Its checkpoint holds the same clock.', 'bad', t);
@@ -572,7 +575,7 @@ const RC = {
   rollover: { title: '49.7-day clock rollover', lead: 'Z-0701-2016',
     what: 'gatewayd counts uptime in 32-bit milliseconds, which wrap after 49.7 days, and an assert does not allow for it. The button sets the clock to 3 s before the wrap.' },
   freeze: { title: 'Frozen process', lead: 'Z-1254-2021',
-    what: 'gatewayd\'s JSON parser loops forever on a \\u escape. The button sends one. faultd hears no heartbeat for 3 s and replaces gatewayd. It holds no patient data, so faultd does not wait for it the way it waits for a busy detector.' },
+    what: 'gatewayd\'s JSON parser loops forever on a \\u escape. The button sends one. faultd hears no heartbeat, sees from the QNX kernel\'s count of its CPU time that gatewayd is spinning in a loop rather than waiting, and replaces it after 2 s.' },
   scribble: { title: 'Memory corruption, exploited network process', lead: 'Z-0258-2020',
     what: 'A fault model for an exploit: 1,000 random 8-byte writes into everything gatewayd may write. Whatever breaks stays in gatewayd, which cannot write the ECG, the detectors or the alarm engine.' },
   loop: { title: 'Crash loop from saved state', lead: 'Z-1783-2014',
@@ -784,7 +787,7 @@ function onRecall(r) {
   h += '<table><tr><th>Bed</th><th>Beats, ' + sec + ' s before</th><th>Beats, ' + sec + ' s during</th><th>Detector restarts</th><th>Crash-loop breaker</th></tr>' +
     beds.map(([b, v]) => '<tr><td>' + b + '</td><td>' + (pre[b] ? pre[b].beats : '-') + '</td><td>' + v.beats + '</td><td>' + v.qrsd_restarts + '</td><td>' + (v.breaker_trips ? 'tripped' : '-') + '</td></tr>').join('') + '</table>';
   const m = NUM && NUM.recalls && NUM.recalls.classes[r.cls];
-  if (beds.some(([, v]) => v.skipped)) h += '<p>Samples never examined (the detector started fresh after its checkpoint was refused): ' + beds.filter(([, v]) => v.skipped).map(([b, v]) => 'bed ' + b + ' ' + v.skipped.toLocaleString('en-US') + ' (' + f1(v.skipped / FS) + ' s)').join(', ') + '.</p>';
+  if (beds.some(([, v]) => v.skipped)) h += '<p>Samples never examined (the detector started fresh after its checkpoint was refused): ' + beds.filter(([, v]) => v.skipped).map(([b, v]) => 'bed ' + b + ': ' + v.skipped.toLocaleString('en-US') + ' samples (' + f1(v.skipped / FS) + ' s)').join(', ') + '.</p>';
   h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · longest pause in data reaching this page: <b>' + f1(x.display_gap_s) + ' s</b>' +
     (m ? ' (measured with KVM: this build ' + f1(m.micro.display_gap_s) + ' s, one process ' + f1(m.mono.display_gap_s) + ' s; in this build the beds inside QNX are monitored throughout)' : '') + '</p>';
   if (x.dropped_msgs) h += '<p class="bad">' + x.dropped_msgs + ' messages from the corrupted gatewayd failed the page server\'s checks and were dropped.</p>';
@@ -794,6 +797,7 @@ function onRecall(r) {
 }
 
 // ---------- evidence (every number comes from numbers.json) ----------
+var scribbleAt = 0;
 fetch('/numbers.json').then((r) => r.json()).then((n) => {
   NUM = n;
   recallCards();

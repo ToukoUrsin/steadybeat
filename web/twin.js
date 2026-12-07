@@ -248,8 +248,9 @@
         c.fillStyle = 'rgba(5,6,7,0.86)'; c.fillRect(G, T, W - G - R, H - T - A);
         const big = small ? 15 : 22, mx = G + (W - G - R) / 2, my = T + (H - T - A) / 2;
         c.textAlign = 'center'; c.font = '700 ' + big + 'px "Inter Tight", system-ui, sans-serif';
+        const watched = !o.restart && [1, 2, 3, 4].every((b) => !side.beds[b].blind.some(([a, z]) => a <= cur && cur <= z));
         c.fillStyle = o.restart ? '#ff6b5e' : '#e9eef2';
-        c.fillText(o.restart ? 'STATION RESTARTING' : 'ALL FOUR BEDS: NO DATA', mx, my - (small ? 6 : 8));
+        c.fillText(o.restart ? 'STATION RESTARTING' : watched ? 'SCREEN FROZEN · BEDS STILL WATCHED' : 'ALL FOUR BEDS: NO DATA', mx, my - (small ? 6 : 8));
         c.font = '500 ' + (small ? 11 : 12) + 'px "Inter Tight", system-ui, sans-serif'; c.fillStyle = C.dim;
         c.fillText((cur - o[0]).toFixed(1) + ' s' + (side.live ? '' : ' of ' + (o[1] - o[0]).toFixed(1) + ' s'), mx, my + (small ? 10 : 14));
       } else {

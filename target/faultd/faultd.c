@@ -68,6 +68,7 @@ static const char *state_name(int s) {
     }
 }
 static char g_states[96];   /* thread states read by the last runnable() call, for the console */
+static uint64_t g_cpu_ns;   /* CPU time of all its threads, read by the last runnable() call */
 static int runnable(pid_t pid) {
     char path[32];
     snprintf(path, sizeof path, "/proc/%d/as", pid);
@@ -75,6 +76,7 @@ static int runnable(pid_t pid) {
     if (fd < 0) return -1;
     int any = 0, seen = 0;
     g_states[0] = 0;
+    g_cpu_ns = 0;
     for (int tid = 1;; tid++) {
         procfs_status s;
         memset(&s, 0, sizeof s);
@@ -82,6 +84,7 @@ static int runnable(pid_t pid) {
         if (devctl(fd, DCMD_PROC_TIDSTATUS, &s, sizeof s, NULL) != EOK || s.tid < tid) break;
         tid = s.tid;   /* the kernel returns the next existing thread */
         seen = 1;
+        g_cpu_ns += s.sutime;
         size_t l = strlen(g_states);
         if (l < sizeof g_states - 24) snprintf(g_states + l, sizeof g_states - l, "%sthread %d %s", l ? ", " : "", tid, state_name(s.state));
         /* runnable, or waiting for another process to answer (a restarting driver) */
@@ -142,24 +145,36 @@ static int crash(const sb_crash_t *m, int *pid_out) {
 /* faultd's own watchdog, for the two servers everything else waits on and for the network
    process. alarmd watches the detectors; faultd watches alarmd, ecgd and gatewayd through
    their once-a-second hello. Same rule as for a detector: silent and not runnable is hung;
-   runnable (a busy loop looks the same as a busy CPU) is spared for up to 10 s. Except
-   gatewayd: it holds no patient state, so killing it when it was only starved costs one
-   reconnect, while sparing a spinning one leaves every display blank for 10 s. */
-#define SERVER_SILENT_NS 3000000000ull
+   runnable is spared for up to 10 s, unless the kernel's count of its CPU time shows it used
+   more than a quarter of the silent time: then it is spinning in a loop, not waiting for the
+   CPU or for another process, and it is killed after 2 s of silence. */
+#define SERVER_SILENT_NS 3000000000ull   /* silent and not runnable: stuck */
+#define SPIN_SILENT_NS   2000000000ull   /* silent and spinning (CPU time shows it) */
 static void watch_servers(void) {
     static const char *watched[] = {"alarmd", "ecgd", "gatewayd"};
-    static pid_t handled[3];
+    static pid_t handled[3], marked[3];
+    static uint64_t mark_ns[3], mark_cpu[3];
     uint64_t now = sb_now_ns();
     for (int i = 0; i < 3; i++) {
         sb_comp_t *c = find(watched[i], 0, 0);
         if (!c || c->pid <= 0 || c->pid == handled[i]) continue;
         uint64_t silent = now - c->last_seen_ns;
-        if (silent < SERVER_SILENT_NS) continue;
+        if (silent < 1000000000ull) { marked[i] = 0; continue; }
+        if (marked[i] != c->pid) {                       /* silence began: note its CPU time */
+            if (runnable(c->pid) < 0) continue;
+            marked[i] = c->pid; mark_ns[i] = now; mark_cpu[i] = g_cpu_ns;
+            continue;
+        }
+        if (silent < SPIN_SILENT_NS) continue;
         if (kill(c->pid, 0) < 0) continue;              /* already dead: SLM is restarting it */
         int run = runnable(c->pid);
-        if (run == 1 && i != 2 && silent < 10000000000ull) continue;
-        printf("faultd: watchdog %s pid %d silent %d ms, kernel: %s\n", watched[i], c->pid,
-               (int)(silent / 1000000ull), run >= 0 ? g_states : "unknown");
+        uint64_t used = run >= 0 && g_cpu_ns > mark_cpu[i] ? g_cpu_ns - mark_cpu[i] : 0, span = now - mark_ns[i];
+        int spinning = run == 1 && span > 0 && used * 4 > span;
+        if (!spinning && silent < SERVER_SILENT_NS) continue;
+        if (run == 1 && !spinning && silent < 10000000000ull) continue;
+        printf("faultd: watchdog %s pid %d silent %d ms, kernel: %s, CPU %d of the last %d ms%s\n", watched[i], c->pid,
+               (int)(silent / 1000000ull), run >= 0 ? g_states : "unknown", (int)(used / 1000000ull), (int)(span / 1000000ull),
+               spinning ? ": spinning" : run == 1 ? ": silent 10 s" : ": stuck");
         fflush(stdout);
         handled[i] = c->pid;
         sb_rt(SB_RT_WD_KILL, i, c->pid, (int64_t)(silent / 1000000ull));
