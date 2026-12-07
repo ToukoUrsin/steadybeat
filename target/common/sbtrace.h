@@ -33,6 +33,7 @@ enum {
     SB_RT_WD_KILL,       /* faultd's watchdog killed a server: bed = 0 alarmd, 1 ecgd, 2 gatewayd; a = pid */
     SB_RT_AL_TICK,       /* alarmd 200 ms rule/watchdog timer handled: a = nominal expiry, b = expiry number */
     SB_RT_MARK,          /* trial runner's marker through gatewayd: a = 1 fault phase start, 2 fault phase end, 3 injection */
+    SB_RT_GW_WORKER,     /* gatewayd started a find worker thread (the thread storm): a = find workers now running */
 };
 enum { SB_RT_C_ECGD = 1, SB_RT_C_QRSD, SB_RT_C_ALARMD, SB_RT_C_BEATNET, SB_RT_C_FAULTD, SB_RT_C_GATEWAYD };
 

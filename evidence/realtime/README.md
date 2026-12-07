@@ -20,6 +20,9 @@ priorities Steadybeat sets?
 > release-to-alarm-rules p99 1.6 ms vs 16.3 ms (11321 and 11330 cycles, 16 runs per build, 0 missed
 > 200 ms deadlines in either).
 
+Under a heavier load, 32 threads of gatewayd spinning at once, the flat build misses the 200 ms deadline
+and the prio build does not: see [Thread storm](#thread-storm-many-threads-of-gatewayd-spinning-at-once).
+
 Fault phase (60 s per run, every event in it pooled), in ms. "med run p99" is the median over runs
 of each run's own p99; it is less affected by host noise than the pooled p99 (see Caveats).
 
@@ -75,14 +78,98 @@ qrsd_cycle p99 is 0.29 ms (prio) vs 5.93 ms (flat), cycle_response p99 6.0 vs 6.
   before gatewayd's slice) and at about 8, 12 and 16 ms (whole 4 ms slices, mostly two or three), and the newest sample reaches the alarm rules 3.5x later (p50 5.4 vs 1.5 ms).
 - Unfavourable to us: even flat, the worst cycle response is 31 ms against a 200 ms deadline, so on
   this load (one spinner, a single CPU) round-robin alone already keeps every deadline. The priorities
-  buy a 10-100x smaller timing spread, not the difference between meeting and missing deadlines. A
-  heavier load (several runaway processes, or a spin at a higher priority) was not tested.
+  buy a 10-100x smaller timing spread, not the difference between meeting and missing deadlines. The
+  thread storm below is the heavier load: from 4 spinning threads on, the flat build misses deadlines.
 - The flood barely matters to the pipeline in either build: gatewayd is faulty for only about 35 ms
   per injection.
 - beat_to_rules (about 0.94 s p50, 1.55 s p99, both builds) is algorithmic: a beat is classified
   once the next beat and 450 ms after its R peak are known, plus the 200 ms detector cycle. No
   priority changes it. detect_to_rules (qrsd emitting the beat to alarmd running the beat rules) is
   0.02 ms p50 in every case.
+
+## Thread storm: many threads of gatewayd spinning at once
+
+The judge's question after the freeze result: is there a load where only the priorities keep the 200 ms
+deadline? The freeze is one spinning thread. Here gatewayd has a fourth planted defect
+(target/gatewayd/gatewayd.c, "thread storm"): a `find` request (which bed plays record 203?) runs on a
+thread of its own, one thread per request, up to 64 at once, at gatewayd's own priority, with no bound
+on its CPU time. Each worker reads its request with the same JSON reader as everything else, so a
+request written with a `\u` escape (`"2\u00303"`) hits the freeze defect: a burst of N such requests is
+N threads spinning at 100% CPU. gatewayd's main loop gets the CPU only in turn with them and then waits
+for them, so gatewayd goes silent and faultd's watchdog kills it, as in the freeze.
+
+**Thread count: 32.** 32 requests are 1.3 KB, one TCP segment, so gatewayd reads the burst at once and
+starts exactly 32 threads (its own trace counts them: 32 in 260 of 273 prio injections, 25-31 in the
+rest, 32 in all 80 flat ones). A larger flood does not start many more: in the pilot with 64 requests
+per burst gatewayd started 26-42 threads before its own workers starved its reader and the watchdog
+killed it. The stacks are 32 KB, so 32 workers use 1 MB of gatewayd's 16 MB memory headroom.
+
+**Result (16 runs per build, campaign c4, 60 s fault phase each):**
+
+> While 32 threads of gatewayd spin, with Steadybeat's priorities 0 of 11139 detector updates missed the
+> 200 ms deadline (release to alarm rules p99 1.1 ms, max 2.1 ms). With every process at gatewayd's
+> priority 1074 of 2560 updates missed it (p99 10.9 s), ecgd handled 1503 of its 500 ms acquisition ticks
+> after the next was due, and alarmd raised DETECTOR DOWN 282 times.
+
+| fault | build | runs | metric | n | p50 | p99 | max | med run p99 |
+|---|---|---|---|---|---|---|---|---|
+| storm32 | prio | 16 | qrsd_cycle | 11139 | 0.03 | 0.14 | 0.45 | 0.13 |
+| storm32 | flat | 16 | qrsd_cycle | 2560 | 1.47 | 10240 | 10795 | 9869 |
+| storm32 | prio | 16 | cycle_response | 11139 | 0.47 | 1.07 | 2.15 | 0.88 |
+| storm32 | flat | 16 | cycle_response | 2335 | 33.1 | 10906 | 11418 | 10862 |
+| storm32 | prio | 16 | sample_to_rules | 11139 | 1.64 | 2.88 | 3.46 | 2.79 |
+| storm32 | flat | 16 | sample_to_rules | 2336 | 4.69 | 10197 | 10796 | 10089 |
+| storm32 | prio | 16 | ecgd_tick_late | 1973 | 0.46 | 0.95 | 1.11 | 0.67 |
+| storm32 | flat | 16 | ecgd_tick_late | 2063 | 3457 | 9874 | 10124 | 9862 |
+| storm32 | prio | 16 | qrsd_wake_jitter | 19705 | 0.02 | 0.22 | 1.59 | 0.18 |
+| storm32 | flat | 16 | qrsd_wake_jitter | 10295 | 2599 | 10445 | 11398 | 10211 |
+| storm32 | prio | 16 | detect_to_rules | 5721 | 0.01 | 0.03 | 0.09 | 0.03 |
+| storm32 | flat | 16 | detect_to_rules | 5958 | 0.99 | 5011 | 10446 | 4633 |
+| storm32 | prio | 16 | beat_to_rules | 5721 | 941 | 1542 | 1647 | 1534 |
+| storm32 | flat | 16 | beat_to_rules | 5958 | 5069 | 11758 | 12577 | 11846 |
+
+All in ms, fault phase. What else happened in the fault phases (prio / flat):
+
+- deadline misses: detector updates 0 / 1074 (every flat run: 43-112); ecgd ticks 0 / 1503 (every flat run: 92-96)
+- injections 273 / 80; gatewayd faulty 656 s / 934 s of 986 s / 1029 s (faultd, which ends the fault, runs
+  at gatewayd's priority in both builds; with the flat build it waits behind the pipeline as well, so
+  each storm lasts about 12 s instead of 2.4 s)
+- alarmd's DETECTOR DOWN (a detector silent for 1.5 s): 0 / 282; time with no alarm evaluation (update gaps
+  over 500 ms, alarmd's own count, 4 beds): 0 / 3540 bed-seconds of 4117; detectors restarted by the
+  watchdog: 0 / 190; alarmd killed by faultd's watchdog: 0 / 7
+- arrhythmia alarms raised in the fault phases (16 V-TACH and 16 TACHY in each build), trigger sample to
+  alarm: 0.58-0.94 s / 0.69-10.8 s (median 2.1 s; 4 over the 10 s alarm limit alarmd counts as on time)
+- missed beats: 0 / 0 of 6720 (the R peaks every no-fault control run of campaigns c1 and c2 emitted, over
+  the signal all runs cover, `missed_beats`): detectors that are late or restarted resume from their
+  checkpoint and catch up, so beats reach the alarm rules late (beat_to_rules above), not never
+- only the hit windows (each injection until the new gatewayd serves): qrsd_cycle p99 0.08 ms (prio) vs
+  10.4 s (flat), cycle_response p99 1.0 ms vs 11.1 s
+
+**Where misses start (sweep, 2 runs per build per count, same images):** flat build, release to alarm rules:
+
+| threads | flat p99 | flat max | flat misses | prio p99 | prio misses |
+|---|---|---|---|---|---|
+| 1 | 15 ms | 19 ms | 0 | 1.3 ms | 0 |
+| 2 | 32 ms | 39 ms | 0 | 1.2 ms | 0 |
+| 4 | 125 ms | 206 ms | 2 | 0.9 ms | 0 |
+| 8 | 928 ms | 1.1 s | 251 | 1.0 ms | 0 |
+| 16 | 3.5 s | 3.7 s | 406 (+100 ecgd ticks) | 1.1 ms | 0 |
+| 32 (pilot, 4 runs) | 11.0 s | 11.4 s | 286 (+372 ecgd ticks) | 1.1 ms | 0 |
+
+One spinning thread (the freeze above, or storm1: 15 ms p99) costs the flat build 15-20 ms; each
+waiting point of a detector cycle (reading /dev/ecg, beatnet per beat, alarmd) waits behind every
+spinning thread's 4 ms round-robin slice, so the delay grows with the thread count. The first misses came
+at 4 threads (2 updates, in one of the two runs); from 8 on, the flat build missed deadlines in every
+run (125-214 per run). The prio build stayed at about
+1 ms at every count: all its pipeline processes run above gatewayd's priority 10.
+
+What does not favour us: faultd (the watchdog that ends the storm) runs at gatewayd's priority in both
+builds, so with the priorities the storm still lasts 2.4 s per injection; nothing in the pipeline
+depends on that, but a faultd above gatewayd would end it sooner. The prio maxima (2.1 ms release to
+rules, 1.6 ms wake jitter) are of the size of the no-fault controls' maxima on the same images (two
+control runs per build in the pilot: 2.5 ms / 1.1 ms prio, 7.8 ms / 6.1 ms flat), which we put down to
+the shared host (see Caveats). The thread count is ours to choose; we did not pick
+the count from the results (the sweep shows the whole curve).
 
 ## Method
 
@@ -105,8 +192,8 @@ every trace call compiles to nothing and `sb_sched` is the same pthread_setsched
 target/common/sbtrace.h) with CLOCK_MONOTONIC from its own code: ecgd's 500 ms acquisition tick
 (handler start and nominal expiry), each qrsd's 200 ms cycle (the absolute time it slept until, wake-up,
 update delivered to alarmd), every beat (R-peak sample index, emit time), alarmd's 200 ms tick, update
-received and rules done, beat rules run, faultd's watchdog kills, gatewayd starts, and the runner's
-phase marks. gatewayd dumps the ring on the `{"cmd":"rt"}` request at the end of a run. No run
+received and rules done, beat rules run, faultd's watchdog kills, gatewayd starts, gatewayd's find
+worker threads (thread storm), and the runner's phase marks. gatewayd dumps the ring on the `{"cmd":"rt"}` request at the end of a run. No run
 overflowed the ring (largest: 6999 records). Nothing is timed from the host.
 
 **Runs.** tools/rt_one.sh boots a fresh image under QEMU/KVM with one virtual CPU (-smp 1; every
@@ -119,6 +206,9 @@ that gatewayd is gone and a new one serves, wait 1 s, inject again.
   without a heartbeat (its CPU-time count shows it spinning) and SLM restarts it.
 - **flood**: 400 malformed requests in one write; gatewayd's planted leak runs it into its memory
   limit, it crashes and SLM restarts it.
+- **storm** (reported as storm32, after the thread count): 32 `find` requests with a `\u` escape in one
+  write (rt_trial.py --threads 32); gatewayd's thread-per-request defect starts 32 threads that spin
+  until faultd's watchdog kills gatewayd (above).
 - **control**: nothing injected, same 60 s.
 - **control-busy**: as control, plus a busy loop at priority 1 (below every Steadybeat process in both
   builds) started from the serial shell, so the virtual CPU never idles. A check on the controls
@@ -127,12 +217,25 @@ that gatewayd is gone and a new one serves, wait 1 s, inject again.
 Same seeds (flood request contents) and the same ECG records on both builds. Each prio run was started
 side by side with the flat run of the same class and seed, at most 4 QEMU at once, on a shared
 12-core Linux host (oldomarchy). Three campaigns: c1 freeze/flood seeds 1-8 and control 1-5, c2 seeds
-9-16 and control 6-10, c3 control-busy 1-5. 94 runs, all completed.
+9-16 and control 6-10, c3 control-busy 1-5. 94 runs, all completed. A fourth, c4: storm, runs 1-16 per
+build (the storm has no random content; the seed only numbers the run), 32 runs, all completed. Before
+it, a pilot on the same images (storm with 64 and 32 requests, 4 runs per build each, 2 controls per
+build) and the thread-count sweep (1, 2, 4, 8, 16 threads, 2 runs per build each); these are not in
+`runs/`. c4 and the pilot ran at a host load of about 1.5-3.
+
+c4's images were built later than c1-c3's: from the same tree plus the thread storm (gatewayd's find
+command, one trace kind) and faultd's later watchdog rule (commit 23f20ca: it counts a server's CPU time
+for a full second before calling it spinning). Nothing else in the target differs.
 
 ## Metrics (all from the target's trace; summary.json is in µs, numbers.json in ms)
 
 - `ecgd_tick_late`, `alarmd_tick_late`, `qrsd_wake_late`: handler start or wake-up minus the nominal expiry
   (ecgd: armed time + k x 500 ms; alarmd: + k x 200 ms; qrsd: the absolute time it slept until).
+  ecgd and alarmd stamp each tick with the nearest expiry, which is wrong once a tick is more than half
+  a period late (only in the flat storm runs); rt_summary.py counts the expiries instead (each handler
+  run serves the one after the previous run's: the flat storm runs handled as many ecgd ticks as
+  expiries passed, and lateness was back at about 1 ms after the fault). For every run of c1-c3 both
+  give the same numbers.
 - `*_jitter`: the same lateness minus its smallest value in that run, per timer (per bed for qrsd),
   the minimum taken over the measured part of the run (10 s before the fault phase to its end).
   QNX expires timers on its 1 ms clock tick, so every timer has a constant 0-1 ms offset set by when
@@ -148,6 +251,12 @@ side by side with the flat run of the same class and seed, at most 4 QEMU at onc
   emitting it to alarmd running the beat rules on it. `beat_to_rules`: the two together.
 - Deadline misses: `qrsd_cycle`, updates that reached alarmd after the next cycle was due;
   `ecgd_tick`, ticks handled more than 500 ms late.
+- From the snapshots the runner receives (alarmd's own counters, not timing): alarms raised in the fault
+  phase by type and, for arrhythmia alarms, alarmd's trigger-sample-to-alarm latency; the change over the
+  fault phase of beat id gaps and duplicates, unclassified beats, blind time (update gaps over 500 ms)
+  and detector starts.
+- Missed beats: R peaks that every no-fault control run emitted and the run did not (within 2 samples),
+  over the signal all runs cover. Every boot replays the same records from their start.
 
 ## summary.json fields
 
@@ -159,7 +268,11 @@ side by side with the flat run of the same class and seed, at most 4 QEMU at onc
   max, mean} over all events of all runs (nearest-rank percentiles). Fault rows also have:
   `run_max` and `run_p99` (per run, in the order of `runs`), `median_run_p99` (the middle value; the
   upper one of the two for an even count), `deadline_misses` {qrsd_cycle, ecgd_tick}, `injections`,
-  `hit_s` (total faulty seconds), `fault_s`, `watchdog_kills` (faultd kills in the fault phase).
+  `hit_s` (total faulty seconds), `fault_s`, `watchdog_kills` (faultd kills in the fault phase),
+  `watchdog_kills_by` (per server), `deadline_misses_fault` (fault phase only), `missed_beats` {ref,
+  missing, extra}, `workers` (storm: find threads running per injection, count of injections),
+  `alarms_on` (alarms raised by type), `alarm_latency_ms`, `snap_delta` (alarmd's counters, summed).
+  `headline_storm32`: the storm's headline.
 - `runs`[]: per run `run` (directory name), `build`, `cls`, `seed`, `injections`, `fault_s`, `hit_s`,
   `procs`, `watchdog_kills`, `gatewayd_starts_in_fault`, `deadline_misses`, `records` (trace
   records), `ring_overrun` (false in all), `metrics`[metric] {fault, hit} distributions.
@@ -185,7 +298,7 @@ clock), `serial.log.gz` (the QNX console).
   millisecond jitter was most likely host-side noise during that campaign; idle wake-ups do not explain
   it either way.
 - Timer lateness includes a constant 0-1 ms set by QNX's 1 ms tick; the jitter metrics subtract it.
-- Even the flat build met every deadline (above).
+- Under the freeze and the flood even the flat build met every deadline (above).
 - Flood windows are short (about 1.7 s of hit time per run), so its hit-phase n is small.
 - The measurement build differs from the shipped one: the trace ring (2 MB shared) shows up in
   gatewayd's probe as "writable 2708 KB (shared 2052 KB)"; gatewayd maps it before it sets its memory
@@ -195,7 +308,8 @@ clock), `serial.log.gz` (the QNX console).
 
 ## Product changes
 
-None to behaviour. The dominant pipeline latency is the detector's algorithmic look-ahead (about
+None to behaviour, except one more planted defect: the thread storm's `find` request in gatewayd,
+which is in the shipped build like the recall replay's defects. The dominant pipeline latency is the detector's algorithmic look-ahead (about
 0.9-1.5 s, beat_to_rules), and with the priorities the scheduling part (sample_to_rules, 1.5 ms p50,
 3.0 ms p99) does not change under either fault, so nothing here justified changing the monitor.
 The code changes are measurement-only and compile away in the normal build:
@@ -218,6 +332,11 @@ Runs (on a KVM host with tools/ and image/run-qemu.sh of this repo and the two i
     tools/rt_campaign.sh img/rt-prio img/rt-flat out/c1 8 5 4
     tools/rt_campaign.sh img/rt-prio img/rt-flat out/c2 "9 16" "6 10" 4
     FAULTS=" " CONTROLS=control-busy tools/rt_campaign.sh img/rt-prio img/rt-flat out/c3 0 5 4
+    FAULTS=storm RT_OPTS="--threads 32" tools/rt_campaign.sh img/rt-storm-prio img/rt-storm-flat out/c4 16 0 4
+
+(img/rt-storm-prio and img/rt-storm-flat: the same two builds from the tree with the thread storm.)
+The thread-count sweep, one count per directory: `FAULTS=storm RT_OPTS="--threads N" tools/rt_campaign.sh
+img/rt-storm-prio img/rt-storm-flat out/sweepN 2 0 4`.
 
 Collect and summarise (trial.json is gzipped here only to keep this directory small):
 

@@ -29,12 +29,17 @@
  *   - scribble (fault model, not a bug in the parser): {"cmd":"scribble","n":N,"seed":S}
  *     does N random 8-byte writes into the memory this process can write, the way a
  *     memory-corruption exploit would
+ * and one more for the real-time evidence (evidence/realtime):
+ *   - thread storm: {"cmd":"find"} runs on a thread per request (up to 64 at once) with no
+ *     bound on its CPU time, so a burst of find requests that hit the freeze defect is that
+ *     many threads (up to 64) spinning at gatewayd's priority at once
  */
 #include <errno.h>
 #include <fcntl.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <poll.h>
+#include <pthread.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -321,6 +326,66 @@ static int jint(const char *line, const char *key, int def) {
     return p ? atoi(p) : def;
 }
 
+/* PLANTED DEFECT (real-time evidence, "thread storm"): {"cmd":"find","name":"203","id":N} asks
+   which bed is playing a record. It opens and asks every ECG device, so it runs on a thread of its
+   own: one thread per request, up to GW_WORKERS at once, each at gatewayd's own priority, and the
+   main loop collects the answers in request order once no more requests are waiting on the socket.
+   Nothing bounds a worker's CPU time. The worker reads its request with the same JSON reader as
+   everything else, so a burst of find requests with a \u escape (the freeze defect above) is up to
+   GW_WORKERS threads, each spinning at 100% CPU forever. The main loop, at the same priority, gets
+   the CPU only in turn with them and then waits for them: gatewayd goes silent and faultd's
+   watchdog kills it once its CPU time shows it spinning.
+   Small stacks: 64 workers' stacks are 2 MB of gatewayd's 16 MB of memory headroom. */
+#define GW_WORKERS      64
+#define GW_WORKER_STACK (32 * 1024)
+typedef struct { pthread_t th; char req[160]; char ans[128]; } gw_job_t;
+static gw_job_t g_job[GW_WORKERS];
+static int g_njobs;
+
+static void *find_worker(void *arg) {
+    gw_job_t *j = arg;
+    char name[17] = "";
+    jstr(j->req, "name", name, sizeof name);
+    int bed = 0;
+    for (int b = 0; b < SB_NBEDS && !bed && name[0]; b++) {
+        char path[32];
+        snprintf(path, sizeof path, "/dev/ecg/%d", b + 1);
+        int fd = open(path, O_RDONLY);
+        if (fd < 0) continue;
+        sb_ecg_info_t info;
+        if (devctl(fd, SB_DCMD_INFO, &info, sizeof info, NULL) == EOK && strncmp(info.record, name, 16) == 0) bed = b + 1;
+        close(fd);
+    }
+    snprintf(j->ans, sizeof j->ans, "{\"t\":\"found\",\"id\":%d,\"name\":\"%s\",\"bed\":%d}\n", jint(j->req, "id", 0), name, bed);
+    return NULL;
+}
+
+static int find_start(const char *line) {
+    if (g_njobs >= GW_WORKERS) return EBUSY;
+    gw_job_t *j = &g_job[g_njobs];
+    size_t n = strnlen(line, sizeof j->req - 1);   /* a find request is short: the rest is not needed */
+    memcpy(j->req, line, n);
+    j->req[n] = 0;
+    j->ans[0] = 0;
+    pthread_attr_t at;
+    pthread_attr_init(&at);
+    pthread_attr_setstacksize(&at, GW_WORKER_STACK);
+    int rc = pthread_create(&j->th, &at, find_worker, j);
+    pthread_attr_destroy(&at);
+    if (rc == EOK) sb_rt(SB_RT_GW_WORKER, 0, ++g_njobs, 0);
+    return rc;
+}
+
+/* wait for every find worker and send their answers, in request order */
+static void find_collect(void) {
+    if (!g_njobs) return;
+    for (int i = 0; i < g_njobs; i++) {
+        pthread_join(g_job[i].th, NULL);
+        outf("%s", g_job[i].ans);
+    }
+    g_njobs = 0;
+}
+
 #ifdef SB_RT_TRACE
 /* measurement builds: send the real-time trace ring (target/common/sbtrace.h) to the client */
 static void rt_dump(long long from) {
@@ -431,6 +496,8 @@ static void command(const char *line) {
             sb_crash_reply_t rep;
             rc = sb_send(SB_NAME_FAULT, &g_fault, &m, sizeof m, &rep, sizeof rep) >= 0 ? (rep.ok ? EOK : -rep.pid) : errno;
         }
+    } else if (strcmp(cmd, "find") == 0) {
+        if ((rc = find_start(line)) == EOK) return;   /* answered by find_collect */
     } else if (strcmp(cmd, "scribble") == 0) {
         int n = jint(line, "n", 64);
         int seed = jint(line, "seed", 1);
@@ -544,6 +611,11 @@ int main(void) {
                 }
                 if (inn >= (int)sizeof in - 1) inn = 0;
             }
+        }
+        /* find workers running: answer once no more requests arrive (20 ms), so a burst is one batch */
+        if (g_njobs) {
+            struct pollfd q = {.fd = g_client, .events = POLLIN};
+            if (g_client < 0 || poll(&q, 1, 20) <= 0) find_collect();
         }
         /* PLANTED DEFECT (recall replay, "restarts after 49 days"): the uptime clock is 32 bits
            of milliseconds and wraps after 49.7 days; this assert does not allow for that */

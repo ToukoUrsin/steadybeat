@@ -4,7 +4,7 @@ One real-time trial against a freshly booted measurement build (RT_TRACE=1 image
 with or without FLAT_PRIO=1). Writes OUT/trial.json (what the runner did, host clock) and
 OUT/rt.json.gz (every record of the target's trace ring, QNX CLOCK_MONOTONIC ns).
 
-  rt_trial.py --port P --cls freeze --seed 3 --out DIR [--pre 15 --fault 60 --post 8 --gap 1]
+  rt_trial.py --port P --cls freeze --seed 3 --out DIR [--pre 15 --fault 60 --post 8 --gap 1] [--threads 64]
 
 Phases, all marked in the target's own trace through gatewayd ({"cmd":"rtmark"}):
   pre    --pre s of normal monitoring with a client connected (the page's normal load)
@@ -15,6 +15,9 @@ Fault classes (the planted defects of the recall replay, tools/recall_trial.py):
   freeze   one request with a \\u escape: gatewayd's request parser loops forever (it spins
            at 100% CPU until faultd's watchdog sees it spinning and kills it after 2 s without a heartbeat)
   flood    400 malformed requests: gatewayd's planted leak runs it into its memory limit and it crashes
+  storm    --threads (default 32) find requests with a \\u escape in one write: gatewayd runs each on
+           a thread of its own (the "thread storm" planted defect), so that many threads spin at
+           100% CPU at gatewayd's priority at once, until faultd's watchdog kills gatewayd
   control  nothing is injected
   control-busy  nothing is injected; tools/rt_one.sh started a busy loop at priority 1 (below
            every Steadybeat process in both builds) so the virtual CPU never idles: a check on
@@ -24,12 +27,13 @@ import argparse, gzip, json, os, random, socket, time
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, default=7070)
-ap.add_argument("--cls", required=True, choices=["control", "control-busy", "freeze", "flood"])
+ap.add_argument("--cls", required=True, choices=["control", "control-busy", "freeze", "flood", "storm"])
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--pre", type=float, default=15)
 ap.add_argument("--fault", type=float, default=60)
 ap.add_argument("--post", type=float, default=8)
 ap.add_argument("--gap", type=float, default=1.0)
+ap.add_argument("--threads", type=int, default=32, help="storm: find requests per injection (gatewayd starts at most 64)")
 ap.add_argument("--build", default="")
 ap.add_argument("--out", required=True)
 a = ap.parse_args()
@@ -46,6 +50,10 @@ s, buf, last_data, healthy = None, b"", 0.0, False
 drops = 0
 rt, rt_end = [], None
 connects = 0
+alarms = {}              # (bed, alarm id) -> [host s, type, on, latency ms], from the snapshots gatewayd forwards
+counters = {}            # mark -> per bed snapshot counters at that moment
+last_snap = {}
+SNAP_KEYS = ("beats_total", "gaps", "dups", "unclassified", "blind_ms", "max_gap_ms", "qrsd_starts", "raised", "on_time", "max_latency_ms")
 
 def connect():
     global s, buf, last_data, healthy, connects
@@ -112,6 +120,15 @@ def pump(dur):
             line, buf = buf.split(b"\n", 1)
             if line.startswith(b'{"t":"r",'):
                 rt.append(json.loads(line)["v"])
+            elif line.startswith(b'{"t":"snap"'):
+                try:
+                    m = json.loads(line)
+                except ValueError:
+                    continue
+                if m.get("ok"):
+                    last_snap[m["b"]] = {k: m.get(k) for k in SNAP_KEYS}
+                    for e in m.get("events", []):
+                        alarms.setdefault((m["b"], e["id"]), [round(time.time() - t0, 3), e["type"], e["on"], e.get("latency_ms", -1)])
             elif line.startswith(b'{"t":"hello"'):
                 if not healthy:
                     note("serving")
@@ -132,6 +149,7 @@ def wait_healthy(limit):
 def mark(v):
     wait_healthy(30)
     send({"cmd": "rtmark", "v": v, "id": v})
+    counters[v] = {b: dict(c) for b, c in last_snap.items()}
     note(f"mark {v}")
 
 def inject():
@@ -140,6 +158,10 @@ def inject():
     if a.cls == "flood":
         lines = [json.dumps({"cmd": f"x{rng.randrange(1 << 30):08x}", "pad": "A" * 64}) for _ in range(FLOOD_N)]
         return send("\n".join(lines))
+    if a.cls == "storm":
+        # "203" with one character escaped, as a JSON encoder may write it; 32 requests are 1.4 KB,
+        # one TCP segment, so gatewayd reads the whole burst at once and starts one thread for each
+        return send("\n".join('{"cmd":"find","name":"2\\u00303","id":%d}' % k for k in range(a.threads)))
     return True
 
 while not connect():
@@ -184,7 +206,9 @@ for attempt in range(5):
 os.makedirs(a.out, exist_ok=True)
 with gzip.open(os.path.join(a.out, "rt.json.gz"), "wt") as f:
     json.dump({"records": rt, "end": rt_end}, f, separators=(",", ":"))
-res = {"build": a.build, "cls": a.cls, "seed": a.seed, "pre": a.pre, "fault": a.fault, "post": a.post, "gap": a.gap,
-       "injections": injections, "connects": connects, "records": len(rt), "ring": rt_end, "log": log}
+res = {"build": a.build, "cls": a.cls, "seed": a.seed, "threads": a.threads if a.cls == "storm" else 0, "pre": a.pre, "fault": a.fault, "post": a.post, "gap": a.gap,
+       "injections": injections, "connects": connects, "records": len(rt), "ring": rt_end, "log": log,
+       "alarms": [[b, i] + v for (b, i), v in sorted(alarms.items(), key=lambda x: x[1][0])],
+       "counters": {"start": counters.get(1), "end": counters.get(2)}}
 json.dump(res, open(os.path.join(a.out, "trial.json"), "w"), indent=1)
 print(json.dumps({k: res[k] for k in ("build", "cls", "seed", "injections", "connects", "records")}))
