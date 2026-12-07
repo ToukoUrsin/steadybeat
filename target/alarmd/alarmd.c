@@ -48,7 +48,9 @@
 #define VTACH_HOLD_S 10                    /* V-TACH also clears after 10 s without a fast run of 4 V beats */
 #define BLIND_NS    500000000ull           /* an update gap longer than this (twice the slowest normal update interval) is time with no alarm evaluation */
 #define LOOP_NS     30000000000ull         /* crash-loop breaker: 3 resumes within 30 s ... */
-#define LOOP_SPAN   (5 * SB_FS)            /* ... from checkpoints within 5 s of signal of each other */
+#define LOOP_SPAN   (SB_FS / 4)            /* ... from (nearly) the same checkpoint: a detector that dies before
+                                                saving a newer one. Manual kills a second apart resume from newer
+                                                checkpoints each time and do not trip it. */
 
 typedef struct {
     uint32_t ck_seq;                   /* checkpoint double buffer: slot[ck_seq & 1] is valid */
