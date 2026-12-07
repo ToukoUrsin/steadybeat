@@ -148,6 +148,8 @@ const narrow = window.matchMedia('(max-width: 700px)');
 function toast(text, cls, t) {
   const el = $('#toast');
   if (!el || !narrow.matches || Date.now() - lastTap > 15000 || t < lastTap - 1000) return;
+  if (Date.now() - (el._at || 0) < 2500 && el._at >= lastTap) return;   // let the first message after a tap be read
+  el._at = Date.now();
   el.textContent = text;
   el.className = 'toast show' + (cls ? ' ' + cls : '');
   clearTimeout(el._t);
@@ -310,7 +312,9 @@ function onProbe(m) {
   if (m.fork) { f.textContent = m.fork.result === 'EOK' || m.fork.result === 'OK' ? 'ALLOWED' : 'refused, ' + m.fork.result; f.classList.toggle('bad', f.textContent === 'ALLOWED'); }
   const k = $('#probe-kill'), o = $('#probe-open');
   const okR = (v) => v === 'EOK' || v === 'OK';
-  k.textContent = okR(m.kill.result) ? 'ALLOWED' : 'refused, ' + m.kill.result; k.classList.toggle('bad', okR(m.kill.result));
+  // ESRCH: alarmd was not running at that instant (being restarted), so the probe tested nothing; keep the last real answer
+  if (m.kill.result === 'ESRCH') { if (!/refused|ALLOWED/.test(k.textContent)) k.textContent = 'not tested: alarmd was restarting'; }
+  else { k.textContent = okR(m.kill.result) ? 'ALLOWED' : 'refused, ' + m.kill.result; k.classList.toggle('bad', okR(m.kill.result)); }
   o.textContent = okR(m.open.result) ? 'ALLOWED' : 'refused, ' + m.open.result; o.classList.toggle('bad', okR(m.open.result));
 }
 function onCmd(m) {
@@ -550,20 +554,23 @@ connect();
 // ---------- gateway restarts ----------
 // gatewayd is the page's only way into QNX. While it restarts the beds go on inside QNX;
 // the page has no data until it is back.
-let gwDownAt = 0;
+let gwDownAt = 0, gwStalled = false;
 function onGw(m) {
   if (!m.up) {
     gwDownAt = m.at || Date.now();
-    if (mode === 'live') { $('#chip-text').textContent = 'Network gateway restarting · beds still monitored in QNX'; $('#chip').dataset.state = 'gw'; }
+    if (mode === 'live') { $('#chip-text').textContent = (m.stalled ? 'Reconnecting to the network gateway' : 'Network gateway restarting') + ' · beds still monitored in QNX'; $('#chip').dataset.state = 'gw'; }
     document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn, #hero-btn').forEach((b) => { b.disabled = true; });
-    log('gatewayd is gone, so no new data reaches this page until QNX restarts it. The beds are still monitored inside QNX.', 'bad');
+    gwStalled = !!m.stalled;
+    log(m.stalled ? 'No new data from gatewayd for 3 s (it may be waiting on a hung process, or be frozen itself), so the page reconnects. The beds are still monitored inside QNX.'
+      : 'gatewayd is gone, so no new data reaches this page until QNX restarts it. The beds are still monitored inside QNX.', 'bad');
   } else {
     gwDownAt = 0;
     if (window.Twin) Twin.back('gatewayd:0', Twin.now());
     if (mode === 'live') { $('#chip-text').textContent = 'Live from QNX'; $('#chip').dataset.state = 'live'; }
     setButtons();
     markDown('gatewayd:0', false);
-    log('gatewayd is back after ' + (m.ms / 1000).toFixed(1) + ' s. The beds\' beats and alarms continue from where the page lost them.', 'good');
+    log((gwStalled ? 'Data from gatewayd again after ' : 'gatewayd is back after ') + (m.ms / 1000).toFixed(1) + ' s. The beds\' beats and alarms continue from where the page lost them.', 'good');
+    gwStalled = false;
   }
 }
 

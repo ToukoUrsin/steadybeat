@@ -212,11 +212,12 @@ function handleGw(m) {
 // gatewayd is the only way out of QNX. When it dies (the recall replay crashes it on purpose)
 // the beds go on inside QNX: say so, keep the page live, and pick up where the stream stopped.
 const GW_GRACE_MS = 20000, GW_SILENT_MS = 60000;
-let gwDown = null, gwDownTimer = null, gwLastMsg = 0;
+let gwDown = null, gwDownTimer = null, gwLastMsg = 0, gwDropped = false;
 function gwLost() {
+  const stalled = gwDropped; gwDropped = false;
   if (!st.live || !qemu || gwDown) return;
-  gwDown = { at: Date.now() };
-  broadcast('gw', { up: false, at: gwDown.at });
+  gwDown = { at: Date.now(), stalled };
+  broadcast('gw', { up: false, at: gwDown.at, stalled });   // stalled: we dropped a silent connection; gatewayd may still be running
   gwDownTimer = setTimeout(() => { gwDown = null; setLive(false); }, GW_GRACE_MS);
 }
 function gwBack(s) {
@@ -231,7 +232,7 @@ function gwBack(s) {
   const ms = Date.now() - gwDown.at;
   gwDown = null;
   if (recall && !recall.result) recall.gapMs = Math.max(recall.gapMs, ms);
-  broadcast('gw', { up: true, ms });
+  broadcast('gw', { up: true, ms, stalled: !!(gwDown && gwDown.stalled) });
 }
 // a gatewayd that is alive but sends nothing (memory scribbled into a state nobody planned for).
 // First, like any display client: no data for 3 s, drop the connection and connect again (a fresh
@@ -244,6 +245,7 @@ setInterval(() => {
   if (gw && st.live && qemu && gwLastGood && now - gwLastGood > GW_RECONNECT_MS && now - gwReconnectAt > GW_RECONNECT_MS) {
     gwReconnectAt = now;
     pushConsole('host: no data from gatewayd for ' + ((now - gwLastGood) / 1000).toFixed(1) + ' s, reconnecting');
+    gwDropped = true;
     gw.destroy();
   }
   const last = Math.max(gwLastGood, gwLastMsg && !gwLastGood ? gwLastMsg : 0);

@@ -4,7 +4,7 @@
    --realtime: tools/rt_summary.py output (evidence/realtime/summary.json); adds a "realtime" block
    --recalls: tools/recall_summary.py output and data/recalls.json (tools/fda_recalls.py); also writes
    web/recalls.json next to OUT.json, the FDA records the page quotes"""
-import json, os, sys, datetime
+import json, os, sys, datetime, glob
 ev, out, camps = sys.argv[1], sys.argv[2], sys.argv[3:]
 cfp = rsp = rdp = rtp = None
 while camps[:1] in (["--counterfactual"], ["--recalls"], ["--realtime"]):
@@ -166,5 +166,20 @@ if rtp:
                     f"DETECTOR DOWN was raised {sf['alarms_on'].get('DETECTOR DOWN', 0)} times (prio: {sp['alarms_on'].get('DETECTOR DOWN', 0)}), and the alarm rules went without a detector update for {sf['blind_s']:,.0f} of {4 * sf['fault_s']:,.0f} bed-seconds (prio: {sp['blind_s']:,.0f}). "
                     f"Newest sample to the alarm rules p99: {sp['sample_to_rules']['p99']:.1f} ms vs {sf['sample_to_rules']['p99'] / 1000:.1f} s."
                     + (f" No beat was lost in either build ({lost[0]['ref']:,} each): late detectors resume from their checkpoint." if nolost else "")})
+    # thread-count sweep (evidence/realtime/sweep/threads-N/summary.json, 2 runs per build and count)
+    sw = {}
+    for sp_ in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(rtp)), "sweep", "threads-*", "summary.json"))):
+        nt = int(sp_.split("threads-")[1].split(os.sep)[0])
+        for row in json.load(open(sp_))["table"].values():
+            if row["phase"] == "fault":
+                sw.setdefault(nt, {})[row["build"]] = {"runs": row["runs"], "misses": row.get("deadline_misses_fault", {}).get("qrsd_cycle", 0),
+                                                      "sample_to_rules_p99_ms": round(row["metrics"]["sample_to_rules"]["p99"] / 1000, 1)}
+    if sw:
+        n["realtime"]["sweep"] = {str(k): sw[k] for k in sorted(sw)}
+        first = next((k for k in sorted(sw) if sw[k].get("flat", {}).get("misses", 0) > 0), None)
+        n["realtime"]["sweep_first_flat_miss_threads"] = first
+        n["realtime"]["sweep_prio_misses"] = sum(v.get("prio", {}).get("misses", 0) for v in sw.values())
+        if n["evidence"][3]["html"].startswith("detector updates missed") and first:
+            n["evidence"][3]["html"] += f" In a sweep of 1 to {max(sw)} spinning threads (2 runs each), the flat build first missed a deadline at {first} threads; the build with priorities missed {n['realtime']['sweep_prio_misses']}."
 json.dump(n, open(out, "w"), indent=1)
 print(json.dumps({k: n[k] for k in ("detector", "classifier", "campaign")}, indent=1))

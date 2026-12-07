@@ -95,7 +95,7 @@
   },
   {
    "value": "0 of 11,127",
-   "html": "detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, 16 runs of 60 s), with Steadybeat's priorities. The same build with every process at gatewayd's priority: <strong>1,265 of 2,715</strong> updates missed it (starved detectors ran far fewer cycles), DETECTOR DOWN was raised 257 times (prio: 0), and the alarm rules went without a detector update for 3,544 of 4,122 bed-seconds (prio: 0). Newest sample to the alarm rules p99: 3.0 ms vs 10.1 s. No beat was lost in either build (6,672 each): late detectors resume from their checkpoint."
+   "html": "detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, 16 runs of 60 s), with Steadybeat's priorities. The same build with every process at gatewayd's priority: <strong>1,265 of 2,715</strong> updates missed it (starved detectors ran far fewer cycles), DETECTOR DOWN was raised 257 times (prio: 0), and the alarm rules went without a detector update for 3,544 of 4,122 bed-seconds (prio: 0). Newest sample to the alarm rules p99: 3.0 ms vs 10.1 s. No beat was lost in either build (6,672 each): late detectors resume from their checkpoint. In a sweep of 1 to 16 spinning threads (2 runs each), the flat build first missed a deadline at 4 threads; the build with priorities missed 0."
   },
   {
    "value": "99.77%",
@@ -1569,6 +1569,70 @@
   },
   "headline": "While gatewayd spins in the freeze fault, a detector cycle takes 51 \u00b5s (p50) / 230 \u00b5s (p99) with Steadybeat's priorities and 8.0 ms / 17.0 ms when every process runs at gatewayd's priority; release-to-alarm-rules p99 1.6 ms vs 16.0 ms (11166 and 11209 cycles, 16 runs per build, 0 missed 200 ms deadlines in either).",
   "headline_storm32": "While 32 threads of gatewayd spin at once (thread storm), detector updates reach the alarm rules 1.2 ms (p99) after release with Steadybeat's priorities and 11095.9 ms when every process runs at gatewayd's priority; 0 of 11127 vs 1265 of 2715 updates missed the 200 ms deadline; newest sample to alarm rules p99 3.1 ms vs 10071.4 ms (16 runs per build).",
-  "method_html": "Two measurement builds of the same source, identical except for one flag: <b>prio</b> (the priorities Steadybeat sets) and <b>flat</b> (FLAT_PRIO=1: no process raises its priority, so all run at SCHED_RR 10, gatewayd's). Each trial boots a fresh image in QEMU/KVM (1 vCPU), 15 s of monitoring with a client connected, then 60 s in which the fault is injected again and again, then 8 s. Our own processes timestamp every timer expiry, detector cycle, beat and alarm-rule run with CLOCK_MONOTONIC into a shared-memory ring; nothing is timed from the host. Same seeds and ECG records on both builds, run side by side; no-fault controls for both."
+  "method_html": "Two measurement builds of the same source, identical except for one flag: <b>prio</b> (the priorities Steadybeat sets) and <b>flat</b> (FLAT_PRIO=1: no process raises its priority, so all run at SCHED_RR 10, gatewayd's). Each trial boots a fresh image in QEMU/KVM (1 vCPU), 15 s of monitoring with a client connected, then 60 s in which the fault is injected again and again, then 8 s. Our own processes timestamp every timer expiry, detector cycle, beat and alarm-rule run with CLOCK_MONOTONIC into a shared-memory ring; nothing is timed from the host. Same seeds and ECG records on both builds, run side by side; no-fault controls for both.",
+  "sweep": {
+   "1": {
+    "flat": {
+     "runs": 2,
+     "misses": 0,
+     "sample_to_rules_p99_ms": 13.1
+    },
+    "prio": {
+     "runs": 2,
+     "misses": 0,
+     "sample_to_rules_p99_ms": 2.5
+    }
+   },
+   "2": {
+    "flat": {
+     "runs": 2,
+     "misses": 0,
+     "sample_to_rules_p99_ms": 30.3
+    },
+    "prio": {
+     "runs": 2,
+     "misses": 0,
+     "sample_to_rules_p99_ms": 2.8
+    }
+   },
+   "4": {
+    "flat": {
+     "runs": 2,
+     "misses": 11,
+     "sample_to_rules_p99_ms": 160.8
+    },
+    "prio": {
+     "runs": 2,
+     "misses": 0,
+     "sample_to_rules_p99_ms": 2.4
+    }
+   },
+   "8": {
+    "flat": {
+     "runs": 2,
+     "misses": 219,
+     "sample_to_rules_p99_ms": 485.5
+    },
+    "prio": {
+     "runs": 2,
+     "misses": 0,
+     "sample_to_rules_p99_ms": 1.6
+    }
+   },
+   "16": {
+    "flat": {
+     "runs": 2,
+     "misses": 423,
+     "sample_to_rules_p99_ms": 2770.6
+    },
+    "prio": {
+     "runs": 2,
+     "misses": 0,
+     "sample_to_rules_p99_ms": 2.7
+    }
+   }
+  },
+  "sweep_first_flat_miss_threads": 4,
+  "sweep_prio_misses": 0
  }
 }
