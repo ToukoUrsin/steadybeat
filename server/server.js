@@ -397,7 +397,7 @@ function recallView() {
 function command(body, ip) {
   if (gwDown) return { ok: false, status: 503, error: 'the network gateway is restarting; the beds are still monitored inside QNX' };
   if (!gw || !st.live) return { ok: false, status: 503, error: 'QNX is still booting' };
-  if (recall && recall.frozen && !recall.result) return { ok: false, status: 503, error: "gatewayd is frozen by the replay, so nothing reaches QNX until faultd's watchdog replaces it, about 10 s after the replay started" };
+  if (recall && recall.frozen && !recall.result) return { ok: false, status: 503, error: "gatewayd is frozen by the replay, so nothing reaches QNX until faultd's watchdog replaces it, about 2 s after it froze" };
   const now = Date.now();
   let cmd;
   if (body.cmd === 'crash') {
