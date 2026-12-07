@@ -155,7 +155,12 @@ const narrow = window.matchMedia('(max-width: 700px)');
 function toast(text, cls, t) {
   const el = $('#toast');
   if (!el || !narrow.matches || Date.now() - lastTap > 15000 || t < lastTap - 1000) return;
-  if (Date.now() - (el._at || 0) < 2500 && el._at >= lastTap) return;   // let the first message after a tap be read
+  const wait = 2500 - (Date.now() - (el._at || 0));
+  if (wait > 0 && el._at >= lastTap) {   // let the first message after a tap be read, then show the newest one
+    el._next = [text, cls, t]; clearTimeout(el._q);
+    el._q = setTimeout(() => { const n = el._next; el._next = null; el._at = 0; if (n) toast(n[0], n[1], n[2]); }, wait);
+    return;
+  }
   el._at = Date.now();
   el.textContent = text;
   el.className = 'toast show' + (cls ? ' ' + cls : '');
@@ -357,7 +362,8 @@ function onAck(m) {
   if ((m.cmd === 'record' || m.cmd === 'noise') && (m.result === 'ENOENT' || m.result === 'ESRCH'))
     log('Not changed: the ECG driver is restarting right now. Try again in a second.', 'bad');
   else log(m.result === 'ESRCH' ? 'Nothing to signal yet: SLM has just restarted it and the new one has not checked in with faultd. Try again in a second.'
-    : 'faultd answered ' + m.result + ' to command ' + m.id + '.', 'bad');
+    : /timed out|ETIMEDOUT/i.test(m.result) ? 'faultd did not confirm command ' + m.id + ' within 250 ms, so gatewayd stopped waiting for it (gatewayd never blocks on another process for longer). faultd may still carry it out.'
+    : 'faultd answered ' + m.result + ' to command ' + m.id + '.', /timed out|ETIMEDOUT/i.test(m.result) ? '' : 'bad');
 }
 function handle(type, m) {
   switch (type) {
@@ -714,7 +720,7 @@ function replayGrid() {
     h += '</div></div>';
   }
   grid.innerHTML = h;
-  $('#rp-src').innerHTML = 'Each tile links to its run: the KVM recording and serial log in <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">evidence/recalls/runs</a>. Numbers from <a href="/replays.json">replays.json</a>, made by tools/make_twin.py. A third build, one process without our checkpoints, ran the same 55 seeds; its runs are not on this grid: <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">runs/plain-*</a>, totals in the README.';
+  $('#rp-src').innerHTML = 'Each tile links to its run: the KVM recording and serial log in <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">evidence/recalls/runs</a>. Numbers from <a href="/replays.json">replays.json</a>, made by tools/make_twin.py. A third build, one process without our checkpoints, ran the same 55 runs (same fault classes and seeds); its runs are not on this grid: <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">runs/plain-*</a>, totals in the README.';
   for (const b of grid.querySelectorAll('.rp-play')) b.addEventListener('click', () => {
     const c = b.dataset.cls;
     Twin.showRec(c, 'card', name(c)).then(() => { const el = $('#rc-twin'); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
@@ -778,7 +784,7 @@ function twinFor(r) {
   if (r.result && r.id === twinId) {
     const x = r.result, clin = x.clinical_restarts;
     Twin.result('<b>Result:</b> ' + (r.cls === 'loop' ? 'only bed ' + r.bed + '\'s detector went down; the other beds and the alarm engine went on.'
-      : clin ? clin + ' restarts of clinical processes.' : 'the ECG driver, the four detectors, the classifier and the alarm engine went on, 0 restarts.') +
+      : clin ? clin + (clin === 1 ? ' restart' : ' restarts') + ' of clinical processes.' : 'the ECG driver, the four detectors, the classifier and the alarm engine went on, 0 restarts.') +
       ' Longest pause in data reaching this page: ' + f1(x.display_gap_s) + ' s. <a href="#rc-live">Full result</a>');
   }
 }
@@ -836,7 +842,7 @@ function onRecall(r) {
   const clin = x.clinical_restarts;
   h += '<p class="' + (clin ? '' : 'good') + '">' + (r.cls === 'loop'
     ? 'Only bed ' + r.bed + '\'s detector went down. The other three beds and the alarm engine went on.'
-    : clin ? clin + ' restarts of clinical processes.' : 'The ECG driver, the four detectors, the classifier and the alarm engine went on: 0 restarts.') + '</p>';
+    : clin ? clin + (clin === 1 ? ' restart' : ' restarts') + ' of clinical processes.' : 'The ECG driver, the four detectors, the classifier and the alarm engine went on: 0 restarts.') + '</p>';
   h += '<table><tr><th>Bed</th><th>Beats, ' + sec + ' s before</th><th>Beats, ' + sec + ' s during</th><th>Detector restarts</th><th>Crash-loop breaker</th></tr>' +
     beds.map(([b, v]) => '<tr><td>' + b + '</td><td>' + (pre[b] ? pre[b].beats : '-') + '</td><td>' + v.beats + '</td><td>' + v.qrsd_restarts + '</td><td>' + (v.breaker_trips ? 'tripped' : '-') + '</td></tr>').join('') + '</table>';
   const m = NUM && NUM.recalls && NUM.recalls.classes[r.cls];
