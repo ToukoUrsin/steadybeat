@@ -24,7 +24,7 @@ let fsrv = FS;
 const beds = {};
 function newBed(b) {
   return { b, ring: new Int16Array(RING), have: new Int32Array(RING).fill(-1), latest: -1, gain: 200,
-    beats: [], lastBeatId: -1, clockI: null, clockT: 0, info: null, snap: null, el: null, lo: undefined, hi: undefined };
+    beats: [], lastBeatId: -1, first: -1, clockI: null, clockT: 0, info: null, snap: null, el: null, lo: undefined, hi: undefined };
 }
 let procs = {};                  // key name:bed -> comp
 let downSince = {};              // key -> time it was seen dying
@@ -39,6 +39,13 @@ for (let b = 1; b <= 4; b++) {
   beds[b].el = el;
   beds[b].cv = $('canvas', el);
 }
+// each bed's counters wait one press away, so the first screen shows heart rates and traces only
+const countsBtn = $('#counts-btn');
+if (countsBtn) countsBtn.addEventListener('click', () => {
+  const on = $('.beds').classList.toggle('show-counts');
+  countsBtn.setAttribute('aria-pressed', String(on));
+  countsBtn.textContent = on ? 'Hide each bed\'s counters' : 'Show each bed\'s counters';
+});
 function resetBeds() {
   if (typeof seenEv !== 'undefined') seenEv.clear();
   for (let b = 1; b <= 4; b++) { const o = beds[b]; Object.assign(beds[b], newBed(b), { el: o.el, cv: o.cv }); }
@@ -243,6 +250,7 @@ function onEcg(m) {
     const i = m.i + 2 * k, slot = (i >> 1) % RING;
     o.ring[slot] = m.s[k]; o.have[slot] = i;
   }
+  if (o.first < 0 || m.i < o.first) o.first = m.i;
   const last = m.i + 2 * (m.s.length - 1);
   if (o.latest > 0 && Math.abs(last - o.latest) > 2 * FS * 600) return;   // never draw minutes of nothing (the server checks too)
   if (last > o.latest) o.latest = last;
@@ -307,7 +315,13 @@ function markDown(key, down) {
   const tr = tbody.querySelector('tr[data-key="' + key + '"]');
   if (tr) tr.classList.toggle('down', down);
 }
+const kb = (n) => (+n).toLocaleString('en-US') + ' KB';
+function probeMem(live, mono) {
+  if (live && live.writable_kb != null) $('#probe-mem').innerHTML = '<b>' + kb(live.writable_kb) + '</b> ' + (live.writable_shared_kb ? kb(live.writable_shared_kb) + ' of it shared' : 'none of it patient data');
+  if (mono && mono.writable_kb != null) $('#probe-mem-mono').innerHTML = '<b>' + kb(mono.writable_kb) + '</b> ' + (mono.writable_shared_kb ? kb(mono.writable_shared_kb) + ' of it ECG rings and alarm state' : 'none of it patient data');
+}
 function onProbe(m) {
+  probeMem(m, null);
   const f = $('#probe-fork');
   if (m.fork) { f.textContent = m.fork.result === 'EOK' || m.fork.result === 'OK' ? 'ALLOWED' : 'refused, ' + m.fork.result; f.classList.toggle('bad', f.textContent === 'ALLOWED'); }
   const k = $('#probe-kill'), o = $('#probe-open');
@@ -432,7 +446,11 @@ function draw(now) {
     let cnt = 0, lo = Infinity, hi = -Infinity;
     for (let i = (Math.ceil(left) >> 1) << 1; i <= right; i += 2) { const sl = (i >> 1) % RING; if (o.have[sl] === i) { const v = o.ring[sl]; if (v < lo) lo = v; if (v > hi) hi = v; cnt++; } }
     const note = $('.trace-note', o.el);
-    if (!cnt) { if (note.textContent !== 'no signal') note.textContent = 'no signal'; continue; }
+    // the page's feed comes through gatewayd: while it restarts or goes quiet, say so on the bed itself
+    const stale = mode === 'live' && lastData && Date.now() - lastData > 2000;
+    const paused = gwDownAt || stale ? (w < 320 ? 'Page feed paused\nStill watched inside QNX' : 'Page feed paused\nThis bed is still watched inside QNX') : '';
+    o.el.classList.toggle('paused', !!paused);
+    if (!cnt) { const t0 = paused || 'no signal'; if (note.textContent !== t0) note.textContent = t0; continue; }
     const minSpan = 1.2 * o.gain, mid = (lo + hi) / 2;
     if (hi - lo < minSpan) { lo = mid - minSpan / 2; hi = mid + minSpan / 2; }
     o.lo = o.lo === undefined || lo < o.lo ? lo : o.lo + (lo - o.lo) * 0.02;
@@ -440,10 +458,13 @@ function draw(now) {
     const top = 18, bot = h - 4;
     const yOf = (v) => top + (bot - top) * (o.hi - v) / (o.hi - o.lo);
     c.strokeStyle = TRACE; c.lineWidth = 1.6; c.lineJoin = 'round'; c.beginPath();
-    let pen = false, tail = 0, px0 = -1;
+    let pen = false, tail = 0, px0 = -1, holeFrom = -1;
+    const holes = [];   // stretches the page never received (its feed comes through gatewayd), drawn as a grey band, not as a flat line
     for (let i = (Math.ceil(left) >> 1) << 1; i <= right; i += 2) {
       const sl = (i >> 1) % RING;
-      if (o.have[sl] !== i) { pen = false; tail++; continue; }
+      if (o.have[sl] !== i) { pen = false; tail++; if (holeFrom < 0 && i >= o.first) holeFrom = i; continue; }
+      if (holeFrom >= 0 && i - holeFrom > 0.08 * FS) holes.push([holeFrom, i]);
+      holeFrom = -1;
       tail = 0;
       const x = xOf(i), y = yOf(o.ring[sl]);
       if (x < px0) pen = false;   // the pen wrapped to the left edge
@@ -451,10 +472,20 @@ function draw(now) {
       if (pen) c.lineTo(x, y); else { c.moveTo(x, y); pen = true; }
     }
     c.stroke();
-    const nt = tail > 90 ? 'no signal' : '';
+    if (holeFrom >= 0 && right - holeFrom > 0.08 * FS) holes.push([holeFrom, right]);
+    c.fillStyle = 'rgba(160,170,180,0.2)';
+    for (const [a, z] of holes) { const xa = xOf(a), xz = xOf(z); if (xz > xa) c.fillRect(xa, top - 4, xz - xa, bot - top + 4); else { c.fillRect(xa, top - 4, w - xa, bot - top + 4); c.fillRect(0, top - 4, xz, bot - top + 4); } }
+    if (!paused) {
+      c.fillStyle = '#9ba5ae'; c.font = '500 12px "Inter Tight", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      for (const [a, z] of holes) { const xa = xOf(a), xz = xOf(z); if (xz - xa >= 92) c.fillText('not received', (xa + xz) / 2, (top + bot) / 2); }
+    }
+    // a grey band left by a gateway outage: the bed was not the thing that stopped
+    const afterGw = gwBackAt && Date.now() - gwBackAt < (win / FS + 2) * 1000;
+    const nt = paused || (tail > 90 ? 'no signal' : holes.length ? (afterGw ? 'Grey: page feed paused, bed still watched in QNX' : 'Grey: not received by this page') : '');
+    o.el.classList.toggle('gap', !paused && !!holes.length && tail <= 90);
     if (note.textContent !== nt) note.textContent = nt;
     // beat labels
-    c.font = '500 11px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.font = '500 12px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     for (const bt of o.beats) {
       if (bt.r < left || bt.r > right || o.have[(bt.r >> 1) % RING] !== bt.r - (bt.r & 1)) continue;
       c.fillStyle = CLS_COLOR[bt.cls] || '#c9d1d8';
@@ -554,7 +585,7 @@ connect();
 // ---------- gateway restarts ----------
 // gatewayd is the page's only way into QNX. While it restarts the beds go on inside QNX;
 // the page has no data until it is back.
-let gwDownAt = 0, gwStalled = false;
+let gwDownAt = 0, gwStalled = false, gwBackAt = 0;
 function onGw(m) {
   if (!m.up) {
     gwDownAt = m.at || Date.now();
@@ -564,7 +595,7 @@ function onGw(m) {
     log(m.stalled ? 'No new data from gatewayd for 3 s (it may be waiting on a hung process, or be frozen itself), so the page reconnects. The beds are still monitored inside QNX.'
       : 'gatewayd is gone, so no new data reaches this page until QNX restarts it. The beds are still monitored inside QNX.', 'bad');
   } else {
-    gwDownAt = 0;
+    gwDownAt = 0; gwBackAt = Date.now();
     if (window.Twin) Twin.back('gatewayd:0', Twin.now());
     if (mode === 'live') { $('#chip-text').textContent = 'Live from QNX'; $('#chip').dataset.state = 'live'; }
     setButtons();
@@ -699,8 +730,15 @@ function heroCta() {
   $('#cta-q').innerHTML = '<p class="q">“' + esc(lead.reason) + '”</p><cite class="q-cite">' + esc(device(lead)) + ', ' + lead.date.slice(0, 4) +
     ' · <a href="' + esc(lead.fda_url) + '" target="_blank" rel="noopener">FDA recall ' + esc(lead.number) + '</a></cite>';
   const mono = TWIN && TWIN.classes && TWIN.classes.flood && TWIN.classes.flood.mono;
-  $('#cta-what').innerHTML = (mono && mono.summary && mono.summary.station_restarts > 0 ? 'Built as one process, the same code <b>restarts the whole station</b> on this fault (recorded with KVM). ' : '') +
-    'Flood this station\'s network process, gatewayd, the way the network flooded those monitors, and watch which part restarts.';
+  $('#cta-what').innerHTML = 'Floods gatewayd, this station\'s network process, the way the network flooded those monitors' +
+    (mono && mono.summary && mono.summary.station_restarts > 0 ? ' (built as one process, the same code <b>restarts the whole station</b>)' : '') + '. Watch which part restarts.';
+  const tot = NUM && NUM.recalls && NUM.recalls.total;
+  if (tot && tot.micro && tot.mono) {
+    $('#hl-runs').textContent = tot.micro.runs === tot.mono.runs ? tot.micro.runs : tot.micro.runs + ' and ' + tot.mono.runs;
+    if (NUM.recalls.fda_recalls) $('#hl-recalls').textContent = NUM.recalls.fda_recalls;
+    $('#hl-micro').innerHTML = f1(tot.micro.blind_bed_s) + '<i>s</i>';
+    $('#hl-mono').innerHTML = f1(tot.mono.blind_bed_s) + '<i>s</i>';
+  }
 }
 function heroBtn(left = heroLeft) {
   heroLeft = left;
@@ -751,6 +789,8 @@ function probeRec() {
   if (!run || !run.probe) return;
   for (const dd of document.querySelectorAll('.pr-mono')) {
     const v = run.probe[dd.dataset.k];
+    // in one process the network code is inside the alarm engine: "killing" it is killing itself, which proves nothing
+    if (dd.dataset.k === 'kill' && v) { dd.textContent = 'same process'; dd.classList.add('na'); dd.title = 'In the one-process build the network code runs inside the alarm engine\'s own process, so this would kill itself. Compare the memory row instead.'; continue; }
     dd.textContent = !v ? '–' : v === 'OK' || v === 'EOK' ? 'ALLOWED' : 'refused, ' + v;
     dd.classList.toggle('bad', v === 'OK' || v === 'EOK');
   }
@@ -800,7 +840,7 @@ function onRecall(r) {
   h += '<table><tr><th>Bed</th><th>Beats, ' + sec + ' s before</th><th>Beats, ' + sec + ' s during</th><th>Detector restarts</th><th>Crash-loop breaker</th></tr>' +
     beds.map(([b, v]) => '<tr><td>' + b + '</td><td>' + (pre[b] ? pre[b].beats : '-') + '</td><td>' + v.beats + '</td><td>' + v.qrsd_restarts + '</td><td>' + (v.breaker_trips ? 'tripped' : '-') + '</td></tr>').join('') + '</table>';
   const m = NUM && NUM.recalls && NUM.recalls.classes[r.cls];
-  if (beds.some(([, v]) => v.skipped)) h += '<p>Samples never examined (the detector started fresh after its checkpoint was refused): ' + beds.filter(([, v]) => v.skipped).map(([b, v]) => 'bed ' + b + ': ' + v.skipped.toLocaleString('en-US') + ' samples (' + f1(v.skipped / FS) + ' s)').join(', ') + '.</p>';
+  if (beds.some(([, v]) => v.skipped)) h += '<p>Samples never examined (the detector started fresh after its checkpoint was refused): ' + beds.filter(([, v]) => v.skipped).map(([b, v]) => 'bed ' + b + ': ' + v.skipped.toLocaleString('en-US') + ' samples (' + f1(v.skipped / FS) + ' s)').join(', ') + '. This live site runs QNX in QEMU without KVM, so a fresh start here skips about 1 s of signal; in the measured KVM runs it skipped 0.2 to 0.4 s.</p>';
   h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · longest pause in data reaching this page: <b>' + f1(x.display_gap_s) + ' s</b>' +
     (m ? ' (measured with KVM: this build ' + f1(m.micro.display_gap_s) + ' s, one process ' + f1(m.mono.display_gap_s) + ' s; in this build the beds inside QNX are monitored throughout)' : '') + '</p>';
   if (x.dropped_msgs) h += '<p class="bad">' + x.dropped_msgs + ' messages from the corrupted gatewayd failed the page server\'s checks and were dropped.</p>';
@@ -815,6 +855,8 @@ fetch('/numbers.json').then((r) => r.json()).then((n) => {
   NUM = n;
   recallCards();
   if (n.probe && $('#probe-kill').textContent === '…') onProbe(n.probe);
+  if (n.recalls && n.recalls.exposure) probeMem(null, n.recalls.exposure.mono);
+  heroCta();
   const ul = $('#evidence');
   for (const it of n.evidence) {
     const li = document.createElement('li');

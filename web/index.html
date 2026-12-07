@@ -20,7 +20,7 @@
 
 <main>
   <section class="hero" aria-label="Central station">
-    <section class="beds" aria-label="Patients">
+    <section class="beds" id="beds" aria-label="Patients">
       <template id="bed-tpl">
         <article class="bed">
           <div class="bed-head">
@@ -34,13 +34,13 @@
               <div><dt>Beats</dt><dd class="c-beats">0</dd></div>
               <div><dt>V beats</dt><dd class="c-v">0</dd></div>
               <div><dt>Detector restarts</dt><dd class="c-res">0</dd></div>
-              <div title="Beat numbers missing from the alarm engine's record"><dt>Beats lost</dt><dd class="c-lost">0</dd></div>
-              <div title="ECG samples never examined: lost by the driver after an outage longer than its 30 s ring (zero-filled), or skipped by a detector that had to start fresh"><dt>Samples lost</dt><dd class="c-slost">0</dd></div>
+              <div title="Detected beats whose numbers are missing from the alarm engine's record. Beats in samples a detector never examined are not here: see Samples lost"><dt>Detected beats lost</dt><dd class="c-lost">0</dd></div>
+              <div title="ECG samples never examined: lost by the driver after an outage longer than its 30 s ring (zero-filled), or skipped by a detector that had to start fresh. A fresh start skips about 1 s of signal on this live site (QEMU without KVM); the measured KVM runs skip 0.2 to 0.4 s"><dt>Samples lost</dt><dd class="c-slost">0</dd></div>
             </dl>
           </div>
         </article>
       </template>
-      <p class="legend">Marks above each trace: <b>N</b> normal, <b class="v">V</b> ventricular, <b>S</b> supraventricular, <b>F</b> fusion, <b>Q</b> unclassified beat. Everyone on this page shares one QNX system. <span id="viewers"></span></p>
+      <p class="legend"><span class="lg-marks">Beat marks: <b>N</b> normal, <b class="v">V</b> ventricular, <b>S</b> supraventricular, <b>F</b> fusion, <b>Q</b> unclassified.</span> <span class="lg-share">Everyone on this page shares one QNX system. <span id="viewers"></span></span> <button type="button" class="link-btn counts-btn" id="counts-btn" aria-pressed="false" aria-controls="beds">Show each bed's counters</button></p>
     </section>
   </section>
 
@@ -49,12 +49,20 @@
     <section class="stage" id="stage" data-view="cta" aria-labelledby="cta-h">
       <div class="cta" id="cta">
         <div class="cta-quote">
-          <h2 id="cta-h" class="cta-k">What the FDA wrote</h2>
+          <h2 id="cta-h" class="cta-k">A real FDA recall, in the FDA's words</h2>
           <blockquote id="cta-q"><p class="q">&nbsp;</p><cite class="q-cite">&nbsp;</cite></blockquote>
         </div>
         <div class="cta-act">
-          <p class="cta-what" id="cta-what">&nbsp;</p>
+          <figure class="headline" id="headline">
+            <figcaption>Seconds a bed went without a working beat detector, added up over 4 beds and <span id="hl-runs">50</span> recorded replays of the faults behind <span id="hl-recalls">14</span> FDA recalls</figcaption>
+            <div class="hl-pair">
+              <div class="hl-side ok"><span class="hl-l">This station: nine QNX processes</span><b id="hl-micro">0.0<i>s</i></b></div>
+              <div class="hl-side bad"><span class="hl-l">The same code as one process</span><b id="hl-mono">273.6<i>s</i></b></div>
+            </div>
+            <a class="hl-more" href="#rp-h">See every run</a>
+          </figure>
           <button id="hero-btn" class="btn btn-hero" disabled>Replay this recall on QNX</button>
+          <p class="cta-what" id="cta-what">&nbsp;</p>
           <p class="cta-note" id="cta-note" aria-live="polite"></p>
           <div class="cta-alt">
             <button class="btn btn-ghost" id="hero-rec" type="button"><span>Watch the recorded comparison</span><span class="sub">no QNX needed</span></button>
@@ -115,11 +123,12 @@
     <p class="lede">gatewayd is the only process that talks to this page. At start it drops to uid 101 and locks away every QNX ability (procmgr_ability). It then tries three harmful things on purpose.</p>
     <dl class="probe-res">
       <div class="pr-head" aria-hidden="true"><span></span><span>This station, live</span><span>Same code as one process, recorded</span></div>
+      <div class="pr-mem"><dt>Memory the network code can write</dt><dd id="probe-mem"><b>676 KB</b> none of it patient data</dd><dd class="bad" id="probe-mem-mono"><b>5,744 KB</b> 380 KB of it ECG rings and alarm state</dd></div>
       <div><dt>Kill the alarm engine</dt><dd id="probe-kill">…</dd><dd class="pr-mono" data-k="kill">…</dd></div>
       <div><dt>Open bed 1's ECG for writing</dt><dd id="probe-open">…</dd><dd class="pr-mono" data-k="open">…</dd></div>
       <div><dt>Start a new process, fork()</dt><dd id="probe-fork">…</dd><dd class="pr-mono" data-k="fork">…</dd></div>
     </dl>
-    <details class="more"><summary>Why each one fails, and the source</summary><p class="hint">The first two would fail for any ordinary user; fork() is allowed to every user and fails only because the ability is gone. Everything this page can change, it asks faultd for, and faultd allows only the demo's faults and patient controls.</p><p class="hint pr-src" id="probe-src"></p></details>
+    <details class="more"><summary>Why each one fails, and the source</summary><p class="hint">The memory row is the difference that matters: in the one-process build the network code runs inside the alarm engine's own process, so it can write the ECG rings and the alarm state, and "kill the alarm engine" there means killing itself. Here gatewayd is a separate process that can write only its own memory. The first two probes would fail for any ordinary user; fork() is allowed to every user and fails only because the ability is gone. Everything this page can change, it asks faultd for, and faultd allows only the demo's faults and patient controls.</p><p class="hint pr-src" id="probe-src"></p></details>
     <button id="probe-btn" class="btn btn-ghost">Run the probe again</button>
   </section>
   <section class="evidence" aria-labelledby="ev-h">
