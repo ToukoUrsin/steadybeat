@@ -592,7 +592,7 @@ function onGw(m) {
     if (mode === 'live') { $('#chip-text').textContent = (m.stalled ? 'Reconnecting to the network gateway' : 'Network gateway restarting') + ' · beds still monitored in QNX'; $('#chip').dataset.state = 'gw'; }
     document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn, #hero-btn').forEach((b) => { b.disabled = true; });
     gwStalled = !!m.stalled;
-    log(m.stalled ? 'No new data from gatewayd for 3 s (it may be waiting on a hung process, or be frozen itself), so the page reconnects. The beds are still monitored inside QNX.'
+    log(m.stalled ? 'No new data from gatewayd for 3 s (it may be frozen), so the page reconnects. The beds are still monitored inside QNX.'
       : 'gatewayd is gone, so no new data reaches this page until QNX restarts it. The beds are still monitored inside QNX.', 'bad');
   } else {
     gwDownAt = 0; gwBackAt = Date.now();
@@ -840,7 +840,7 @@ function onRecall(r) {
   h += '<table><tr><th>Bed</th><th>Beats, ' + sec + ' s before</th><th>Beats, ' + sec + ' s during</th><th>Detector restarts</th><th>Crash-loop breaker</th></tr>' +
     beds.map(([b, v]) => '<tr><td>' + b + '</td><td>' + (pre[b] ? pre[b].beats : '-') + '</td><td>' + v.beats + '</td><td>' + v.qrsd_restarts + '</td><td>' + (v.breaker_trips ? 'tripped' : '-') + '</td></tr>').join('') + '</table>';
   const m = NUM && NUM.recalls && NUM.recalls.classes[r.cls];
-  if (beds.some(([, v]) => v.skipped)) h += '<p>Samples never examined (the detector started fresh after its checkpoint was refused): ' + beds.filter(([, v]) => v.skipped).map(([b, v]) => 'bed ' + b + ': ' + v.skipped.toLocaleString('en-US') + ' samples (' + f1(v.skipped / FS) + ' s)').join(', ') + '. This live site runs QNX in QEMU without KVM, so a fresh start here skips about 1 s of signal; in the measured KVM runs it skipped 0.2 to 0.4 s.</p>';
+  if (beds.some(([, v]) => v.skipped)) h += '<p>Samples never examined (the detector started fresh after its checkpoint was refused): ' + beds.filter(([, v]) => v.skipped).map(([b, v]) => 'bed ' + b + ': ' + v.skipped.toLocaleString('en-US') + ' samples (' + f1(v.skipped / FS) + ' s)').join(', ') + '. This live site runs QNX in QEMU without KVM, so a fresh start here skips about 1 s of signal; in the measured KVM runs it skipped 0.2 to 0.5 s.</p>';
   h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · longest pause in data reaching this page: <b>' + f1(x.display_gap_s) + ' s</b>' +
     (m ? ' (measured with KVM: this build ' + f1(m.micro.display_gap_s) + ' s, one process ' + f1(m.mono.display_gap_s) + ' s; in this build the beds inside QNX are monitored throughout)' : '') + '</p>';
   if (x.dropped_msgs) h += '<p class="bad">' + x.dropped_msgs + ' messages from the corrupted gatewayd failed the page server\'s checks and were dropped.</p>';

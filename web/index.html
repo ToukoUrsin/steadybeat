@@ -35,7 +35,7 @@
               <div><dt>V beats</dt><dd class="c-v">0</dd></div>
               <div><dt>Detector restarts</dt><dd class="c-res">0</dd></div>
               <div title="Detected beats whose numbers are missing from the alarm engine's record. Beats in samples a detector never examined are not here: see Samples lost"><dt>Detected beats lost</dt><dd class="c-lost">0</dd></div>
-              <div title="ECG samples never examined: lost by the driver after an outage longer than its 30 s ring (zero-filled), or skipped by a detector that had to start fresh. A fresh start skips about 1 s of signal on this live site (QEMU without KVM); the measured KVM runs skip 0.2 to 0.4 s"><dt>Samples lost</dt><dd class="c-slost">0</dd></div>
+              <div title="ECG samples never examined: lost by the driver after an outage longer than its 30 s ring (zero-filled), or skipped by a detector that had to start fresh. A fresh start skips about 1 s of signal on this live site (QEMU without KVM); the measured KVM runs skip 0.2 to 0.5 s"><dt>Samples lost</dt><dd class="c-slost">0</dd></div>
             </dl>
           </div>
         </article>
@@ -57,7 +57,7 @@
             <figcaption>Seconds a bed went without a working beat detector, added up over 4 beds and <span id="hl-runs">50</span> recorded replays of the faults behind <span id="hl-recalls">14</span> FDA recalls</figcaption>
             <div class="hl-pair">
               <div class="hl-side ok"><span class="hl-l">This station: nine QNX processes</span><b id="hl-micro">0.0<i>s</i></b></div>
-              <div class="hl-side bad"><span class="hl-l">The same code as one process</span><b id="hl-mono">273.6<i>s</i></b></div>
+              <div class="hl-side bad"><span class="hl-l">The same code as one process</span><b id="hl-mono">275.1<i>s</i></b></div>
             </div>
             <a class="hl-more" href="#rp-h">See every run</a>
           </figure>
@@ -82,7 +82,7 @@
         <tbody id="procs"></tbody>
       </table>
       <p class="hint">faultd and gatewayd are not targets. Hang freezes a process without killing it.</p>
-      <details class="more"><summary>How a hang is caught</summary><p class="hint">A hung detector: after 1.5 s of silence the alarm engine's watchdog raises DETECTOR DOWN, and faultd asks the QNX kernel whether it is stuck or only waiting for CPU, and kills it only if it is stuck. A hung alarm engine: faultd's own watchdog misses its heartbeat for 3 s and does the same.</p></details>
+      <details class="more"><summary>How a hang is caught</summary><p class="hint">A hung detector: after 1.5 s of silence the alarm engine's watchdog raises DETECTOR DOWN, and faultd asks the QNX kernel whether it is stuck or only waiting for CPU, and kills it only if it is stuck. A hung alarm engine: faultd's own watchdog misses its heartbeat for 3 s and does the same. Meanwhile gatewayd stops waiting for it after 250 ms, so the ECG on this page keeps moving.</p></details>
     </section>
     <section class="log-sec" aria-labelledby="log-h">
       <h2 id="log-h">What happened</h2>
@@ -123,7 +123,7 @@
     <p class="lede">gatewayd is the only process that talks to this page. At start it drops to uid 101 and locks away every QNX ability (procmgr_ability). It then tries three harmful things on purpose.</p>
     <dl class="probe-res">
       <div class="pr-head" aria-hidden="true"><span></span><span>This station, live</span><span>Same code as one process, recorded</span></div>
-      <div class="pr-mem"><dt>Memory the network code can write</dt><dd id="probe-mem"><b>676 KB</b> none of it patient data</dd><dd class="bad" id="probe-mem-mono"><b>5,744 KB</b> 380 KB of it ECG rings and alarm state</dd></div>
+      <div class="pr-mem"><dt>Memory the network code can write</dt><dd id="probe-mem"><b>744 KB</b> none of it patient data</dd><dd class="bad" id="probe-mem-mono"><b>5,812 KB</b> 380 KB of it ECG rings and alarm state</dd></div>
       <div><dt>Kill the alarm engine</dt><dd id="probe-kill">…</dd><dd class="pr-mono" data-k="kill">…</dd></div>
       <div><dt>Open bed 1's ECG for writing</dt><dd id="probe-open">…</dd><dd class="pr-mono" data-k="open">…</dd></div>
       <div><dt>Start a new process, fork()</dt><dd id="probe-fork">…</dd><dd class="pr-mono" data-k="fork">…</dd></div>

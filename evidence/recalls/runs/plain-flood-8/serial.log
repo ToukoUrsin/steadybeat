@@ -42,33 +42,35 @@ ecgd: started, 4 beds, driver start #1
 alarmd: start #1, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
 qrsd bed 1: fresh start at sample 249
-qrsd bed 2: fresh start at sample 333
-qrsd bed 3: fresh start at sample 416
-qrsd bed 4: fresh start at sample 499
+qrsd bed 2: fresh start at sample 332
+qrsd bed 3: fresh start at sample 424
+qrsd bed 4: fresh start at sample 507
+gatewayd: SCHED_SPORADIC priority 10 (low 2): set; budget 4 ms per 40 ms, find workers 1 ms per 200 ms
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
-stationd: 8 components as threads of pid 188430, memory limit 27456 KB
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -188430)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -188430)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
-alarmd: bed 2 TACHY ON (trigger sample 2949, latency 735 ms)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -188430)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -188430)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -188430)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
+stationd: 8 components as threads of pid 192524, memory limit 27536 KB
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
+alarmd: bed 2 TACHY ON (trigger sample 2949, latency 734 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -192524)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
 alarmd: bed 2 TACHY off
 gatewayd: 64 bad requests kept (4096 KB, limit 0 KB)
 gatewayd: 128 bad requests kept (8192 KB, limit 0 KB)
 gatewayd: 192 bad requests kept (12288 KB, limit 0 KB)
-slm: Component 'sb-stationd' (pid 188430) terminated by uncaught signal 11
+slm: Component 'sb-stationd' (pid 192524) terminated by uncaught signal 11
 stationd: -n: detectors start fresh after a restart (no checkpoint resume)
 ecgd: resumed, 4 beds, driver start #2
 alarmd: start #2, serving steadybeat/alarm
 beatnet: 3717 parameters, serving steadybeat/beatnet
-qrsd bed 1: fresh start at sample 8143
-qrsd bed 2: fresh start at sample 8227
-qrsd bed 3: fresh start at sample 8310
-qrsd bed 4: fresh start at sample 8393
+qrsd bed 1: fresh start at sample 8156
+qrsd bed 2: fresh start at sample 8240
+qrsd bed 3: fresh start at sample 8323
+qrsd bed 4: fresh start at sample 8406
+gatewayd: SCHED_SPORADIC priority 10 (low 2): set; budget 4 ms per 40 ms, find workers 1 ms per 200 ms
 gatewayd: listening on 7070, uid 0, abilities kept (one process), memory limit 0 KB
-gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503820)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5744 KB (shared 380 KB)
-stationd: 8 components as threads of pid 503820, memory limit 27456 KB
-alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 790 ms)
+gatewayd: probe on QNX 8.0.0 x86pc as uid 0: kill(alarmd pid -503822)=OK open(/dev/ecg/1,O_RDWR)=OK fork()=OK, writable 5812 KB (shared 380 KB)
+stationd: 8 components as threads of pid 503822, memory limit 27536 KB
+alarmd: bed 2 V-TACH ON (trigger sample 17087, latency 826 ms)
 alarmd: bed 2 V-TACH off
-alarmd: bed 2 TACHY ON (trigger sample 21295, latency 701 ms)
+alarmd: bed 2 TACHY ON (trigger sample 21295, latency 737 ms)

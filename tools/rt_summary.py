@@ -49,7 +49,7 @@ alarm raised in the fault phase by type (DETECTOR DOWN: a detector silent for 1.
 "snap_delta" the change of alarmd's per-bed counters over the fault phase, summed over beds
 (beat id gaps and duplicates, unclassified beats, ms without a detector, detector starts).
 """
-import argparse, collections, glob, gzip, json, math, os
+import argparse, collections, glob, gzip, json, math, os, re
 
 FS = 360
 POLICY = {1: "SCHED_FIFO", 2: "SCHED_RR", 3: "SCHED_OTHER", 4: "SCHED_SPORADIC"}
@@ -85,6 +85,26 @@ def tick_due(recs, kind, tick_ns):
         due[r[0]] = st + e * tick_ns
         prev_e = e
     return due
+
+
+GW_SCHED = re.compile(r"gatewayd: SCHED_SPORADIC priority (\d+) \(low (\d+)\): ([^;]+); budget (\d+) ms per (\d+) ms, find workers (\d+) ms per (\d+) ms")
+
+
+def gw_sched(d):
+    """gatewayd's scheduling as it reported it on the console at start (serial.log), None in logs from
+    before it said so"""
+    for p in (os.path.join(d, "serial.log"), os.path.join(d, "serial.log.gz")):
+        if os.path.exists(p):
+            log = (gzip.open(p, "rt", errors="replace") if p.endswith(".gz") else open(p, errors="replace")).read()
+            m = GW_SCHED.search(log)
+            if m:
+                pr, lo, st, b, per, wb, wper = m.groups()
+                return {"policy": "SCHED_SPORADIC" if st.strip() == "set" else "not sporadic: " + st.strip(), "priority": int(pr), "low_priority": int(lo),
+                        "budget_ms": int(b), "period_ms": int(per), "worker_budget_ms": int(wb), "worker_period_ms": int(wper)}
+            if "gatewayd: NO_SPORADIC build" in log:
+                return {"policy": "NO_SPORADIC"}
+            return None
+    return None
 
 
 def analyse(d):
@@ -184,6 +204,7 @@ def analyse(d):
                   "hit": [v for t, v in ev[m] if any(a <= t <= b for a, b in hits)],
                   "pre": [v for t, v in ev[m] if f0 - 10e9 <= t < f0]}
     sel["_rpeaks"] = rpeaks
+    sel["_gw"] = gw_sched(d)
     return out, sel
 
 
@@ -220,12 +241,15 @@ def main():
     ap.add_argument("--out")
     a = ap.parse_args()
     runs, pooled = [], collections.defaultdict(lambda: collections.defaultdict(list))
-    rpeaks = {}
+    rpeaks, gws = {}, collections.defaultdict(collections.Counter)
     for d in sorted(x for r in a.runs for x in glob.glob(os.path.join(r, "*"))):
         if not os.path.exists(os.path.join(d, "rt.json.gz")):
             continue
         o, sel = analyse(d)
         rpeaks[o["run"]] = sel.pop("_rpeaks")
+        g = sel.pop("_gw")
+        if g:
+            gws[o["build"]][json.dumps(g, sort_keys=True)] += 1
         o["metrics"] = {m: {ph: dist(sel[m][ph]) for ph in ("fault", "hit")} for m in METRICS}
         runs.append(o)
         for m in METRICS:
@@ -247,7 +271,8 @@ def main():
         if ph == "fault":
             table[key]["run_max"] = {m: [r["metrics"][m]["fault"].get("max") for r in rs] for m in METRICS}
             table[key]["run_p99"] = {m: [r["metrics"][m]["fault"].get("p99") for r in rs] for m in METRICS}
-            table[key]["median_run_p99"] = {m: sorted(x for x in table[key]["run_p99"][m] if x is not None)[len(rs) // 2] for m in METRICS}
+            med = lambda xs: (xs[len(rs) // 2] if len(xs) > len(rs) // 2 else xs[len(xs) // 2]) if xs else None   # runs without the metric: the median of those with it
+            table[key]["median_run_p99"] = {m: med(sorted(x for x in table[key]["run_p99"][m] if x is not None)) for m in METRICS}
             table[key]["deadline_misses"] = {k: sum(r["deadline_misses"][k] for r in rs) for k in ("qrsd_cycle", "ecgd_tick")}
             table[key]["deadline_misses_fault"] = {k: sum(r["deadline_misses_fault"][k] for r in rs) for k in ("qrsd_cycle", "ecgd_tick")}
             if all("missed_beats" in r for r in rs):
@@ -267,6 +292,8 @@ def main():
     for r in runs:
         builds.setdefault(r["build"], r["procs"])
     res = {"units": "microseconds", "priorities": builds, "table": table, "runs": runs}
+    if gws:   # only runs whose gatewayd said how it is scheduled (the builds with SCHED_SPORADIC or NO_SPORADIC)
+        res["gatewayd_sched"] = {b: {**json.loads(c.most_common(1)[0][0]), "runs": sum(c.values())} for b, c in sorted(gws.items())}
     fz = {b: table.get(f"{b}/freeze/fault") for b in ("prio", "flat")}
     if all(fz.values()):
         c = {b: fz[b]["metrics"]["qrsd_cycle"] for b in fz}
@@ -297,6 +324,13 @@ def main():
                           "and again, then 8 s. Our own processes timestamp every timer expiry, detector cycle, beat and alarm-rule run with "
                           "CLOCK_MONOTONIC into a shared-memory ring; nothing is timed from the host. Same seeds and ECG records on both builds, "
                           "run side by side; no-fault controls for both.")
+    extra = [b for b in ("prio-nosp", "flat-sp") if b in builds]
+    if extra:   # the builds that separate gatewayd's CPU budget (SCHED_SPORADIC) from the priorities
+        desc = {"prio-nosp": "<b>prio-nosp</b> (NO_SPORADIC=1: the priorities without the budget)",
+                "flat-sp": "<b>flat-sp</b> (FLAT_PRIO=1: the budget without the priorities)"}
+        res["method_html"] += (" Since gatewayd got a CPU budget (SCHED_SPORADIC on every gatewayd thread), prio has it and flat (FLAT_PRIO=1 NO_SPORADIC=1, the earlier flat build) does not, and "
+                               + ("two more builds separate" if len(extra) == 2 else "one more build separates") + " the budget from the priorities: "
+                               + " and ".join(desc[b] for b in extra) + ".")
     if a.out:
         json.dump(res, open(a.out, "w"), indent=1)
     print(f"{'build/class/phase':28} {'metric':18} {'n':>6} {'p50':>9} {'p99':>9} {'max':>9}")

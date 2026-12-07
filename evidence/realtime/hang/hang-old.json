@@ -1,0 +1,151 @@
+{
+ "image": "img/old-vm-88b9cf9",
+ "baseline": {
+  "s": 10.0,
+  "ecg_per_s": [
+   20,
+   20,
+   20,
+   20,
+   20,
+   20,
+   20,
+   20,
+   20,
+   16,
+   0
+  ],
+  "samples_per_s": [
+   724,
+   724,
+   720,
+   724,
+   724,
+   724,
+   724,
+   724,
+   724,
+   580,
+   0
+  ],
+  "max_ecg_gap_s": 0.2,
+  "not_ok": 0,
+  "ok": 196,
+  "drops": 0
+ },
+ "hangs": [
+  {
+   "s": 3.13,
+   "ecg_per_s": [
+    4,
+    0,
+    4,
+    4
+   ],
+   "samples_per_s": [
+    144,
+    0,
+    144,
+    2108
+   ],
+   "max_ecg_gap_s": 2.93,
+   "not_ok": 4,
+   "ok": 5,
+   "drops": 0,
+   "snap_bad_s": 3.13,
+   "first_not_ok_s": 2.93
+  },
+  {
+   "s": 2.5,
+   "ecg_per_s": [
+    4,
+    0,
+    8
+   ],
+   "samples_per_s": [
+    112,
+    0,
+    1796
+   ],
+   "max_ecg_gap_s": 2.3,
+   "not_ok": 4,
+   "ok": 1,
+   "drops": 0,
+   "snap_bad_s": 2.5,
+   "first_not_ok_s": 2.3
+  },
+  {
+   "s": 2.45,
+   "ecg_per_s": [
+    0,
+    0,
+    8
+   ],
+   "samples_per_s": [
+    0,
+    0,
+    1908
+   ],
+   "max_ecg_gap_s": 2.25,
+   "not_ok": 4,
+   "ok": 1,
+   "drops": 0,
+   "snap_bad_s": 2.45,
+   "first_not_ok_s": 2.25
+  },
+  {
+   "s": 2.45,
+   "ecg_per_s": [
+    4,
+    0,
+    8
+   ],
+   "samples_per_s": [
+    144,
+    0,
+    1764
+   ],
+   "max_ecg_gap_s": 2.25,
+   "not_ok": 4,
+   "ok": 5,
+   "drops": 0,
+   "snap_bad_s": 2.45,
+   "first_not_ok_s": 2.25
+  },
+  {
+   "s": 3.45,
+   "ecg_per_s": [
+    0,
+    0,
+    0,
+    8
+   ],
+   "samples_per_s": [
+    0,
+    0,
+    0,
+    2628
+   ],
+   "max_ecg_gap_s": 3.25,
+   "not_ok": 4,
+   "ok": 1,
+   "drops": 0,
+   "snap_bad_s": 3.45,
+   "first_not_ok_s": 3.25
+  }
+ ],
+ "console": [
+  "# alarmd: start #1, serving steadybeat/alarm",
+  "gatewayd: probe on QNX 8.0.0 x86pc as uid 101: kill(alarmd pid 122898)=EPERM open(/dev/ecg/1,O_RDWR)=EACCES fork()=EPERM, writable 676 KB (shared 0 KB)",
+  "faultd: watchdog alarmd pid 122898 silent 3155 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 2000 ms: stuck",
+  "alarmd: start #2, serving steadybeat/alarm",
+  "faultd: watchdog alarmd pid 487441 silent 3091 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 2000 ms: stuck",
+  "alarmd: start #3, serving steadybeat/alarm",
+  "faultd: watchdog alarmd pid 491538 silent 3091 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
+  "alarmd: start #4, serving steadybeat/alarm",
+  "faultd: watchdog alarmd pid 495633 silent 3291 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
+  "alarmd: start #5, serving steadybeat/alarm",
+  "faultd: watchdog alarmd pid 499730 silent 3291 ms, kernel: thread 1 SIGWAITINFO, CPU 0 of the last 1999 ms: stuck",
+  "alarmd: start #6, serving steadybeat/alarm"
+ ]
+}
