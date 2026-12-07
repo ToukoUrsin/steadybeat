@@ -82,8 +82,8 @@
  },
  "evidence": [
   {
-   "value": "0 bed-s",
-   "html": "without a working detector over <strong>50</strong> replays of the software faults behind 14 FDA patient-monitor recalls (memory exhaustion, a 49.7-day clock rollover, a frozen process, memory corruption, a crash loop); 17 of 11,458 beats annotated in MIT-BIH missed. The same faults in a one-process build of the same code, with the same checkpoints: <strong>275.1 bed-s</strong> blind, 206 of 11,386 beats missed, in 50 replays. Without our checkpoints, as a plain one-process monitor: 479 of 11,403 beats missed and 852 labelled differently, 227.7 bed-s blind."
+   "value": "0 s",
+   "html": "Per network fault (network flood, clock rollover, frozen process; 10 replays each): this station kept every detector running and missed 0 beats. As one process, all 4 beds went without a detector for about 1.2 s each; without our checkpoints it also missed about 10 beats and relabelled about 18. Summed over every fault: without a working detector over <strong>50</strong> replays of the software faults behind 14 FDA patient-monitor recalls (memory exhaustion, a 49.7-day clock rollover, a frozen process, memory corruption, a crash loop); 17 of 11,458 beats annotated in MIT-BIH missed. The same faults in a one-process build of the same code, with the same checkpoints: <strong>275.1 bed-s</strong> blind, 206 of 11,386 beats missed, in 50 replays. Without our checkpoints, as a plain one-process monitor: 479 of 11,403 beats missed and 852 labelled differently, 227.7 bed-s blind."
   },
   {
    "value": "0 KB",
@@ -95,7 +95,7 @@
   },
   {
    "value": "0 of 11,208",
-   "html": "detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, 16 runs of 60 s), with Steadybeat's priorities and gatewayd's CPU budget. The same build with every process at gatewayd's priority and no CPU budget: <strong>1,014 of 2,514</strong> updates missed it (starved detectors ran far fewer cycles), DETECTOR DOWN was raised 282 times (prio: 0), and the alarm rules went without a detector update for 3,730 of 4,305 bed-seconds (prio: 0). Newest sample to the alarm rules p99: 2.9 ms vs 10.9 s. No beat was lost in either build (6,672 each): late detectors resume from their checkpoint. In a sweep of 1 to 16 spinning threads (2 runs each), the flat build first missed a deadline at 4 threads; the build with priorities missed 0. With a CPU budget on every network thread (SCHED_SPORADIC, 1 ms per 200 ms per worker), the build with flat priorities missed 0 of 11,211 instead of 1,004 of 2,520, and raised DETECTOR DOWN 0 times instead of 270 (16 runs each). In a sweep of 4 to 64 spinning threads (2 runs each), the budgeted flat build missed no deadline at any count; without the budget, the first miss came at 8 threads."
+   "html": "detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, 16 runs of 60 s), with Steadybeat's priorities and gatewayd's CPU budget. The same build with every process at gatewayd's priority and no CPU budget: <strong>1,014 of 2,514</strong> updates missed it (starved detectors ran far fewer cycles), DETECTOR DOWN was raised 282 times (prio: 0), and the alarm rules went without a detector update for 3,730 of 4,305 bed-seconds (prio: 0). Newest sample to the alarm rules p99: 2.9 ms vs 10.9 s. No beat was lost in either build (6,672 each): late detectors resume from their checkpoint. In a sweep of 1 to 16 spinning threads (2 runs each), the flat build first missed a deadline at 4 threads; the build with priorities missed 0. With a CPU budget on every network thread (SCHED_SPORADIC, 1 ms per 200 ms per worker), the build with flat priorities missed 0 of 11,211 instead of 1,004 of 2,520, and raised DETECTOR DOWN 0 times instead of 270 (16 runs each). In a sweep of 4 to 64 spinning threads (2 runs each), the budgeted flat build missed no deadline at any count; without the budget, the same flat build first missed at 8 threads in this sweep and at 4 in the first one (2 misses at 4 threads there, 0 here; 2 runs per count)."
   },
   {
    "value": "99.77%",
@@ -111,7 +111,7 @@
   },
   {
    "value": "4,021 ms",
-   "html": "slowest of 46 alarms during those faults, from the beat that triggered it to the alarm being raised. While the alarm engine itself is hung, alarms wait until faultd's watchdog has replaced it. The alarm engine flags anything over 10 s as late."
+   "html": "slowest of 46 alarms during those faults, from the beat that triggered it to the alarm being raised. While the alarm engine itself is hung, alarms wait until faultd's watchdog has replaced it. The alarm engine flags anything over 10 s as late. With no fault, in the 5 control runs: TACHY 0.59-0.62 s, V-TACH 0.88-0.91 s after the beat: the detector confirms a beat only after up to 0.62 s more signal (its T-wave check and 150 ms integration window), the classifier labels a beat only once the next beat and 0.45 s after its R wave have arrived, and the detector reads the ECG every 0.2 s. Rate alarms need 8 beats, V-TACH 4 V beats in a row."
   },
   {
    "value": "484",
@@ -711,7 +711,86 @@
     "ann_missed": 479.0
    }
   },
-  "method_html": "Measured: each fault class replayed 10 times (different seeds) on each build in QEMU, 20 s of monitoring, the fault, then 45 s. <em>Blind</em>: time the alarm engine got no update from a bed's detector for more than 0.5 s, summed over the 4 beds. Beats missed (on the cards): scored against the MIT-BIH cardiologists' annotations. Beats relabelled, and the counts on the run tiles: compared by position with an uninterrupted replay of the same recordings. The one-process build runs the same code, with the same checkpoints and the same QNX restart (SLM), as one process with one thread per component. The defects are planted on purpose and marked in the source; scribble is a fault model, not an exploit."
+  "method_html": "Measured: each fault class replayed 10 times (different seeds) on each build in QEMU, 20 s of monitoring, the fault, then 45 s. <em>Blind</em>: time the alarm engine got no update from a bed's detector for more than 0.5 s, summed over the 4 beds. Beats missed (on the cards): scored against the MIT-BIH cardiologists' annotations. Beats relabelled, and the counts on the run tiles: compared by position with an uninterrupted replay of the same recordings. The one-process build runs the same code, with the same checkpoints and the same QNX restart (SLM), as one process with one thread per component. The defects are planted on purpose and marked in the source; scribble is a fault model, not an exploit.",
+  "per_fault": {
+   "classes": [
+    "flood",
+    "rollover",
+    "freeze"
+   ],
+   "micro": {
+    "runs": 30,
+    "blind_bed_s": 0.0,
+    "beds_blind": 0.0,
+    "blind_per_bed_s": 0.0,
+    "missed": 0.0,
+    "label_changed": 0.0,
+    "station_restarts": 0.0,
+    "runs_missed_beats": 0
+   },
+   "mono": {
+    "runs": 30,
+    "blind_bed_s": 4.84,
+    "beds_blind": 4.0,
+    "blind_per_bed_s": 1.21,
+    "missed": 0.0,
+    "label_changed": 0.0,
+    "station_restarts": 1.0,
+    "runs_missed_beats": 0
+   },
+   "plain": {
+    "runs": 30,
+    "blind_bed_s": 4.84,
+    "beds_blind": 4.0,
+    "blind_per_bed_s": 1.21,
+    "missed": 9.5,
+    "label_changed": 17.9,
+    "station_restarts": 1.0,
+    "runs_missed_beats": 30
+   }
+  },
+  "micro_missed_by_class": {
+   "loop": 17
+  },
+  "control_latency_ms": {
+   "TACHY": {
+    "min": 590,
+    "max": 623,
+    "n": 5
+   },
+   "V-TACH": {
+    "min": 879,
+    "max": 912,
+    "n": 5
+   }
+  },
+  "latency_why": "the detector confirms a beat only after up to 0.62 s more signal (its T-wave check and 150 ms integration window), the classifier labels a beat only once the next beat and 0.45 s after its R wave have arrived, and the detector reads the ECG every 0.2 s",
+  "scribble": {
+   "runs": 10,
+   "mono_stalled": [
+    {
+     "run": "mono-scribble-6",
+     "bed": 2,
+     "record": "203",
+     "ann_missed": 67,
+     "ann_beats": 67,
+     "false_asystole": true,
+     "vtach_missing": true
+    },
+    {
+     "run": "mono-scribble-8",
+     "bed": 1,
+     "record": "208",
+     "ann_missed": 73,
+     "ann_beats": 73,
+     "false_asystole": true,
+     "vtach_missing": false
+    }
+   ],
+   "mono_runs_missed_beats": 5,
+   "mono_station_crash_runs": 1,
+   "micro_runs_missed_beats": 0
+  }
  },
  "realtime": {
   "units": "ms",

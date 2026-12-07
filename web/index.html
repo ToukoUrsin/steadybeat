@@ -54,12 +54,12 @@
         </div>
         <div class="cta-act">
           <figure class="headline" id="headline">
-            <figcaption>Seconds a bed went without a working beat detector, added up over 4 beds and <span id="hl-runs">50</span> recorded replays of the faults behind <span id="hl-recalls">14</span> FDA recalls</figcaption>
+            <figcaption>Per network fault, how long each bed went without a working beat detector</figcaption>
             <div class="hl-pair">
-              <div class="hl-side ok"><span class="hl-l">This station: nine QNX processes</span><b id="hl-micro">0.0<i>s</i></b></div>
-              <div class="hl-side bad"><span class="hl-l">The same code as one process</span><b id="hl-mono">275.1<i>s</i></b></div>
+              <div class="hl-side ok"><span class="hl-l">This station: nine QNX processes</span><b id="hl-micro">0<i>s</i></b><span class="hl-sub" id="hl-micro-sub">0 beats missed</span></div>
+              <div class="hl-side bad"><span class="hl-l">The same code as one process</span><b id="hl-mono">1.2<i>s</i></b><span class="hl-sub" id="hl-mono-sub">all 4 beds; without our checkpoints also <b>about 10 beats missed</b></span></div>
             </div>
-            <a class="hl-more" href="#rp-h">See every run</a>
+            <p class="hl-foot"><span id="hl-how">Mean of 10 recorded replays each of a flood, a clock rollover and a frozen process.</span> <span id="hl-foot">Nine processes, all 50 replays of all five faults: 17 beats missed, all in the crash loop.</span> <a class="hl-more" href="#rp-h">See every run</a></p>
           </figure>
           <button id="hero-btn" class="btn btn-hero" disabled>Replay this recall on QNX</button>
           <p class="cta-what" id="cta-what">&nbsp;</p>
@@ -87,6 +87,7 @@
     <section class="log-sec" aria-labelledby="log-h">
       <h2 id="log-h">What happened</h2>
       <ol id="log" class="log" aria-live="polite"></ol>
+      <details class="more"><summary>Why an alarm comes most of a second after its beat</summary><p class="hint" id="lat-why">Each alarm's delay is counted from the moment its triggering beat was recorded. The detector confirms a beat only after up to 0.62 s more signal (its T-wave check and 150 ms integration window), the classifier labels a beat only once the next beat and 0.45 s after its R wave have arrived, and the detector reads the ECG every 0.2 s. Rate alarms need 8 beats, V-TACH 4 V beats in a row. The alarm engine counts anything over 10 s as late.</p></details>
     </section>
     <section class="patient" aria-labelledby="pat-h">
       <h2 id="pat-h">Change the patient</h2>
@@ -106,8 +107,9 @@
     <section class="replays" id="replays" aria-labelledby="rp-h">
       <h2 id="rp-h">Every replay of both builds</h2>
       <p class="rp-cap" id="rp-cap">Loading the recorded runs…</p>
+      <div class="tw-cmp rp-cmp" role="group" aria-label="One-process build on the grid"><span>Compare with</span><button type="button" class="tw-base" data-b="plain" aria-pressed="true">Plain one process, no checkpoints</button><button type="button" class="tw-base" data-b="mono" aria-pressed="false">One process with our checkpoints</button></div>
       <ul class="rp-key" aria-label="How to read the tiles">
-        <li><span>Each pair of tiles is one seed: <b>left</b>, this station (nine processes); <b>right</b>, the same code as one process</span></li>
+        <li><span>Each pair of tiles is one seed: <b>left</b>, this station (nine processes); <b>right</b>, <span id="rp-key-right">a plain one-process monitor (no checkpoints)</span></span></li>
         <li><i class="rp-t ok" aria-hidden="true"></i>no harm</li>
         <li><i class="rp-t amb" aria-hidden="true"></i>beats missed or relabelled (count)</li>
         <li><i class="rp-t red" aria-hidden="true" style="--k:.35"></i><i class="rp-t red" aria-hidden="true" style="--k:1"></i>a bed without a detector (bed-seconds)</li>

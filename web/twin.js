@@ -12,7 +12,14 @@
   // the twin draws 5 s before the fault to 20 s after, whatever window twin.json carries
   let DATA = null; const PRE = 5, POST = 20;
   const LIVE_GAP = 1.5;
-  const ready = fetch('/twin.json').then((r) => r.json()).then((j) => { DATA = j; return j; }).catch(() => null);
+  // the recorded one-process build the live or recorded station is compared with:
+  // plain = a one-process monitor without our checkpoints (the default), mono = one process with them
+  const BASES = {
+    plain: { name: 'A plain one-process monitor', short: 'Plain one process, no checkpoints', build: 'one process, detectors restart fresh (no checkpoint resume)' },
+    mono: { name: 'One process, with our checkpoints', short: 'One process with our checkpoints', build: 'one process, detectors resume from our checkpoints' },
+  };
+  let BASE = 'plain';
+  const ready = fetch('/twin.json').then((r) => r.json()).then((j) => { DATA = j; if (j && BASES[j.default]) BASE = j.default; return j; }).catch(() => null);
 
   // ---------- what this page received, in server time (ms) ----------
   const store = { beats: { 1: [], 2: [], 3: [], 4: [] }, snaps: [], blind: { 1: [], 2: [], 3: [], 4: [] }, marks: [], records: {}, skews: [], skew: 0 };
@@ -21,6 +28,8 @@
   const Twin = {
     ready,
     data: () => DATA,
+    base: () => BASE,
+    bases: BASES,
     clock(serverAt) {
       const s = serverAt - Date.now();
       store.skews.push(s); if (store.skews.length > 40) store.skews.shift();
@@ -267,6 +276,13 @@
       c.strokeStyle = C.cursor; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx, T - 2); c.lineTo(cx, H - A); c.stroke();
     }
   }
+  // the recorded runs for a class against the chosen baseline: right = the one-process run, left = this station, same seed
+  function runsFor(cd) {
+    if (!cd) return { right: null, left: null };
+    const right = cd[BASE] || cd.mono || null;
+    const left = right === cd.plain ? cd.micro_plain : cd.micro;
+    return { right, left: left || null };
+  }
   function sideStat(side, cursor) {
     const cur = Math.min(cursor, POST);
     let det = 0, beats = 0, relab = 0, missed = 0;
@@ -286,6 +302,8 @@
     slot.innerHTML =
       '<div class="twin" role="group" aria-label="Live station beside the recorded one-process build">' +
       '<div class="tw-top"><p class="tw-title"></p><p class="tw-clock" aria-hidden="true"></p><div class="tw-acts"><button type="button" class="link-btn tw-again" hidden>Play again</button><button type="button" class="link-btn tw-close"></button></div></div>' +
+      '<div class="tw-cmp" role="group" aria-label="Recorded build on the right"><span>Compare with</span>' +
+      Object.keys(BASES).map((b) => '<button type="button" class="tw-base" data-b="' + b + '" aria-pressed="false">' + BASES[b].short + '</button>').join('') + '</div>' +
       '<div class="tw-sides">' +
       ['l', 'r'].map((s) => '<div class="tw-side tw-' + s + '"><div class="tw-h"><span class="tw-tag"></span><b class="tw-name"></b><span class="tw-call" aria-live="polite"></span></div>' +
         '<canvas class="tw-cv" role="img"></canvas><p class="tw-stat"></p><p class="tw-src"></p></div>').join('') +
@@ -296,6 +314,7 @@
     const v = { where, slot, root, mode: null, cls: null, r: null, t0: 0, start: 0, sides: null, cache: null, called: '' };
     $('.tw-close', root).addEventListener('click', () => Twin.hide(where));
     $('.tw-again', root).addEventListener('click', () => Twin.showRec(v.cls, where));
+    for (const b of root.querySelectorAll('.tw-base')) b.addEventListener('click', () => Twin.setBase(b.dataset.b));
     views[where] = v;
     return v;
   }
@@ -303,30 +322,34 @@
     if (!run) return '';
     const path = 'evidence/recalls/runs/' + run.run + '/trial.json';
     const med = mono && run.harmed_of ? ', the median by missed and relabelled beats of the ' + run.of + ' of ' + run.harmed_of + ' runs in which beats changed (in the other ' + (run.harmed_of - run.of) + ' the corruption hit nothing that mattered)' : mono && run.of > 1 ? ', the median of ' + run.of + ' runs by ' + (cls === 'scribble' ? 'missed and relabelled beats' : 'blind bed-seconds') : mono ? '' : ', same seed as the one-process run';
-    return 'Recorded with KVM: run <code>' + esc(run.run) + '</code>' + med + '. Source: <a href="' + GH + encodeURIComponent(run.run) + '/trial.json" target="_blank" rel="noopener">' + esc(path) + '</a>';
+    const s = run.summary || {}, mn = run.mean;
+    // what this run did, beside the mean of all runs of this build and fault
+    const did = mono ? ' This run: ' + (s.missed || 0) + ' beats missed, ' + (s.label_changed || 0) + ' relabelled' + (mn && run.n ? ' (mean of ' + run.n + ': ' + mn.missed + ' and ' + mn.label_changed + ')' : '') + '.' : '';
+    return 'Recorded with KVM: run <code>' + esc(run.run) + '</code>' + med + '.' + did + ' Source: <a href="' + GH + encodeURIComponent(run.run) + '/trial.json" target="_blank" rel="noopener">' + esc(path) + '</a>';
   }
   function setup(v, mode, cls) {
-    const cd = DATA && DATA.classes && DATA.classes[cls];
+    const cd = DATA && DATA.classes && DATA.classes[cls], pr = runsFor(cd), base = cd && pr.right === cd.plain ? 'plain' : 'mono';
+    for (const b of v.root.querySelectorAll('.tw-base')) { const on = b.dataset.b === base; b.setAttribute('aria-pressed', String(on)); b.disabled = !cd || !cd[b.dataset.b]; }
     v.mode = mode; v.cls = cls; v.cache = null; v.called = ''; v.resulted = false;
     const L = $('.tw-l', v.root), Rt = $('.tw-r', v.root);
     $('.tw-tag', L).textContent = mode === 'live' ? 'LIVE' : 'RECORDED';
     $('.tw-tag', L).className = 'tw-tag ' + (mode === 'live' ? 'live' : 'rec');
     $('.tw-name', L).textContent = mode === 'live' ? 'This QNX station, live now' : 'This station’s nine processes';
     $('.tw-src', L).innerHTML = mode === 'live' ? (cls === 'loop' ? 'Each tick is a beat as it reached this page from QNX, by arrival time. Grey: nothing reached this page for over ' + LIVE_GAP + ' s.'
-      : '<b class="tw-why">This page reads QNX through gatewayd, the process this fault hits,</b> so its feed pauses (grey: nothing for over ' + LIVE_GAP + ' s). Detector status comes over QNX\'s serial console, which does not pass through gatewayd.') : srcHtml(cd && cd.micro, false);
+      : '<b class="tw-why">This page reads QNX through gatewayd, the process this fault hits,</b> so its feed pauses (grey: nothing for over ' + LIVE_GAP + ' s). Detector status comes over QNX\'s serial console, which does not pass through gatewayd.') : srcHtml(pr.left, false);
     $('.tw-tag', Rt).textContent = 'RECORDED'; $('.tw-tag', Rt).className = 'tw-tag rec';
-    $('.tw-name', Rt).textContent = 'The same code as one process';
-    $('.tw-src', Rt).innerHTML = cd ? srcHtml(cd.mono, true, cls) : 'No recorded run for this fault.';
+    $('.tw-name', Rt).textContent = BASES[base].name;
+    $('.tw-name', Rt).title = 'The same code built as ' + BASES[base].build;
+    $('.tw-src', Rt).innerHTML = cd ? srcHtml(pr.right, true, cls) : 'No recorded run for this fault.';
     $('.tw-call', L).textContent = ''; $('.tw-call', Rt).textContent = '';
     $('.tw-call', L).className = 'tw-call'; $('.tw-call', Rt).className = 'tw-call';
     $('.tw-result', v.root).textContent = '';
     $('.tw-again', v.root).hidden = mode === 'live';
     $('.tw-close', v.root).textContent = v.where === 'hero' ? 'Back to the recall' : 'Close';
-    v.right = cd && cd.mono ? recSide(cd.mono) : null;
-    v.left = mode === 'rec' && cd && cd.micro ? recSide(cd.micro) : null;
-    v.quiet = cls === 'scribble' || !!(v.right && v.right.quiet) || !!(v.left && v.left.quiet);
+    v.right = pr.right ? recSide(pr.right) : null;
+    v.left = mode === 'rec' && pr.left ? recSide(pr.left) : null;
     $('.tw-cv', L).setAttribute('aria-label', mode === 'live' ? 'Beats arriving live from the four beds of this station' : 'Recorded beats from this station’s build');
-    $('.tw-cv', Rt).setAttribute('aria-label', 'Recorded beats from the one-process build');
+    $('.tw-cv', Rt).setAttribute('aria-label', 'Recorded beats from ' + BASES[base].name.toLowerCase());
   }
   function reveal(v) {
     if (v.where === 'hero') { const st = document.getElementById('stage'); st.dataset.view = 'twin'; $('#cta').inert = true; v.slot.inert = false; }
@@ -361,6 +384,22 @@
     if (where === 'hero') { const st = document.getElementById('stage'); st.dataset.view = 'cta'; $('#cta').inert = false; v.slot.inert = true; const b = document.getElementById('hero-btn'); if (b && !b.disabled) b.focus({ preventScroll: true }); }
     else v.slot.hidden = true;
   };
+  // switch the recorded build on the right everywhere, keeping each view where it is in time
+  Twin.setBase = function (b) {
+    if (!BASES[b] || b === BASE) return;
+    BASE = b;
+    for (const w in views) {
+      const v = views[w];
+      if (!v.mode) continue;
+      const keep = { t0: v.t0, start: v.start, r: v.r, title: v.title, resulted: v.resulted, res: $('.tw-result', v.root).innerHTML };
+      setup(v, v.mode, v.cls);
+      Object.assign(v, { t0: keep.t0, start: keep.start, r: keep.r, title: keep.title, resulted: keep.resulted });
+      $('.tw-result', v.root).innerHTML = keep.res;
+      v.done = false;
+    }
+    loop();
+    document.dispatchEvent(new CustomEvent('twinbase', { detail: b }));
+  };
   Twin.liveWhere = () => { for (const w in views) if (views[w].mode === 'live') return w; return null; };
   Twin.result = function (html) { for (const w in views) if (views[w].mode === 'live') { $('.tw-result', views[w].root).innerHTML = html; views[w].resulted = true; views[w].done = false; } };
   // the hero's twin is laid out (hidden) from the start, so the stage never changes height when it appears
@@ -387,7 +426,7 @@
     const dash = (n) => cur > 0 ? n : '–';
     // beats can be scored as missed or relabelled only against a reference, after the run: the live side counts beats
     const fmt = (s, live) => s ? '<span>Detectors running</span> <b class="' + (s.det < 4 ? 'bad' : 'ok') + '">' + s.det + ' of 4</b>' +
-      (v.quiet && !live ? '<span>Missed so far</span> <b class="' + (s.missed ? 'bad' : '') + '">' + dash(s.missed) + '</b><span>Relabelled so far</span> <b class="' + (s.relab ? 'bad' : '') + '">' + dash(s.relab) + '</b>'
+      (!live ? '<span>Missed so far</span> <b class="' + (s.missed ? 'bad' : '') + '">' + dash(s.missed) + '</b><span>Relabelled so far</span> <b class="' + (s.relab ? 'bad' : '') + '">' + dash(s.relab) + '</b>'
         : '<span>Beats since the fault</span> <b>' + dash(s.beats) + '</b>') + (s.frozen ? '<span class="fz">' + (live ? 'Page feed paused' : 'Screen frozen') + '</span>' : '') : '';
     const sl = left && sideStat(left, cursor), sr = v.right && sideStat(v.right, cursor);
     const hl = fmt(sl, v.mode === 'live'), hr = fmt(sr, false);
@@ -399,9 +438,9 @@
     if (call && v.right.groups.some((g) => g.beds.size >= 3 && g.t <= cur)) call = 'Whole station restarted';
     const nb = (n) => n + (n === 1 ? ' beat' : ' beats') + ' missed or relabelled';
     let lt = '', lc = '';
-    if (call && v.quiet && sr && sr.bad > 0) call += ' · ' + nb(sr.bad);
+    if (call && sr && sr.bad > 0) call += ' · ' + nb(sr.bad);
     if (call) { const ok = sl && sl.det === 4; lt = v.cls === 'loop' && sl ? 'Only one bed\'s detector restarts' : ok ? (v.mode === 'live' ? 'Every bed still monitored inside QNX' : 'Every bed still monitored') : sl ? sl.det + ' of 4 detectors running' : ''; lc = ok || v.cls === 'loop' ? 'good' : 'bad'; }
-    else if (v.quiet && sr && sr.bad > 0) {
+    else if (sr && sr.bad > 0) {
       call = nb(sr.bad);
       if (v.mode === 'rec' && sl) { lt = sl.bad ? nb(sl.bad) : 'No beat missed or relabelled'; lc = sl.bad ? 'bad' : 'good'; }
       // live: beats are scored only after the run, so say what can be seen now

@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Pick, for each recall fault, the one-process run the page replays beside the live QNX run.
+"""Pick, for each recall fault, the one-process runs the page replays beside the live QNX run.
 
 usage: make_twin.py evidence/recalls/runs web/twin.json [web/replays.json]
 
-For each fault class: the mono-<cls>-N run whose blind bed-seconds is the median of its 10 runs
-(the lower median, so it never picks the worst run; for memory corruption the median of
-missed plus relabelled beats, its usual harm), and the micro run with the same seed.
+Two one-process baselines, picked the same way:
+  plain  the plain one-process monitor, no checkpoint resume (MONO=1 NO_RESUME=1): the page's default
+  mono   the same code as one process with our checkpoints (MONO=1)
+For each fault class and baseline: the <build>-<cls>-N run whose blind bed-seconds is the median of its
+10 runs (the lower median, so it never picks the worst run; for memory corruption the median of
+missed plus relabelled beats, its usual harm), and the micro run with the same seed ("micro" pairs with
+mono, "micro_plain" with plain).
 Each run is cut to 10 s before the injection and 30 s after it, times relative to the injection:
   beats   per bed: [arrival time, label, status] as the network client received them; status
           1 = same beat as the uninterrupted run, 0 = extra beat, 2 = label changed
@@ -58,16 +62,17 @@ def cut(t):
         r["probe"] = {k: p[k]["result"] for k in ("kill", "open", "fork") if isinstance(p.get(k), dict)}
     return r
 
-res = {"pre": PRE, "post": POST, "classes": {}}
+res = {"pre": PRE, "post": POST, "default": "plain", "classes": {}}
 names = sorted(os.listdir(runs))
-for cls in sorted({n.split("-")[1] for n in names if n.startswith("mono-")}):
-    if cls == "control": continue
-    mono = [n for n in names if n.startswith(f"mono-{cls}-") and os.path.exists(os.path.join(runs, n, "trial.json"))]
-    ts = {n: load(n) for n in mono}
-    if not ts: continue
+
+def pick_run(build, cls):
+    """the representative run of build for cls, cut for the page, or None"""
+    cand = [n for n in names if n.startswith(f"{build}-{cls}-") and os.path.exists(os.path.join(runs, n, "trial.json"))]
+    ts = {n: load(n) for n in cand}
+    if not ts: return None
     # memory corruption mostly harms silently (beats missed or relabelled, no crash): rank those runs by that
     key = (lambda s: (s["missed"] + s["label_changed"], s["blind_bed_s"])) if cls == "scribble" else (lambda s: (s["blind_bed_s"], s["missed"]))
-    order = sorted(mono, key=lambda n: (key(ts[n]["summary"]), n))
+    order = sorted(cand, key=lambda n: (key(ts[n]["summary"]), n))
     harmed = None
     if cls == "scribble":
         # most corrupted runs change nothing; the median of all would show no harm at all, so show the
@@ -77,22 +82,33 @@ for cls in sorted({n.split("-")[1] for n in names if n.startswith("mono-")}):
     pick = order[(len(order) - 1) // 2]
     m = cut(ts[pick]); m["run"] = pick
     m["of"] = len(order)
-    if harmed is not None: m["harmed_of"] = len(mono)
-    micro = f"micro-{cls}-{pick.rsplit('-', 1)[1]}"
-    entry = {"mono": m}
-    if os.path.exists(os.path.join(runs, micro, "trial.json")):
-        q = cut(load(micro)); q["run"] = micro; entry["micro"] = q
-    res["classes"][cls] = entry
+    if harmed is not None: m["harmed_of"] = len(cand)
+    # the run's own totals beside the mean of all of this build's runs of this class, for the label
+    m["mean"] = {k: round(sum(ts[n]["summary"][k] for n in cand) / len(cand), 2) for k in ("blind_bed_s", "missed", "label_changed")}
+    m["n"] = len(cand)
+    return m
+
+for cls in sorted({n.split("-")[1] for n in names if n.startswith("mono-")}):
+    if cls == "control": continue
+    entry = {}
+    for build, mkey in (("plain", "micro_plain"), ("mono", "micro")):
+        m = pick_run(build, cls)
+        if not m: continue
+        entry[build] = m
+        micro = f"micro-{cls}-{m['run'].rsplit('-', 1)[1]}"
+        if os.path.exists(os.path.join(runs, micro, "trial.json")):
+            q = cut(load(micro)); q["run"] = micro; entry[mkey] = q
+    if entry: res["classes"][cls] = entry
 json.dump(res, open(out, "w"), separators=(",", ":"))
 if len(sys.argv) > 3:
     # every run, one line each: the page's grid of all replays
     keep = ("blind_bed_s", "beds_blind", "missed", "label_changed", "display_gap_s", "station_restarts", "ann_beats", "ann_missed")
     allr = []
     for n in names:
-        if n.split("-")[0] not in ("micro", "mono"): continue   # the page's grid: the two headline builds (not plain)
+        if n.split("-")[0] not in ("micro", "mono", "plain"): continue   # the page's grid: this station beside either one-process build
         p = os.path.join(runs, n, "trial.json")
         if not os.path.exists(p): continue
         t = json.load(open(p))
         allr.append({"run": n, "build": n.split("-")[0], "cls": t["cls"], "seed": t["seed"], **{k: t["summary"].get(k) for k in keep}})
     json.dump({"runs": allr}, open(sys.argv[3], "w"), separators=(",", ":"))
-print({c: (v["mono"]["run"], v["mono"]["summary"]["blind_bed_s"]) for c, v in res["classes"].items()})
+print({c: {b: (v[b]["run"], v[b]["summary"]["blind_bed_s"], v[b]["summary"]["missed"]) for b in ("plain", "mono") if b in v} for c, v in res["classes"].items()})

@@ -107,11 +107,27 @@ code{font:500 max(.92em,12px) var(--mono);color:var(--ink)}
 .hl-side{display:flex;flex-direction:column;gap:6px;padding:12px 14px 12px;min-width:0}
 .hl-side+.hl-side{border-left:1px solid var(--line2);background:#1a0b0a}
 .hl-l{font-size:13px;line-height:1.3;color:var(--ink);font-weight:550}
-.hl-side b{font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
-.hl-side b i{font-style:normal;font-size:.42em;font-weight:500;margin-left:3px;letter-spacing:0;opacity:.8}
-.hl-side.ok b{color:var(--ecg)}
-.hl-side.bad b{color:var(--hi-ink)}
+.hl-side>b{font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.hl-side>b i{font-style:normal;font-size:.42em;font-weight:500;margin-left:3px;letter-spacing:0;opacity:.8}
+.hl-side.ok>b{color:var(--ecg)}
+.hl-side.bad>b{color:var(--hi-ink)}
 .hl-more{display:inline-block;margin-top:6px;font-size:13px;color:var(--dim);padding:4px 0}
+.hl-sub{font-size:13px;line-height:1.35;color:var(--dim)}
+.hl-sub b{color:var(--ink);font-weight:600}
+.hl-foot{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--dim)}
+.hl-foot .hl-more{margin:0 0 0 4px;padding:0}
+.cta-note a,.rc-other a{color:var(--ink)}
+/* which recorded one-process build the twin and the grid compare with */
+.tw-cmp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px;font-size:13px;color:var(--dim)}
+.tw-base{font:500 13px/1.2 var(--sans);padding:6px 10px;border:1px solid var(--line2);background:none;color:var(--dim);border-radius:4px;cursor:pointer}
+.tw-base:hover{color:var(--ink)}
+.tw-base[aria-pressed=true]{background:var(--panel2);color:var(--ink);border-color:var(--gold)}
+.tw-base:disabled{opacity:.5;cursor:default}
+.tw-base:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rp-cmp{margin:0 0 12px}
+.rc .worst{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--ink);border-left:3px solid var(--hi-ink);padding-left:10px}
+.rc .worst b{color:var(--hi-ink);font-weight:600}
+.rc-live p.rc-other{margin:0}
 .cta-what b{color:var(--ink);font-weight:600}
 .btn-hero{display:flex;width:100%;justify-content:center;align-items:center;min-height:62px;font:650 19px/1.2 var(--sans)!important;letter-spacing:-.01em;background:var(--gold)!important;color:#111!important;border:0!important;border-radius:6px!important;padding:16px 24px!important;box-shadow:0 8px 20px -8px rgba(0,0,0,.7);transition:background .15s,transform .1s,box-shadow .2s}
 .btn-hero:hover:not(:disabled){background:var(--gold-hi)!important}
@@ -425,7 +441,7 @@ a.rp-t:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   .ev b{font-size:22px}
   .probe-res div{grid-template-columns:minmax(0,1fr) 96px 96px;gap:8px}
   .probe-res .pr-mem dd b{font-size:16px}
-  .hl-side b{font-size:32px}
+  .hl-side>b{font-size:32px}
   .hl-side{padding:8px 10px;gap:4px}
   .hl-l{font-size:12.5px}
   .headline{margin:0 0 12px}

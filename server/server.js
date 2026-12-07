@@ -29,6 +29,27 @@ const ECG_KEEP = 60, BEATS_KEEP = 80, EVENTS_KEEP = 60, CONSOLE_KEEP = 120;
 
 function send(c, type, data) { c.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`); }
 function broadcast(type, data) { for (const c of clients) send(c, type, data); }
+// the same event, made for each client (what is "mine" differs per visitor)
+function broadcastEach(type, fn) { for (const c of clients) send(c, type, fn(c)); }
+
+// ---------- visitors ----------
+// Each page sends its visitor id (kept per browser tab) on /events and with every command. Viewers are the
+// distinct ids among sockets that are still open: a reload or an EventSource reconnect whose old socket has
+// not closed yet is still one visitor.
+const VID_RE = /^[A-Za-z0-9_-]{8,40}$/;
+const alive = (c) => !c.destroyed && c.writable && c.socket && !c.socket.destroyed;
+function liveVids() {
+  const s = new Set();
+  for (const c of clients) { if (alive(c)) s.add(c.vid); else clients.delete(c); }
+  return s;
+}
+let viewersSent = -1;
+setInterval(() => viewersNow(), 5000);   // sockets that died without a close event leave the count too
+function viewersNow(force) {
+  const n = liveVids().size;
+  if (n !== viewersSent || force) { viewersSent = n; broadcast('viewers', { n }); }
+  return n;
+}
 
 // ---------- QNX in QEMU ----------
 let qemu = null;
@@ -343,6 +364,41 @@ const RECALL_CLASSES = new Set(['flood', 'rollover', 'freeze', 'scribble', 'loop
 const RECALL_MS = { flood: 30000, rollover: 30000, freeze: 30000, scribble: 30000, loop: 40000 };
 const RECALL_COOLDOWN_MS = 10000;
 let recall = null, recallSeq = 0;
+// Replays wait in a queue, first in first out, one entry per visitor. A visitor's entry starts by itself
+// when the replay before it and the 10 s after it are over, and is dropped when that visitor's page has been
+// gone for RQ_GRACE_MS (an EventSource reconnect is not leaving).
+const RQ_MAX = 20, RQ_GRACE_MS = 5000;
+const rq = [], rqLeave = {};
+let rqTimer = null;
+const recallFreeAt = () => (recall ? recall.at + recall.ms + RECALL_COOLDOWN_MS : 0);
+function rqStarts() {   // when each queued replay should start (server clock)
+  let t = Math.max(Date.now(), recallFreeAt());
+  return rq.map((q) => { const s = t; t += RECALL_MS[q.cls] + RECALL_COOLDOWN_MS; return s; });
+}
+function queueView(c) {
+  const st_ = rqStarts(), k = rq.findIndex((q) => q.vid === c.vid);
+  return { n: rq.length, now: Date.now(), pos: k + 1, cls: k >= 0 ? rq[k].cls : null, startsAt: k >= 0 ? st_[k] : null,
+    nextAt: Math.max(Date.now(), recallFreeAt()), lastAt: rq.length ? st_[rq.length - 1] + RECALL_MS[rq[rq.length - 1].cls] + RECALL_COOLDOWN_MS : Math.max(Date.now(), recallFreeAt()) };
+}
+function queueChanged() { broadcastEach('queue', queueView); }
+function runQueue() {
+  clearTimeout(rqTimer); rqTimer = null;
+  if (!rq.length) return;
+  const wait = recallFreeAt() - Date.now();
+  if (wait > 0) { rqTimer = setTimeout(runQueue, wait + 20); return; }
+  // QNX or its gateway is not reachable right now: try again shortly, the entry keeps its place
+  if (!gw || !st.live || gwDown) { rqTimer = setTimeout(runQueue, 1000); return; }
+  const q = rq.shift();
+  startRecall(q.cls, q.vid);
+  queueChanged();
+}
+function dropQueued(vid) {
+  const k = rq.findIndex((q) => q.vid === vid);
+  if (k < 0) return;
+  rq.splice(k, 1);
+  queueChanged();
+  runQueue();
+}
 function bedNow() {
   const o = {};
   for (let b = 1; b <= 4; b++) {
@@ -352,7 +408,7 @@ function bedNow() {
   }
   return o;
 }
-function startRecall(cls) {
+function startRecall(cls, vid) {
   const seed = 1 + Math.floor(Math.random() * 1e6);
   const lines = [];
   if (cls === 'flood') {
@@ -368,16 +424,18 @@ function startRecall(cls) {
     const h = hist[b], s0 = h.find((x) => x[0] >= now - ms), s1 = h[h.length - 1];
     pre[b] = s0 && s1 && s1[0] - s0[0] > ms * 0.8 ? { beats: s1[1] - s0[1], qrsd_restarts: s1[2] - s0[2], s: (s1[0] - s0[0]) / 1000 } : null;
   }
-  recall = { id: ++recallSeq, cls, bed, seed, at: now, ms, before: bedNow(), pre,
+  recall = { id: ++recallSeq, cls, bed, seed, at: now, ms, before: bedNow(), pre, vid: vid || null,
     deaths: {}, gapMs: 0, result: null, frozen: cls === 'freeze' };
   gw.write(lines.join('\n') + '\n');
   lastCmd = Date.now();
   const entry = { cmd: 'recall', cls, bed, id: recall.id, at: recall.at, ms: recall.ms };
   st.cmds.push(entry);
   if (st.cmds.length > 40) st.cmds.shift();
-  broadcast('cmd', entry);
+  broadcastEach('cmd', (c) => ({ ...entry, mine: !!vid && c.vid === vid }));
   const r = recall;
   setTimeout(() => finishRecall(r), r.ms);
+  // the next queued replay waits for this one and the 10 s after it
+  rqTimer = rqTimer || setTimeout(runQueue, r.ms + RECALL_COOLDOWN_MS + 20);
 }
 function finishRecall(r) {
   if (recall !== r) return;
@@ -390,16 +448,36 @@ function finishRecall(r) {
   const dd = r.deaths, n = (k) => dd[k] || 0;
   r.result = { live: st.live, beds, pre: r.pre, clinical_restarts: n('ecgd') + n('alarmd') + n('beatnet') + n('qrsd1') + n('qrsd2') + n('qrsd3') + n('qrsd4'),
     alarmd_restarts: n('alarmd'), gatewayd_restarts: n('gatewayd'), display_gap_s: r.gapMs / 1000, dropped_msgs: r.badMsgs || 0 };
-  broadcast('recall', recallView());
+  broadcastEach('recall', recallView);
+  queueChanged();
 }
-function recallView() {
+// what a visitor is told about the current replay: whether it is theirs, never whose it is
+function recallView(c) {
   if (!recall) return null;
-  const { before, deaths, ...v } = recall;
-  return v;
+  const { before, deaths, vid, ...v } = recall;
+  return { ...v, mine: !!vid && !!c && c.vid === vid };
 }
 
 const DEFAULT_RECORDS = ['208', '203', '119', '100'], RECORD_RESET_MS = 5 * 60 * 1000, recordTimers = {};
 function command(body, ip) {
+  const vid = typeof body.v === 'string' && VID_RE.test(body.v) ? body.v : null;
+  if (body.cmd === 'recall') {
+    // checked first: while someone's replay runs (and crashes gatewayd on purpose) the next visitor can still queue
+    if (!RECALL_CLASSES.has(body.cls)) return { ok: false, error: 'unknown recall class' };
+    const busy = recallFreeAt() - Date.now() > 0 || rq.length > 0;
+    if (busy) {
+      if (recall && !recall.result && vid && recall.vid === vid) return { ok: false, status: 409, error: 'your replay is still running' };
+      if (!vid || !liveVids().has(vid)) return { ok: false, status: 409, error: 'a replay is running; open the page to queue yours' };
+      const k = rq.findIndex((q) => q.vid === vid);
+      if (k >= 0) rq[k].cls = body.cls;   // one entry per visitor: a second press changes which fault, not the place
+      else if (rq.length >= RQ_MAX) return { ok: false, status: 429, error: 'too many replays are waiting; try again in a minute' };
+      else rq.push({ vid, cls: body.cls, at: Date.now() });
+      queueChanged();
+      runQueue();
+      const pos = rq.findIndex((q) => q.vid === vid);
+      return { ok: true, queued: true, pos: pos + 1, startsAt: rqStarts()[pos], now: Date.now() };
+    }
+  }
   if (gwDown) return { ok: false, status: 503, error: 'the network gateway is restarting; the beds are still monitored inside QNX' };
   if (!gw || !st.live) return { ok: false, status: 503, error: 'QNX is still booting' };
   if (recall && recall.frozen && !recall.result) return { ok: false, status: 503, error: "gatewayd is frozen by the replay, so nothing reaches QNX until faultd's watchdog replaces it, about 2 s after it froze" };
@@ -424,10 +502,8 @@ function command(body, ip) {
       cmd = { cmd: 'noise', bed, mode: 2 };   // lead off
     }
   } else if (body.cmd === 'recall') {
-    if (!RECALL_CLASSES.has(body.cls)) return { ok: false, error: 'unknown recall class' };
-    const busy = recall && recall.at + recall.ms + RECALL_COOLDOWN_MS - Date.now();
-    if (busy > 0) return { ok: false, status: 409, error: 'a replay is running; the next one can start in ' + Math.ceil(busy / 1000) + ' s' };
-    startRecall(body.cls);
+    startRecall(body.cls, vid);
+    queueChanged();
     return { ok: true, id: recall.id };
   } else return { ok: false, error: 'bad request' };
   if (queue.length >= QUEUE_MAX || queue.filter((q) => q.ip === ip).length >= QUEUE_PER_IP) return { ok: false, status: 429, error: 'busy' };
@@ -455,16 +531,31 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/events') {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' });
     res.write('retry: 1000\n\n');
+    if (req.socket.setKeepAlive) req.socket.setKeepAlive(true, 10000);   // a browser that vanished without closing is noticed
+    const v = url.searchParams.get('v');
+    res.vid = v && VID_RE.test(v) ? v : 'anon-' + Math.random().toString(36).slice(2);
+    clients.add(res);
+    clearTimeout(rqLeave[res.vid]); delete rqLeave[res.vid];
     send(res, 'init', {
       live: st.live, liveSince: st.liveSince, bootStartedAt: st.bootStartedAt, now: Date.now(),
       hello: st.hello, status: st.status, info: st.info, snap: st.snap, probe: st.probe,
-      ecg: st.ecg, beats: st.beats, events: st.events, console: st.console, cmds: st.cmds, recall: recallView(), gwDown: gwDown && gwDown.at,
-      replay: st.live ? null : replay, viewers: clients.size + 1,
+      ecg: st.ecg, beats: st.beats, events: st.events, console: st.console, cmds: st.cmds, recall: recallView(res), gwDown: gwDown && gwDown.at,
+      replay: st.live ? null : replay, viewers: liveVids().size, queue: queueView(res),
     });
-    clients.add(res);
-    broadcast('viewers', { n: clients.size });
-    const ka = setInterval(() => res.write(': ka\n\n'), 15000);
-    req.on('close', () => { clearInterval(ka); clients.delete(res); broadcast('viewers', { n: clients.size }); });
+    viewersNow(true);
+    const ka = setInterval(() => { if (alive(res)) res.write(': ka\n\n'); else bye(); }, 15000);
+    let gone = false;
+    const bye = () => {
+      if (gone) return; gone = true;
+      clearInterval(ka); clients.delete(res); viewersNow();
+      // this visitor's queued replay goes when the visitor does (after a short grace for a reconnect)
+      const id = res.vid;
+      if (rq.some((q) => q.vid === id) && !liveVids().has(id)) {
+        clearTimeout(rqLeave[id]);
+        rqLeave[id] = setTimeout(() => { delete rqLeave[id]; if (!liveVids().has(id)) dropQueued(id); }, RQ_GRACE_MS);
+      }
+    };
+    req.on('close', bye); res.on('close', bye); res.on('error', bye);
     return;
   }
   if (url.pathname === '/api/cmd' && req.method === 'POST') {
@@ -478,7 +569,7 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       if (tooBig) return;
       let r;
-      try { r = command(JSON.parse(body), req.headers['fly-client-ip'] || req.socket.remoteAddress); }
+      try { r = command(JSON.parse(body) || {}, req.headers['fly-client-ip'] || req.socket.remoteAddress); }
       catch { r = { ok: false, error: 'bad request' }; }
       res.writeHead(r.ok ? 200 : r.status || 400, { 'content-type': 'application/json' });
       res.end(JSON.stringify(r));

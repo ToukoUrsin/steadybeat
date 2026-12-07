@@ -24,6 +24,8 @@ Steadybeat is that design, built on QNX 8.0 and tested by crashing it hundreds o
 - **Anyone learning QNX.** [docs/CODELAB.md](docs/CODELAB.md) walks through writing the crash-proof driver and client step by step, and the live page lets you break each process and read the console while QNX recovers it.
 - **Reviewers who want proof, not a slide.** Every claim on the page is a measurement you can rerun (see below).
 
+**For a monitor maker's software team:** [docs/REUSE.md](docs/REUSE.md) lists what to take from this repo (the `/dev/ecg` resource manager, the SLM configuration, the checkpoint protocol, the watchdog, the locked-down network process, the test harnesses), with files, line counts, the QNX calls each relies on and what you replace. It also has a segregation table for IEC 62304 §5.3.5 and the steps for moving a one-process monitor to this layout.
+
 ## What it does
 
 Four beds each play back a real ECG recording from the MIT-BIH Arrhythmia Database in real time, at 360 Hz. Six QNX programs, run as nine processes (one `qrsd` per bed), turn the signal into beats, beat labels and alarms:
@@ -129,6 +131,21 @@ Every number below is produced by scripts in this repo and collected in [web/num
 | alarmd hung 5 times on the normal image with a page connected (tools/rt_hangcheck.py), against the previous build, which had no send timeout | **The ECG kept reaching the page**: at least 16 messages per second (20 without a hang), longest gap 0.45 s; previous build: down to 0 per second, longest gap 3.25 s. Within 0.46 s of each hang the page was told the alarm state was stale, until faultd had replaced alarmd (2.72 to 3.98 s). gatewayd restarted in neither | [evidence/realtime/hang/](evidence/realtime/hang/) |
 | Earlier runs (single faults, before the alarmd watchdog) | 886 faults; 20,426 of 20,426 beats identical | [evidence/campaigns/s41](evidence/campaigns/s41/), [s42](evidence/campaigns/s42/) |
 | Least privilege (gatewayd, uid 101, abilities dropped) | SIGKILL to alarmd: EPERM; open /dev/ecg/1 for writing: EACCES; fork(): EPERM | campaign.json `probe`, live on the page |
+
+## What QNX provides here
+
+Each result depends on a QNX mechanism. Every comparison is with the same code on the same QNX, built another way; none is a measurement of QNX itself.
+
+- **One address space per process** (the QNX process model): the network process can write 744 KB, all its own; memory corruption in it harmed 0 of 10 recall replays (one process: 5 of 10).
+- **SLM** ([image/snippets/slm.custom](image/snippets/slm.custom), `slm -R 600/min`): restarts only the process that failed. 1,109 faults, all 20,424 beats identical.
+- **Resource managers** (`resmgr_attach`, `io_read`, `io_devctl`): `/dev/ecg/N`, whose file offset is the sample index, so a restarted detector seeks back and rereads. 443 faults with resume: 0 beats missed; detectors that restart fresh: 484 of 10,214 missed.
+- **`MsgSend`/`MsgReceive` with `name_attach`, and `TimerTimeout`**: clients reconnect to a restarted server; gatewayd waits at most 250 ms. alarmd hung 5 times: the ECG kept reaching the page, longest gap 0.45 s (3.25 s on the build without the timeout).
+- **`procmgr_ability`** (and uid 101): SIGKILL to alarmd EPERM, open `/dev/ecg/1` for writing EACCES, `fork()` EPERM.
+- **`DCMD_PROC_MAPINFO`**: the kernel's map of the network process, the source of the 744 KB and 5,812 KB figures.
+- **`DCMD_PROC_TIDSTATUS`** (thread states and CPU time): faultd kills a spinning gatewayd after 2 s and spares a process that is only waiting; in the campaign it never had to replace the network process.
+- **`SCHED_FIFO` priorities**: thread storm, 0 of 11,208 detector updates missed the 200 ms deadline (every process at one priority, no budget: 1,014 of 2,514); detector cycle p99 0.17 ms vs 16.0 ms.
+- **`SCHED_SPORADIC`**: the CPU budget alone, 0 of 11,211 missed (without it: 1,004 of 2,520).
+- **`mkqnximage`**: one tree, three images (nine processes, one process, one process without resume); every run measured on images built from commit 5c20cc4.
 
 ## Where to see QNX doing the work (for reviewers)
 

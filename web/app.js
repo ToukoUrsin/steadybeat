@@ -17,6 +17,11 @@ const PROCS = [
 const TARGETS = new Set(['ecgd', 'qrsd', 'beatnet', 'alarmd']);
 const SIGNAME = { 11: 'SIGSEGV', 9: 'SIGKILL', 6: 'SIGABRT' };
 const $ = (s, el = document) => el.querySelector(s);
+// this tab's visitor id: the server counts viewers and queues replays by it (one queued replay per visitor)
+const VID = (() => {
+  const make = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => (x % 36).toString(36)).join('');
+  try { let v = sessionStorage.getItem('sb-vid'); if (!v || !/^[a-z0-9]{12}$/.test(v)) { v = make(); sessionStorage.setItem('sb-vid', v); } return v; } catch { return make(); }
+})();
 
 // ---------- state ----------
 let mode = 'connecting';         // connecting | replay | live
@@ -24,10 +29,12 @@ let fsrv = FS;
 const beds = {};
 function newBed(b) {
   return { b, ring: new Int16Array(RING), have: new Int32Array(RING).fill(-1), latest: -1, gain: 200,
-    beats: [], lastBeatId: -1, first: -1, clockI: null, clockT: 0, info: null, snap: null, el: null, lo: undefined, hi: undefined };
+    beats: [], lastBeatId: -1, first: -1, clockI: null, clockT: 0, info: null, snap: null, el: null, lo: undefined, hi: undefined,
+    snapDown: false, snapDownSince: 0, snapAt: 0, latch: {} };
 }
 let procs = {};                  // key name:bed -> comp
 let downSince = {};              // key -> time it was seen dying
+let alarmdDiedAt = 0;            // last time SLM reported the alarm engine dead (this page's clock)
 
 // ---------- DOM: beds ----------
 const tpl = $('#bed-tpl');
@@ -100,18 +107,18 @@ function recDesc(name) { const r = RECS.find((x) => x.name === name); return r ?
 
 function setButtons() {
   const off = mode !== 'live';
-  document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn, #hero-btn').forEach((b) => {
+  document.querySelectorAll('.kill, #probe-btn, .rec-sel').forEach((b) => {
     b.disabled = off;
     if (off) b.title = 'Available once QNX has booted'; else b.removeAttribute('title');
   });
-  heroBtn();
+  rcButtons();   // the replay buttons: start, queue or wait
 }
 
 async function post(body, btn, retry = 2) {
   lastTap = Date.now();
   if (btn) { btn.disabled = true; setTimeout(() => { if (mode === 'live' && !btn.classList.contains('on')) btn.disabled = false; }, 800); }
   try {
-    const r = await fetch('/api/cmd', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetch('/api/cmd', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, v: VID }) });
     const j = await r.json();
     // someone else's command got in first: try again shortly instead of dropping the click
     if (!j.ok && j.error === 'one at a time' && retry > 0) { setTimeout(() => post(body, null, retry - 1), 450); return j; }
@@ -124,6 +131,8 @@ $('#probe-btn').addEventListener('click', (e) => post({ cmd: 'probe' }, e.curren
 // ---------- stale data: gatewayd is connected but nothing arrives (a frozen gatewayd) ----------
 let lastData = 0;
 setInterval(() => {
+  // a "not answering" badge needs its 1 s to pass, and goes when snapshots stop coming at all (the feed is paused, not alarmd)
+  for (let b = 1; b <= 4; b++) { const o = beds[b]; if (o.snapDown) { if (mode !== 'live' || Date.now() - o.snapAt > 3000) o.snapDown = false; renderBed(o); } }
   if (mode !== 'live' || gwDownAt || !lastData) return;
   const chip = $('#chip'), quiet = Date.now() - lastData;
   if (quiet > 2000) { chip.dataset.state = 'gw'; $('#chip-text').textContent = 'No new data from QNX for ' + Math.floor(quiet / 1000) + ' s'; }
@@ -205,7 +214,7 @@ function feedFromConsole(e) {
     const key = m[1] + ':' + (m[2] || 0);
     const how = m[4] ? 'died of ' + (SIGNAME[m[4]] || 'signal ' + m[4]) : 'exited';
     log(label(key) + ' (pid ' + m[3] + ') ' + how + '. SLM is restarting it.', 'bad', t);
-    if (!e.old) { downSince[key] = Date.now(); markDown(key, true); }
+    if (!e.old) { downSince[key] = Date.now(); markDown(key, true); if (key === 'alarmd:0') alarmdDiedAt = Date.now(); if (key === 'alarmd:0') for (let b = 1; b <= 4; b++) renderBed(beds[b]); }
   } else if ((m = L.match(/^faultd: watchdog spares qrsd(\d) pid \d+: silent (\d+) ms(?:.*kernel: ([^)]*))?/))) {
     log('Watchdog: qrsd ' + m[1] + ' silent for ' + m[2] + ' ms, but the QNX kernel reports ' + (m[3] || 'it runnable') + ': waiting, not stuck. Left running.', '', t);
   } else if ((m = L.match(/^faultd: watchdog (alarmd|ecgd|gatewayd) pid (\d+) silent (\d+) ms, kernel: (.*?)(?:, CPU (\d+) of the last (\d+) ms: (\w+))?$/))) {
@@ -268,7 +277,9 @@ function onEcg(m) {
 }
 function onSnap(m) {
   const o = beds[m.b]; if (!o) return;
-  if (!m.ok) { o.snapDown = true; renderBed(o); return; }
+  o.snapAt = Date.now();
+  // gatewayd got no snapshot from alarmd within 250 ms: alarmd is hung, slow or restarting
+  if (!m.ok) { if (mode !== 'live') return; if (!o.snapDown) o.snapDownSince = Date.now(); o.snapDown = true; renderBed(o); return; }
   o.snapDown = false;
   const tw = mode === 'live' && m.at && window.Twin;
   if (tw) { Twin.clock(m.at); Twin.snap(m.at); }
@@ -341,7 +352,7 @@ function onCmd(m) {
     const sig = { segv: 'SIGSEGV', kill: 'SIGKILL', hang: 'a hang' }[m.mode];
     log('Someone sent ' + sig + ' to ' + (m.name === 'qrsd' ? 'qrsd ' + m.bed : m.name) + '.', 'cmd', m.at);
   } else if (m.cmd === 'probe') log('Someone re-ran the security probe.', 'cmd', m.at);
-  else if (m.cmd === 'recall') { log('Someone replayed a recall: ' + (RC[m.cls] ? RC[m.cls].title : m.cls) + (m.bed ? ', bed ' + m.bed : '') + '.', 'cmd', m.at); onRecall({ ...m, result: null }); }
+  else if (m.cmd === 'recall') { log((m.mine ? 'Your replay started: ' : 'Another visitor replayed a recall: ') + (RC[m.cls] ? RC[m.cls].title : m.cls) + (m.bed ? ', bed ' + m.bed : '') + '.', 'cmd', m.at); onRecall({ ...m, result: null }); }
   else if (m.cmd === 'record' && m.auto) log('Bed ' + m.bed + ' is back on its default patient, MIT-BIH ' + m.name + recDesc(m.name) + ', after 5 minutes.', 'cmd', m.at);
   else if (m.cmd === 'record') log('Someone switched bed ' + m.bed + ' to MIT-BIH ' + m.name + recDesc(m.name) + '.', 'cmd', m.at);
   else if (m.cmd === 'noise' && m.mode === 2) { log('Someone pulled bed ' + m.bed + '\'s ECG lead.', 'cmd', m.at); leadBtn(m.bed, true); }
@@ -388,7 +399,10 @@ function renderBed(o) {
   $('.hr-v', el).textContent = hr ?? '--';
   const ul = $('.alarms', el);
   const names = [];
-  if (o.snapDown) names.push('ALARM ENGINE RESTARTING');
+  // RESTARTING only after SLM reported alarmd dead; before that it is only not answering (hung or slow)
+  const engineDown = o.snapDown && mode === 'live' && Date.now() - o.snapDownSince >= 1000;
+  // (and it stays RESTARTING after SLM's new copy starts, until that copy answers)
+  if (engineDown) names.push(downSince['alarmd:0'] || alarmdDiedAt >= o.snapDownSince - 2000 ? 'ALARM ENGINE RESTARTING' : 'ALARM ENGINE NOT ANSWERING');
   // a rate alarm stays on at least 10 s: while its clear condition already holds, say so, so it never contradicts the heart rate shown
   else if (s) for (let i = 0; i < ALARMS.length; i++) if (s.active & (1 << i)) names.push(ALARMS[i] + ((ALARMS[i] === 'BRADY' && s.hr >= 55) || (ALARMS[i] === 'TACHY' && s.hr > 0 && s.hr <= 130) ? ' · clearing' : ''));
   // a technical alarm stays on the tile for 8 s after it clears, so a short outage is not missed
@@ -538,7 +552,7 @@ function viewers(n) {
   el.textContent = n === 1 ? 'Only you are watching right now.' : 'You and ' + (n - 1) + (n === 2 ? ' other person are' : ' others are') + ' watching, and anyone can press the buttons.';
 }
 function connect() {
-  const es = new EventSource('/events');
+  const es = new EventSource('/events?v=' + encodeURIComponent(VID));
   es.addEventListener('init', (ev) => {
     const d = JSON.parse(ev.data);
     if (d.now && window.Twin) Twin.clock(d.now);
@@ -552,6 +566,7 @@ function connect() {
     conEl.innerHTML = '';
     logEmpty();
     for (const e of d.console || []) consoleLine({ ...e, old: true });
+    if (d.queue) onQueue(d.queue);
     if (d.recall) onRecall(d.recall);
     if (d.gwDown) onGw({ up: false, at: d.gwDown });
     if (d.live) {
@@ -568,6 +583,7 @@ function connect() {
   es.addEventListener('viewers', (ev) => viewers(JSON.parse(ev.data).n));
   es.addEventListener('gw', (ev) => onGw(JSON.parse(ev.data)));
   es.addEventListener('recall', (ev) => onRecall(JSON.parse(ev.data)));
+  es.addEventListener('queue', (ev) => onQueue(JSON.parse(ev.data)));
   es.addEventListener('note', (ev) => { if (mode === 'live') { const m = JSON.parse(ev.data); log(m.text, m.cls || ''); } });
   for (const t of ['ecg', 'snap', 'info', 'status', 'probe', 'hello', 'cmd', 'ack', 'console']) {
     es.addEventListener(t, (ev) => { if (mode === 'live' || t === 'console') handle(t, JSON.parse(ev.data)); });
@@ -596,7 +612,8 @@ function onGw(m) {
   if (!m.up) {
     gwDownAt = m.at || Date.now();
     if (mode === 'live') { $('#chip-text').textContent = (m.stalled ? 'Reconnecting to the network gateway' : 'Network gateway restarting') + ' · beds still monitored in QNX'; $('#chip').dataset.state = 'gw'; }
-    document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn, #hero-btn').forEach((b) => { b.disabled = true; });
+    document.querySelectorAll('.kill, #probe-btn, .rec-sel').forEach((b) => { b.disabled = true; });
+    rcButtons();   // a replay can still be queued while gatewayd restarts
     gwStalled = !!m.stalled;
     log(m.stalled ? 'No new data from gatewayd for 3 s (it may be frozen), so the page reconnects. The beds are still monitored inside QNX.'
       : 'gatewayd is gone, so no new data reaches this page until QNX restarts it. The beds are still monitored inside QNX.', 'bad');
@@ -636,6 +653,7 @@ const SHORT = {
 function firm(r) { const m = /dba (.+)$/.exec(r.firm || ''); return (m ? m[1] : r.firm || '').replace(/,?\s*(LLC|Inc\.?|Private Ltd\.?)$/, '').replace(/^Draegar\b/, 'Dräger').trim(); }
 function device(r) { return [firm(r), SHORT[r.number]].filter(Boolean).join(', '); }
 let NUM = null, RECALLS = [];
+const SHORTC = { flood: 'network flood', rollover: 'clock rollover', freeze: 'frozen process', scribble: 'memory corruption', loop: 'crash loop' };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 function recallCards() {
@@ -656,17 +674,36 @@ function recallCards() {
     let more = '<p class="what"><strong>Planted here:</strong> ' + esc(c.what) + '</p>';
     if (others.length) more += '<p class="also">Also: ' + others.map((r) => '<a href="' + esc(r.fda_url) + '" target="_blank" rel="noopener">' + esc(device(r) || r.number) + ' (' + r.date.slice(0, 4) + ')</a>').join(', ') + '</p>';
     const m = NUM && NUM.recalls && NUM.recalls.classes[cls];
+    // memory corruption's worst true case first, run by run (numbers.json, recalls.scribble)
+    const sw = cls === 'scribble' && NUM && NUM.recalls && NUM.recalls.scribble;
+    if (sw && sw.mono_stalled && sw.mono_stalled.length) {
+      const st = sw.mono_stalled, vt = st.filter((x) => x.vtach_missing).length;
+      h += '<p class="worst">In the one-process build, in <b>' + st.length + ' of ' + sw.runs + ' runs</b> one bed\'s detector stopped finding beats (' +
+        st.map((x) => x.ann_missed).join(' and ') + ' missed) and the alarm engine raised a <b>false ASYSTOLE</b>' +
+        (vt ? '; in ' + (vt === 1 ? 'one' : vt) + ' of them that bed\'s V-TACH alarm never came' : '') + '. Nothing crashed and no technical alarm went off. ' +
+        'Nine processes: ' + sw.micro_runs_missed_beats + ' of ' + sw.runs + ' runs changed a beat.</p>';
+    }
     if (m) {
-      const a = m.micro, b = m.mono;
-      h += '<div class="meas"><span>This station</span><b>' + f1(a.blind_bed_s) + ' bed-s blind' + (a.ann_missed ? ', ' + f1(a.ann_missed) + ' beats missed' : '') + '</b>' +
-        '<span>Same code, one process</span><b class="bad">' + f1(b.blind_bed_s) + ' bed-s blind' + (b.ann_missed ? ', ' + f1(b.ann_missed) + ' beats missed' : '') +
-        (b.station_restarts >= 1 ? ', station restarted' : b.station_restarts ? ', station restarted ' + f1(b.station_restarts) + ' times per run' : '') + '</b><span></span><span class="also">mean of ' + a.n + ' runs each, same defect, same KVM host</span></div>';
+      // per run: how many beds lost their detector and for how long each, beats missed and relabelled
+      const row = (x) => {
+        const whole = x.beds_blind && Math.abs(x.beds_blind - Math.round(x.beds_blind)) < 0.05;
+        const parts = [x.blind_bed_s ? (whole ? (Math.round(x.beds_blind) === 4 ? 'all 4 beds' : Math.round(x.beds_blind) + (x.beds_blind === 1 ? ' bed' : ' beds')) + ' blind ' + f1(x.blind_bed_s / x.beds_blind) + ' s' : f1(x.blind_bed_s) + ' bed-s blind') : 'no bed blind',
+          (x.ann_missed ? f1(x.ann_missed) : '0') + ' beats missed'];
+        if (x.label_changed) parts.push(f1(x.label_changed) + ' relabelled');
+        if (x.station_restarts >= 1) parts.push('station restarted');
+        else if (x.station_restarts) parts.push('station restarted in ' + Math.round(x.station_restarts * x.n) + ' of ' + x.n + ' runs');
+        return parts.join(', ');
+      };
+      h += '<div class="meas"><span>This station</span><b>' + row(m.micro) + '</b>' +
+        (m.plain ? '<span>One process, no checkpoints</span><b class="bad">' + row(m.plain) + '</b>' : '') +
+        '<span>One process, our checkpoints</span><b class="bad">' + row(m.mono) + '</b>' +
+        '<span></span><span class="also">per run, mean of ' + m.micro.n + ' runs each, same defect, same KVM host</span></div>';
     }
     h += '<details class="more rc-more"><summary>What is planted' + (others.length ? ' · ' + others.length + ' more ' + (others.length === 1 ? 'recall' : 'recalls') + ' like it' : '') + '</summary>' + more + '</details>';
     h += '<div class="rc-acts"><button class="btn rc-btn" data-cls="' + cls + '">Replay on QNX</button>' +
       '<button type="button" class="link-btn rc-rec" data-cls="' + cls + '"' + (TWIN && !TWIN.classes[cls] ? ' hidden' : '') + '>See the recorded comparison</button></div>';
     card.innerHTML = h;
-    $('.rc-btn', card).addEventListener('click', (e) => { rcMine = true; rcOrigin = 'card'; post({ cmd: 'recall', cls }, e.currentTarget, 0); });
+    $('.rc-btn', card).addEventListener('click', async (e) => { rcMine = true; rcOrigin = 'card'; if (rcQ) rcQ.cls = cls; rcAfterPost(await post({ cmd: 'recall', cls }, e.currentTarget, 0), null); });
     $('.rc-rec', card).addEventListener('click', () => { const rl = $('#rc-live'); if (rl && rcCur && rcCur.result) rl.hidden = true; Twin.showRec(cls, 'card', c.title); });
     grid.appendChild(card);
   }
@@ -681,31 +718,35 @@ let REPLAYS = null;
 const harmOf = (r) => (r.blind_bed_s > 0 ? 'red' : (r.missed || 0) + (r.label_changed || 0) > 0 ? 'amb' : 'ok');
 function replayGrid() {
   const grid = $('#rp-grid'); if (!grid || !REPLAYS) return;
-  const runs = REPLAYS.filter((r) => r && r.run && r.cls && r.build);
+  // this station beside the one-process build chosen with "Compare with" (a plain monitor by default)
+  const base = window.Twin && Twin.base ? Twin.base() : 'mono';
+  const runs = REPLAYS.filter((r) => r && r.run && r.cls && (r.build === 'micro' || r.build === base));
   const known = Object.keys(RC), seen = [...new Set(runs.map((r) => r.cls))];
   const order = known.filter((c) => seen.includes(c)).concat(seen.filter((c) => !known.includes(c) && c !== 'control')).concat(seen.includes('control') ? ['control'] : []);
   const seeds = [...new Set(runs.map((r) => r.seed))].sort((a, b) => a - b);
   const maxBlind = Math.max(0, ...runs.map((r) => r.blind_bed_s || 0));
   const name = (c) => c === 'control' ? 'Control, no fault planted' : RC[c] ? RC[c].title : c;
-  const side = { micro: 'this station (nine processes)', mono: 'the same code as one process' };
+  const side = { micro: 'this station (nine processes)', mono: 'one process with our checkpoints', plain: 'a plain one-process monitor (no checkpoints)' };
+  const kr = $('#rp-key-right'); if (kr) kr.textContent = side[base];
+  for (const b of document.querySelectorAll('.rp-cmp .tw-base')) b.setAttribute('aria-pressed', String(b.dataset.b === base));
   const harmed = (list) => list.filter((r) => harmOf(r) !== 'ok').length;
   // the caption, from the data
   const by = (b) => runs.filter((r) => r.build === b);
   const cap = $('#rp-cap');
   cap.innerHTML = '<b>' + runs.length + '</b> recorded runs, every one below. A bed lost its detector, or a beat was missed or relabelled, in ' +
     '<b class="' + (harmed(by('micro')) ? 'bad' : 'ok') + '">' + harmed(by('micro')) + ' of ' + by('micro').length + '</b> runs of this station and ' +
-    '<b class="' + (harmed(by('mono')) ? 'bad' : 'ok') + '">' + harmed(by('mono')) + ' of ' + by('mono').length + '</b> runs of the same code as one process.';
+    '<b class="' + (harmed(by(base)) ? 'bad' : 'ok') + '">' + harmed(by(base)) + ' of ' + by(base).length + '</b> runs of ' + side[base] + '.';
   let h = '<div class="rp-row rp-head" aria-hidden="true"><span class="rp-cls">Seed</span><div class="rp-cells" style="--n:' + seeds.length + '">' + seeds.map((s) => '<span>' + s + '</span>').join('') + '</div></div>';
   for (const cls of order) {
     const rows = runs.filter((r) => r.cls === cls);
-    const mi = rows.filter((r) => r.build === 'micro'), mo = rows.filter((r) => r.build === 'mono');
+    const mi = rows.filter((r) => r.build === 'micro'), mo = rows.filter((r) => r.build === base);
     const play = TWIN && TWIN.classes && TWIN.classes[cls];
     h += '<div class="rp-row" role="group" aria-label="' + esc(name(cls)) + '"><div class="rp-cls">' +
       (play ? '<button type="button" class="link-btn rp-play" data-cls="' + esc(cls) + '" title="See the recorded comparison">' + esc(name(cls)) + '</button>' : '<span class="rp-name">' + esc(name(cls)) + '</span>') +
       '<span class="rp-n">harm in <b class="' + (harmed(mi) ? 'bad' : 'ok') + '">' + harmed(mi) + '/' + mi.length + '</b> vs <b class="' + (harmed(mo) ? 'bad' : 'ok') + '">' + harmed(mo) + '/' + mo.length + '</b></span></div>' +
       '<div class="rp-cells" style="--n:' + seeds.length + '">';
     for (const s of seeds) {
-      const pair = ['micro', 'mono'].map((b) => rows.find((r) => r.build === b && r.seed === s));
+      const pair = ['micro', base].map((b) => rows.find((r) => r.build === b && r.seed === s));
       if (!pair[0] && !pair[1]) { h += '<span class="rp-pair rp-none"></span>'; continue; }
       h += '<span class="rp-pair">' + pair.map((r, k) => {
         if (!r) return '<span class="rp-t rp-miss" title="not run"></span>';
@@ -720,16 +761,18 @@ function replayGrid() {
     h += '</div></div>';
   }
   grid.innerHTML = h;
-  $('#rp-src').innerHTML = 'Each tile links to its run: the KVM recording and serial log in <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">evidence/recalls/runs</a>. Numbers from <a href="/replays.json">replays.json</a>, made by tools/make_twin.py. A third build, one process without our checkpoints, ran the same 55 runs (same fault classes and seeds); its runs are not on this grid: <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">runs/plain-*</a>, totals in the README.';
+  $('#rp-src').innerHTML = 'Each tile links to its run: the KVM recording and serial log in <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">evidence/recalls/runs</a>. Numbers from <a href="/replays.json">replays.json</a>, made by tools/make_twin.py. Three builds ran the same 55 runs (same fault classes and seeds): this station (runs/micro-*), one process with our checkpoints (runs/mono-*) and a plain one process without them (<a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">runs/plain-*</a>); the grid shows this station beside the one chosen above, totals in the README.';
   for (const b of grid.querySelectorAll('.rp-play')) b.addEventListener('click', () => {
     const c = b.dataset.cls;
     Twin.showRec(c, 'card', name(c)).then(() => { const el = $('#rc-twin'); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
   });
 }
+for (const b of document.querySelectorAll('.rp-cmp .tw-base')) b.addEventListener('click', () => Twin.setBase(b.dataset.b));
+document.addEventListener('twinbase', () => replayGrid());
 fetch('/replays.json').then((r) => r.json()).then((j) => { REPLAYS = j.runs || []; replayGrid(); }).catch(() => { const c = $('#rp-cap'); if (c) c.textContent = 'The list of recorded runs did not load.'; });
 
 // ---------- the first screen: one recall in the FDA's words, one button ----------
-var heroLeft = 0, heroSeen = true, TWIN = null;
+var heroSeen = true, TWIN = null;
 function heroCta() {
   const lead = RECALLS.find((r) => r.number === RC.flood.lead) || RECALLS.find((r) => r.class === 'flood');
   if (!lead) return;
@@ -738,54 +781,117 @@ function heroCta() {
   const mono = TWIN && TWIN.classes && TWIN.classes.flood && TWIN.classes.flood.mono;
   $('#cta-what').innerHTML = 'Floods gatewayd, this station\'s network process, the way the network flooded those monitors' +
     (mono && mono.summary && mono.summary.station_restarts > 0 ? ' (built as one process, the same code <b>restarts the whole station</b>)' : '') + '. Watch which part restarts.';
-  const tot = NUM && NUM.recalls && NUM.recalls.total;
-  if (tot && tot.micro && tot.mono) {
-    $('#hl-runs').textContent = tot.micro.runs === tot.mono.runs ? tot.micro.runs : tot.micro.runs + ' and ' + tot.mono.runs;
-    if (NUM.recalls.fda_recalls) $('#hl-recalls').textContent = NUM.recalls.fda_recalls;
-    $('#hl-micro').innerHTML = f1(tot.micro.blind_bed_s) + '<i>s</i>';
-    $('#hl-mono').innerHTML = f1(tot.mono.blind_bed_s) + '<i>s</i>';
+  // per incident: one network fault, the mean of 10 recorded replays of each kind (numbers.json, recalls.per_fault)
+  const pf = NUM && NUM.recalls && NUM.recalls.per_fault, tm = NUM && NUM.recalls && NUM.recalls.total && NUM.recalls.total.micro;
+  if (pf && pf.micro && pf.mono && tm) {
+    const s = (x) => (x ? f1(x) : '0') + '<i>s</i>';
+    $('#hl-how').textContent = 'Mean of ' + Math.round(pf.mono.runs / pf.classes.length) + ' recorded replays each of ' + pf.classes.map((c) => 'a ' + SHORTC[c]).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.';
+    $('#hl-micro').innerHTML = s(pf.micro.blind_per_bed_s);
+    $('#hl-mono').innerHTML = s(pf.mono.blind_per_bed_s);
+    $('#hl-micro-sub').textContent = (pf.micro.beds_blind ? f1(pf.micro.beds_blind) + ' beds; ' : '') + Math.round(pf.micro.missed) + ' beats missed';
+    $('#hl-mono-sub').innerHTML = (pf.mono.beds_blind >= 3.95 ? 'all 4 beds' : f1(pf.mono.beds_blind) + ' beds') +
+      (pf.plain ? '; without our checkpoints also <b>about ' + Math.round(pf.plain.missed) + ' beats missed</b>' : '');
+    const by = Object.keys(NUM.recalls.micro_missed_by_class || {});
+    $('#hl-foot').textContent = 'Nine processes, all ' + tm.runs + ' replays of all five faults: ' + tm.ann_missed.toLocaleString('en-US') + ' beats missed' +
+      (tm.ann_missed && by.length === 1 ? ', all in the ' + (SHORTC[by[0]] || by[0]) : '') + '.';
   }
 }
-function heroBtn(left = heroLeft) {
-  heroLeft = left;
-  const b = $('#hero-btn'), n = $('#cta-note');
-  if (!b) return;
-  if (mode !== 'live' || gwDownAt) {
-    b.disabled = true; b.textContent = 'Replay this recall on QNX';
-    n.textContent = mode === 'live' ? 'The network gateway is restarting. The beds are still monitored inside QNX.' : 'QNX is booting. The replay opens when it is up; the recorded comparison works now.';
-    return;
+// ---------- replays on one shared QNX: one at a time, the others wait in a queue ----------
+// Another visitor's replay never takes over this visitor's panels: a short line says it is running and
+// offers to watch it, and this visitor's button queues a replay that starts by itself (the server keeps the queue).
+let rcQ = null;     // this visitor's view of the server's queue: { n, pos, cls, startsAt, nextAt, lastAt, now }
+let rcWatch = null; // the id of another visitor's replay this visitor chose to watch
+const srvNow = () => (window.Twin ? Twin.now() : Date.now());
+const secsTo = (t) => Math.max(0, Math.ceil((t - srvNow()) / 1000));
+function onQueue(q) { if (!q) return; if (q.now && window.Twin) Twin.clock(q.now); rcQ = q; rcButtons(); }
+function rcState() {
+  const now = srvNow();
+  const running = !!(rcCur && !rcCur.result && now < rcCur.at + rcCur.ms + 3000);
+  const freeAt = rcCur ? rcCur.at + rcCur.ms + 10000 : 0;
+  return { running, mine: running && !!rcCur.mine, other: running && !rcCur.mine, busy: now < freeAt || !!(rcQ && rcQ.n > 0), queued: !!(rcQ && rcQ.pos > 0) };
+}
+function setHtml(el, h) { if (el && el._h !== h) { el.innerHTML = h; el._h = h; } }
+function otherLine(where) {
+  const r = rcCur, t = RC[r.cls] ? RC[r.cls].title : r.cls;
+  return 'Another visitor\'s replay is running (' + esc(t) + ', ' + secsTo(r.at + r.ms) + ' s left) — <a href="#" class="rc-watch" data-w="' + where + '">watch it</a>';
+}
+function rcButtons() {
+  const live = mode === 'live', s = rcState();
+  const next = rcQ ? Math.max(rcQ.lastAt || 0, rcQ.nextAt || 0) : rcCur ? rcCur.at + rcCur.ms + 10000 : 0;
+  const wait = secsTo(next), qWait = s.queued && rcQ.startsAt ? secsTo(rcQ.startsAt) : 0;
+  const label = (cls, hero) => {
+    const idle = hero ? 'Replay this recall on QNX' : 'Replay on QNX';
+    if (!live) return [true, idle, 'Available once QNX has booted'];
+    if (s.mine) return [true, rcCur.cls === cls ? 'Your replay is running · ' + secsTo(rcCur.at + rcCur.ms) + ' s' : idle, 'Your replay is running'];
+    if (s.queued) return [true, rcQ.cls === cls ? (qWait > 0 ? 'Queued: starts in ' + qWait + ' s' : 'Queued: starting') : idle, 'Your replay is queued'];
+    if (s.busy) return [false, (hero ? 'Queue this replay' : 'Queue on QNX') + (wait > 0 ? ' · starts in ' + wait + ' s' : ''), ''];
+    if (gwDownAt) return [true, idle, 'The network gateway is restarting'];
+    return [false, idle, ''];
+  };
+  const btns = [...document.querySelectorAll('.rc-btn')].map((b) => [b, b.dataset.cls, false]);
+  const hb = $('#hero-btn'); if (hb) btns.push([hb, 'flood', true]);
+  for (const [b, cls, hero] of btns) {
+    const [d, t, ti] = label(cls, hero);
+    b.disabled = d; if (b.textContent !== t) b.textContent = t;
+    if (ti) b.title = ti; else b.removeAttribute('title');
   }
-  const running = rcCur && !rcCur.result;
-  b.disabled = left > 0;
-  b.textContent = left > 0 ? (running && left > 10 ? 'Replay running · ' + (left - 10) + ' s' : 'Next replay in ' + left + ' s') : 'Replay this recall on QNX';
-  if (!n.dataset.err) n.textContent = left > 0 && running ? 'One replay at a time, for everyone watching.' : '';
+  // the line under the hero button
+  const n = $('#cta-note');
+  if (n && !n.dataset.err) setHtml(n, !live ? 'QNX is booting. The replay opens when it is up; the recorded comparison works now.'
+    : s.other && rcWatch !== rcCur.id ? otherLine('hero')
+    : s.queued ? 'Everyone here shares one QNX system, so replays take turns. Yours starts by itself; keep this page open.'
+    : gwDownAt && !s.running ? 'The network gateway is restarting. The beds are still monitored inside QNX.' : '');
+}
+setInterval(rcButtons, 500);
+// watch another visitor's replay, by choice, where this visitor clicked
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('.rc-watch');
+  if (!a) return;
+  e.preventDefault();
+  const r = rcCur;
+  if (!r || r.result) return;
+  rcWatch = r.id;
+  rcOrigin = a.dataset.w === 'hero' ? 'hero' : 'card';
+  onRecall(r);
+  if (rcOrigin === 'card') { const el = $('#rc-twin'); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); }
+});
+function rcAfterPost(j, note) {
+  if (j && j.ok && j.queued) { rcQ = { ...(rcQ || {}), pos: j.pos, startsAt: j.startsAt, n: Math.max((rcQ && rcQ.n) || 0, j.pos), cls: (rcQ && rcQ.cls) || null }; rcButtons(); return; }
+  if (j && !j.ok) {
+    rcOrigin = null;
+    if (note) { note.dataset.err = 1; note.textContent = 'Not started: ' + j.error + '.'; setTimeout(() => { delete note.dataset.err; note._h = null; rcButtons(); }, 6000); }
+  }
 }
 $('#hero-btn').addEventListener('click', async (e) => {
   const n = $('#cta-note');
   delete n.dataset.err;
   rcOrigin = 'hero';
-  const j = await post({ cmd: 'recall', cls: 'flood' }, e.currentTarget, 0);
-  if (j && !j.ok) { rcOrigin = null; n.dataset.err = 1; n.textContent = 'Not started: ' + j.error + '.'; setTimeout(() => { delete n.dataset.err; }, 6000); }
+  if (rcQ) rcQ.cls = 'flood';
+  rcAfterPost(await post({ cmd: 'recall', cls: 'flood' }, e.currentTarget, 0), n);
 });
 $('#hero-rec').addEventListener('click', () => Twin.showRec('flood', 'hero', RC.flood.title));
 if ('IntersectionObserver' in window) new IntersectionObserver((es) => { for (const e of es) heroSeen = e.isIntersecting; }, { threshold: 0.35 }).observe($('#stage'));
 Twin.init();
 Twin.ready.then((j) => { TWIN = j; probeRec(); recallCards(); replayGrid(); });
 
-// a replay, any visitor's, shows as the twin where this visitor is looking
+// a replay shows as the twin only to the visitor who started it (where they pressed) or who chose to watch it
+function restartsLine(r, x) {
+  if (r.cls === 'loop') return 'Only bed ' + r.bed + '\'s detector went down. The other three beds and the alarm engine went on.';
+  const clin = x.clinical_restarts, gw = x.gatewayd_restarts || 0;
+  return (clin ? clin + (clin === 1 ? ' restart' : ' restarts') + ' of clinical processes.' : 'Clinical processes (the ECG driver, four detectors, the classifier, the alarm engine): 0 restarts.') +
+    (gw ? ' gatewayd, the network process the fault hit, was restarted' + (gw > 1 ? ' ' + gw + ' times' : '') + '.' : ' gatewayd, the network process, was not restarted.');
+}
 function twinFor(r) {
   const running = !r.result && Twin.now() - r.at < r.ms + 2000;
-  if (r.id !== twinId && running) {
+  if (r.id !== twinId && running && (r.mine || rcWatch === r.id)) {
     twinId = r.id;
     const where = rcOrigin || (heroSeen ? 'hero' : 'card');
     rcOrigin = null;
-    Twin.showLive(r, where, (RC[r.cls] || { title: r.cls }).title + (r.bed ? ', bed ' + r.bed : ''));
+    Twin.showLive(r, where, (RC[r.cls] || { title: r.cls }).title + (r.bed ? ', bed ' + r.bed : '') + (r.mine ? '' : ' (another visitor\'s)'));
   }
   if (r.result && r.id === twinId) {
-    const x = r.result, clin = x.clinical_restarts;
-    Twin.result('<b>Result:</b> ' + (r.cls === 'loop' ? 'only bed ' + r.bed + '\'s detector went down; the other beds and the alarm engine went on.'
-      : clin ? clin + (clin === 1 ? ' restart' : ' restarts') + ' of clinical processes.' : 'the ECG driver, the four detectors, the classifier and the alarm engine went on, 0 restarts.') +
-      ' Longest pause in data reaching this page: ' + f1(x.display_gap_s) + ' s. <a href="#rc-live">Full result</a>');
+    const x = r.result;
+    Twin.result('<b>Result:</b> ' + restartsLine(r, x) + ' Longest pause in data reaching this page: ' + f1(x.display_gap_s) + ' s. <a href="#rc-live">Full result</a>');
   }
 }
 
@@ -805,19 +911,26 @@ function probeRec() {
 }
 let rcTimer = null, rcMine = false, rcCur = null, rcOrigin = null, twinId = null;
 const rcSeen = new Set();   // replays this visitor saw running
-// replay buttons say when the next replay can start (one at a time for everyone, then 10 s)
-setInterval(() => {
-  const left = rcCur ? Math.ceil((rcCur.at + rcCur.ms + 10000 - Date.now()) / 1000) : 0;
-  document.querySelectorAll('.rc-btn').forEach((b) => {
-    if (mode !== 'live' || gwDownAt) return;
-    b.disabled = left > 0;
-    b.textContent = left > 0 ? (rcCur.result || left <= 10 ? 'Next replay in ' + left + ' s' : 'Replay running · ' + (left - 10) + ' s') : 'Replay on QNX';
-  });
-  heroBtn(left);
-}, 500);
 function onRecall(r) {
   const el = $('#rc-live'); if (!el || !r) return;
   rcCur = r;
+  rcButtons();
+  if (!r.mine && rcWatch !== r.id) {
+    // another visitor's replay: nothing of this visitor's changes; one line offers to watch it
+    clearInterval(rcTimer);
+    el._h = null;
+    if (r.result) { el.hidden = true; return; }
+    el.hidden = false;
+    const tick = () => {
+      if (rcCur !== r || r.result || rcWatch === r.id) { clearInterval(rcTimer); return; }
+      setHtml(el, '<p class="rc-other">' + otherLine('card') + '</p>');
+      if (!secsTo(r.at + r.ms)) clearInterval(rcTimer);
+    };
+    tick();
+    rcTimer = setInterval(tick, 1000);
+    return;
+  }
+  el._h = null;
   // a result someone else got minutes ago is not shown to a visitor who just arrived
   if (r.result && !rcSeen.has(r.id) && Date.now() - (r.at + r.ms) > 120000) { el.hidden = true; return; }
   rcSeen.add(r.id);
@@ -828,8 +941,8 @@ function onRecall(r) {
   const c = RC[r.cls] || { title: r.cls };
   if (!r.result) {
     const tick = () => {
-      const left = Math.max(0, Math.ceil((r.at + r.ms - Date.now()) / 1000));
-      el.innerHTML = '<h3>Replaying: ' + esc(c.title) + (r.bed ? ', bed ' + r.bed : '') + '</h3><p>Watch the beds, the feed and the console. Result in ' + left + ' s: each bed\'s beats before and during, and every restart, from QNX\'s own counters.</p>';
+      const left = secsTo(r.at + r.ms);
+      el.innerHTML = '<h3>' + (r.mine ? 'Your replay: ' : 'Replaying: ') + '' + esc(c.title) + (r.bed ? ', bed ' + r.bed : '') + '</h3><p>Watch the beds, the feed and the console. Result in ' + left + ' s: each bed\'s beats before and during, and every restart, from QNX\'s own counters.</p>';
       if (!left) clearInterval(rcTimer);
     };
     tick();
@@ -840,9 +953,7 @@ function onRecall(r) {
   const pre = x.pre || {};
   let h = '<h3>Result: ' + esc(c.title) + (r.bed ? ', bed ' + r.bed : '') + '</h3>';
   const clin = x.clinical_restarts;
-  h += '<p class="' + (clin ? '' : 'good') + '">' + (r.cls === 'loop'
-    ? 'Only bed ' + r.bed + '\'s detector went down. The other three beds and the alarm engine went on.'
-    : clin ? clin + (clin === 1 ? ' restart' : ' restarts') + ' of clinical processes.' : 'The ECG driver, the four detectors, the classifier and the alarm engine went on: 0 restarts.') + '</p>';
+  h += '<p class="' + (clin ? '' : 'good') + '">' + restartsLine(r, x) + '</p>';
   h += '<table><tr><th>Bed</th><th>Beats, ' + sec + ' s before</th><th>Beats, ' + sec + ' s during</th><th>Detector restarts</th><th>Crash-loop breaker</th></tr>' +
     beds.map(([b, v]) => '<tr><td>' + b + '</td><td>' + (pre[b] ? pre[b].beats : '-') + '</td><td>' + v.beats + '</td><td>' + v.qrsd_restarts + '</td><td>' + (v.breaker_trips ? 'tripped' : '-') + '</td></tr>').join('') + '</table>';
   const m = NUM && NUM.recalls && NUM.recalls.classes[r.cls];
@@ -850,7 +961,7 @@ function onRecall(r) {
   h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · longest pause in data reaching this page: <b>' + f1(x.display_gap_s) + ' s</b>' +
     (m ? ' (measured with KVM: this build ' + f1(m.micro.display_gap_s) + ' s, one process ' + f1(m.mono.display_gap_s) + ' s; in this build the beds inside QNX are monitored throughout)' : '') + '</p>';
   if (x.dropped_msgs) h += '<p class="bad">' + x.dropped_msgs + ' messages from the corrupted gatewayd failed the page server\'s checks and were dropped.</p>';
-  if (m) h += '<p>The same defect in the one-process build of the same code, measured with KVM: ' + (m.mono.station_restarts >= 1 ? 'the whole station restarts, ' : m.mono.station_restarts ? 'the whole station restarted ' + f1(m.mono.station_restarts) + ' times per run on average, ' : '') + '<b class="bad">' + f1(m.mono.blind_bed_s) + ' bed-s</b> without a working detector on average' + (m.mono.ann_missed ? ', ' + f1(m.mono.ann_missed) + ' beats missed' : '') + (m.mono.label_changed ? ', ' + f1(m.mono.label_changed) + ' beats labelled differently' : '') + '. This build, measured the same way with KVM: ' + f1(m.micro.blind_bed_s) + ' bed-s.</p>';
+  if (m) h += '<p>The same defect in the one-process build of the same code, measured with KVM: ' + (m.mono.station_restarts >= 1 ? 'the whole station restarts, ' : m.mono.station_restarts ? 'the whole station restarted ' + f1(m.mono.station_restarts) + ' times per run on average, ' : '') + '<b class="bad">' + f1(m.mono.blind_bed_s) + ' bed-s</b> without a working detector on average' + (m.mono.ann_missed ? ', ' + f1(m.mono.ann_missed) + ' beats missed' : '') + (m.mono.label_changed ? ', ' + f1(m.mono.label_changed) + ' beats labelled differently' : '') + '.' + (m.plain ? ' Without our checkpoints, as a plain one-process monitor: ' + f1(m.plain.blind_bed_s) + ' bed-s' + (m.plain.ann_missed ? ', <b class="bad">' + f1(m.plain.ann_missed) + ' beats missed</b>' : '') + (m.plain.label_changed ? ', ' + f1(m.plain.label_changed) + ' labelled differently' : '') + '.' : '') + ' This build, measured the same way with KVM: ' + f1(m.micro.blind_bed_s) + ' bed-s' + (m.micro.ann_missed ? ', ' + f1(m.micro.ann_missed) + ' beats missed' : '') + '.</p>';
   if (!x.live) h += '<p class="bad">QNX restarted during this replay.</p>';
   el.innerHTML = h;
 }
@@ -862,6 +973,10 @@ fetch('/numbers.json').then((r) => r.json()).then((n) => {
   recallCards();
   if (n.probe && $('#probe-kill').textContent === '…') onProbe(n.probe);
   if (n.recalls && n.recalls.exposure) probeMem(null, n.recalls.exposure.mono);
+  const lw = $('#lat-why'), cl = n.recalls && n.recalls.control_latency_ms;
+  if (lw && cl) lw.textContent = 'Each alarm\'s delay is counted from the moment its triggering beat was recorded. With no fault, the recorded KVM runs raised ' +
+    Object.entries(cl).map(([k, v]) => k + ' ' + (v.min / 1000).toFixed(2) + '-' + (v.max / 1000).toFixed(2) + ' s').join(' and ') + ' after the beat; this live site, QEMU without KVM, is slower. ' +
+    n.recalls.latency_why.charAt(0).toUpperCase() + n.recalls.latency_why.slice(1) + '. Rate alarms need 8 beats, V-TACH 4 V beats in a row. The alarm engine counts anything over 10 s as late.';
   heroCta();
   const ul = $('#evidence');
   for (const it of n.evidence) {
