@@ -108,7 +108,7 @@ if rsp:
                       "label_changed": tot(b, "label_changed"), "ann_beats": tot(b, "ann_beats"), "ann_missed": tot(b, "ann_missed")} for b in tbuilds},
         "method_html": ("Measured: each fault class replayed " + str(cls_out["flood"]["micro"]["n"]) + " times (different seeds) on each build in QEMU, 20 s of monitoring, the fault, then 45 s. "
                         "<em>Blind</em>: time the alarm engine got no update from a bed's detector for more than 0.5 s, summed over the 4 beds. "
-                        "Beats compared by position with an uninterrupted replay of the same recordings. The one-process build runs the same code, "
+                        "Beats missed (on the cards): scored against the MIT-BIH cardiologists' annotations. Beats relabelled, and the counts on the run tiles: compared by position with an uninterrupted replay of the same recordings. The one-process build runs the same code, "
                         "with the same checkpoints and the same QNX restart (SLM), as one process with one thread per component. "
                         "The defects are planted on purpose and marked in the source; scribble is a fault model, not an exploit."),
     }

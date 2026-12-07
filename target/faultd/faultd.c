@@ -150,6 +150,7 @@ static int crash(const sb_crash_t *m, int *pid_out) {
    CPU or for another process, and it is killed after 2 s of silence. */
 #define SERVER_SILENT_NS 3000000000ull   /* silent and not runnable: stuck */
 #define SPIN_SILENT_NS   2000000000ull   /* silent and spinning (CPU time shows it) */
+#define SPIN_WINDOW_NS   1000000000ull   /* CPU time counted over at least this long before calling it spinning */
 static void watch_servers(void) {
     static const char *watched[] = {"alarmd", "ecgd", "gatewayd"};
     static pid_t handled[3], marked[3];
@@ -169,7 +170,8 @@ static void watch_servers(void) {
         if (kill(c->pid, 0) < 0) continue;              /* already dead: SLM is restarting it */
         int run = runnable(c->pid);
         uint64_t used = run >= 0 && g_cpu_ns > mark_cpu[i] ? g_cpu_ns - mark_cpu[i] : 0, span = now - mark_ns[i];
-        int spinning = run == 1 && span > 0 && used * 4 > span;
+        int spinning = run == 1 && span >= SPIN_WINDOW_NS && used * 4 > span;
+        if (run == 1 && span < SPIN_WINDOW_NS) continue;   /* faultd noticed the silence late: count CPU time for a full second first */
         if (!spinning && silent < SERVER_SILENT_NS) continue;
         if (run == 1 && !spinning && silent < 10000000000ull) continue;
         printf("faultd: watchdog %s pid %d silent %d ms, kernel: %s, CPU %d of the last %d ms%s\n", watched[i], c->pid,

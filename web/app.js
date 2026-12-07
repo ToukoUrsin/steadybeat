@@ -217,9 +217,9 @@ function feedFromConsole(e) {
   } else if ((m = L.match(/^gatewayd: (\d+) bad requests kept \((\d+) KB, limit (\d+) KB\)/))) {
     log('gatewayd has kept ' + m[1] + ' bad requests (' + (+m[2]).toLocaleString('en-US') + ' KB) and never freed them. Its limit: ' + (+m[3]).toLocaleString('en-US') + ' KB.', 'bad', t);
   } else if ((m = L.match(/^gatewayd: uptime clock went backwards/))) {
-    log(Date.now() - scribbleAt < 60000 ? 'The random writes corrupted a value gatewayd checks: its uptime assert fired and gatewayd aborts.' : 'gatewayd\'s 32-bit uptime clock wrapped and its assert fired. gatewayd aborts.', 'bad', t);
+    log(t && scribbleAt && t - scribbleAt >= 0 && t - scribbleAt < 60000 ? 'The random writes corrupted a value gatewayd checks: its uptime assert fired and gatewayd aborts.' : 'gatewayd\'s 32-bit uptime clock wrapped and its assert fired. gatewayd aborts.', 'bad', t);
   } else if ((m = L.match(/^gatewayd: scribble: (\d+) random 8-byte writes over (\d+) KB/))) {
-    scribbleAt = Date.now();
+    scribbleAt = t || Date.now();
     log('gatewayd: ' + m[1] + ' random writes over all ' + (+m[2]).toLocaleString('en-US') + ' KB it can write. None of it is patient data.', 'bad', t);
   } else if ((m = L.match(/^qrsd bed (\d): monitoring clock went backwards/))) {
     log('qrsd ' + m[1] + '\'s 32-bit monitoring clock wrapped: it aborts. Its checkpoint holds the same clock.', 'bad', t);
@@ -309,10 +309,9 @@ function onProbe(m) {
   const f = $('#probe-fork');
   if (m.fork) { f.textContent = m.fork.result === 'EOK' || m.fork.result === 'OK' ? 'ALLOWED' : 'refused, ' + m.fork.result; f.classList.toggle('bad', f.textContent === 'ALLOWED'); }
   const k = $('#probe-kill'), o = $('#probe-open');
-  k.textContent = 'refused, ' + m.kill.result; k.classList.toggle('bad', m.kill.result === 'EOK');
-  o.textContent = 'refused, ' + m.open.result; o.classList.toggle('bad', m.open.result === 'EOK');
-  if (m.kill.result === 'EOK') k.textContent = 'ALLOWED';
-  if (m.open.result === 'EOK') o.textContent = 'ALLOWED';
+  const okR = (v) => v === 'EOK' || v === 'OK';
+  k.textContent = okR(m.kill.result) ? 'ALLOWED' : 'refused, ' + m.kill.result; k.classList.toggle('bad', okR(m.kill.result));
+  o.textContent = okR(m.open.result) ? 'ALLOWED' : 'refused, ' + m.open.result; o.classList.toggle('bad', okR(m.open.result));
 }
 function onCmd(m) {
   if (m.cmd === 'crash') {
@@ -398,9 +397,9 @@ function renderBed(o) {
   if (s) {
     $('.c-beats', el).textContent = s.beats_total.toLocaleString('en-US');
     $('.c-v', el).textContent = s.v_total.toLocaleString('en-US');
-    $('.c-res', el).textContent = s.restarts != null ? s.restarts : Math.max(0, s.qrsd_starts - 1);
+    $('.c-res', el).textContent = s.restarts != null ? Math.max(0, s.restarts - (s.res0 || 0)) : Math.max(0, s.qrsd_starts - 1);
     $('.c-lost', el).textContent = s.gaps;
-    $('.c-slost', el).textContent = ((o.info ? o.info.lost : 0) + (s.skipped || 0)).toLocaleString('en-US');
+    $('.c-slost', el).textContent = ((o.info ? o.info.lost : 0) + Math.max(0, (s.skipped || 0) - (s.skip0 || 0))).toLocaleString('en-US');
   }
 }
 
@@ -557,7 +556,7 @@ function onGw(m) {
     gwDownAt = m.at || Date.now();
     if (mode === 'live') { $('#chip-text').textContent = 'Network gateway restarting · beds still monitored in QNX'; $('#chip').dataset.state = 'gw'; }
     document.querySelectorAll('.kill, #probe-btn, .rec-sel, .rc-btn, #hero-btn').forEach((b) => { b.disabled = true; });
-    log('gatewayd is gone, and this page with it. The beds are still monitored inside QNX.', 'bad');
+    log('gatewayd is gone, so no new data reaches this page until QNX restarts it. The beds are still monitored inside QNX.', 'bad');
   } else {
     gwDownAt = 0;
     if (window.Twin) Twin.back('gatewayd:0', Twin.now());
@@ -675,7 +674,7 @@ function replayGrid() {
     h += '</div></div>';
   }
   grid.innerHTML = h;
-  $('#rp-src').innerHTML = 'Each tile links to its run: the KVM recording and serial log in <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">evidence/recalls/runs</a>. Numbers from <a href="/replays.json">replays.json</a>, made by tools/make_twin.py.';
+  $('#rp-src').innerHTML = 'Each tile links to its run: the KVM recording and serial log in <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">evidence/recalls/runs</a>. Numbers from <a href="/replays.json">replays.json</a>, made by tools/make_twin.py. A third build, one process without our checkpoints, ran the same 55 seeds; its runs are not on this grid: <a href="' + RUNS_GH.replace(/\/$/, '') + '" target="_blank" rel="noopener">runs/plain-*</a>, totals in the README.';
   for (const b of grid.querySelectorAll('.rp-play')) b.addEventListener('click', () => {
     const c = b.dataset.cls;
     Twin.showRec(c, 'card', name(c)).then(() => { const el = $('#rc-twin'); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
@@ -750,6 +749,7 @@ function probeRec() {
     '</code>. Source: <a href="https://github.com/ToukoUrsin/steadybeat/blob/main/evidence/recalls/runs/' + encodeURIComponent(run.run) + '/trial.json" target="_blank" rel="noopener">evidence/recalls/runs/' + esc(run.run) + '/trial.json</a>';
 }
 let rcTimer = null, rcMine = false, rcCur = null, rcOrigin = null, twinId = null;
+const rcSeen = new Set();   // replays this visitor saw running
 // replay buttons say when the next replay can start (one at a time for everyone, then 10 s)
 setInterval(() => {
   const left = rcCur ? Math.ceil((rcCur.at + rcCur.ms + 10000 - Date.now()) / 1000) : 0;
@@ -763,6 +763,9 @@ setInterval(() => {
 function onRecall(r) {
   const el = $('#rc-live'); if (!el || !r) return;
   rcCur = r;
+  // a result someone else got minutes ago is not shown to a visitor who just arrived
+  if (r.result && !rcSeen.has(r.id) && Date.now() - (r.at + r.ms) > 120000) { el.hidden = true; return; }
+  rcSeen.add(r.id);
   twinFor(r);
   el.hidden = false;
   if (rcMine && !r.result) { rcMine = false; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }

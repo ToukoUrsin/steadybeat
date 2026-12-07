@@ -95,6 +95,7 @@ code{font:500 .92em var(--mono);color:var(--ink)}
 .link-btn:hover{color:var(--gold-hi);text-decoration-color:currentColor}
 .cta-act .link-btn{margin-top:2px;color:var(--dim)}
 .cta-act .link-btn:hover{color:var(--gold-hi)}
+.cta-act a.jump{display:inline-block}
 
 /* the twin */
 .twin{display:grid;gap:10px}

@@ -400,6 +400,8 @@
     else if (v.quiet && sr && sr.bad > 0) {
       call = nb(sr.bad);
       if (v.mode === 'rec' && sl) { lt = sl.bad ? nb(sl.bad) : 'No beat missed or relabelled'; lc = sl.bad ? 'bad' : 'good'; }
+      // live: beats are scored only after the run, so say what can be seen now
+      else if (sl) { lt = sl.det === 4 ? 'Every bed still monitored' : sl.det + ' of 4 detectors running'; lc = sl.det === 4 ? 'good' : 'bad'; }
     }
     const key = call + '|' + lt;
     if (key !== v.called) {

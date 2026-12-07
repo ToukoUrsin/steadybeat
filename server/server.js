@@ -169,7 +169,8 @@ function handleGw(m) {
     case 'info': {
       // a new patient on a bed starts its beat counts from zero (alarmd keeps counting across records)
       const rb = recBase[m.b];
-      if (!rb || rb.record !== m.record) recBase[m.b] = { record: m.record, pending: !!rb, beats: rb ? rb.beats : 0, v: rb ? rb.v : 0 };
+      if (!rb || rb.record !== m.record) recBase[m.b] = { record: m.record, pending: !!rb, beats: rb ? rb.beats : 0, v: rb ? rb.v : 0, gaps: rb ? rb.gaps : 0,
+        res: rb ? deaths['qrsd:' + m.b] || 0 : 0, skip: rb ? skipped[m.b] || 0 : 0 };   // restarts and skipped samples too: they belong to the previous patient
       st.info[m.b] = m; break;
     }
     case 'probe': st.probe = { ...m, at: Date.now() }; m = st.probe; break;
@@ -178,8 +179,8 @@ function handleGw(m) {
       m.at = Date.now();   // the feed orders everything by server time
       if (!m.ok) break;
       const rb = recBase[m.b];
-      if (rb && rb.pending) { rb.beats = m.beats_total; rb.v = m.v_total; rb.pending = false; }
-      if (rb) { m.beats_total = Math.max(0, m.beats_total - rb.beats); m.v_total = Math.max(0, m.v_total - rb.v); }
+      if (rb && rb.pending) { rb.beats = m.beats_total; rb.v = m.v_total; rb.gaps = m.gaps || 0; rb.pending = false; }
+      if (rb) { m.beats_total = Math.max(0, m.beats_total - rb.beats); m.v_total = Math.max(0, m.v_total - rb.v); m.gaps = Math.max(0, (m.gaps || 0) - (rb.gaps || 0)); }
       const a = st.beats[m.b];
       // a gatewayd that lost its place sends the latest beats and alarms again: keep each id once
       const lb = a.length ? a[a.length - 1][0] : -1;
@@ -197,6 +198,7 @@ function handleGw(m) {
         bs.acc += bs.last == null ? 0 : t >= bs.last ? t - bs.last : t;
         bs.last = t;
         m.beats_seen = bs.acc; m.restarts = deaths['qrsd:' + m.b] || 0; m.skipped = skipped[m.b];
+        m.res0 = rb ? rb.res || 0 : 0; m.skip0 = rb ? rb.skip || 0 : 0;   // the tile counts this patient only
       }
       const { beats, events, ...rest } = m;
       st.snap[m.b] = rest;
