@@ -203,6 +203,9 @@ typedef struct { int32_t n; int32_t pad; uint64_t now_ns; sb_comp_t comp[SB_MAX_
 /* client side helpers (sbclient.c) */
 int  sb_connect(const char *name, int *coid);               /* (re)connect if *coid < 0 */
 int  sb_send(const char *name, int *coid, const void *msg, int len, void *reply, int rlen);
+/* gatewayd only: the same with a kernel timeout on the SEND and REPLY states (TimerTimeout); fails with
+   ETIMEDOUT and keeps the connection. The REPLY phase is bounded only on channels without _NTO_CHF_UNBLOCK */
+int  sb_send_timeout(const char *name, int *coid, const void *msg, int len, void *reply, int rlen, uint64_t timeout_ns);
 void sb_hello(const char *comp, int bed);                    /* rate-limited to 1/s per component */
 #ifdef __QNX__
 #include <sys/procfs.h>

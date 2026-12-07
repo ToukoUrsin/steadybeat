@@ -168,8 +168,10 @@ def analyse(d):
     alarm_latency = sorted(a[5] for a in in_fault if len(a) > 5 and a[5] >= 0)
     c0, c1 = (tr.get("counters") or {}).get("start"), (tr.get("counters") or {}).get("end")
     snap_delta = {k: sum((c1[b].get(k) or 0) - (c0[b].get(k) or 0) for b in c1 if b in c0) for k in SNAP_DELTA} if c0 and c1 else None
+    # find workers' scheduling as gatewayd read it back (policy*1000 + priority; 0 in traces from before it was recorded)
+    worker_sched = collections.Counter(f"{POLICY.get(r[5] // 1000, str(r[5] // 1000))} {r[5] % 1000}" for r in recs if r[2] == GW_WORKER and r[5])
     out = {"run": os.path.basename(d), "build": tr["build"], "cls": cls, "seed": tr["seed"], "injections": len(injections),
-           "workers": workers, "alarms_on": dict(alarms_on), "alarm_latency_ms": alarm_latency, "snap_delta": snap_delta,
+           "workers": workers, "worker_sched": dict(worker_sched), "alarms_on": dict(alarms_on), "alarm_latency_ms": alarm_latency, "snap_delta": snap_delta,
            "fault_s": round((f1 - f0) / 1e9, 1), "hit_s": round(sum(b - a for a, b in hits) / 1e9, 1), "procs": procs,
            "watchdog_kills": sum(1 for r in recs if r[2] == WD_KILL and f0 <= r[1] <= f1),
            "watchdog_kills_by": dict(collections.Counter(("alarmd", "ecgd", "gatewayd")[r[3]] for r in recs
@@ -256,6 +258,7 @@ def main():
             table[key]["watchdog_kills"] = sum(r["watchdog_kills"] for r in rs)
             table[key]["watchdog_kills_by"] = dict(sum((collections.Counter(r["watchdog_kills_by"]) for r in rs), collections.Counter()))
             table[key]["workers"] = collections.Counter(w for r in rs for w in r["workers"]) if cls.startswith("storm") else None
+            table[key]["worker_sched"] = dict(sum((collections.Counter(r["worker_sched"]) for r in rs), collections.Counter()))
             table[key]["alarms_on"] = dict(sum((collections.Counter(r["alarms_on"]) for r in rs), collections.Counter()))
             table[key]["alarm_latency_ms"] = sorted(x for r in rs for x in r["alarm_latency_ms"])
             if all(r["snap_delta"] for r in rs):
@@ -300,7 +303,7 @@ def main():
     for key, row in table.items():
         if row["phase"] == "fault":
             print(f"{key:28} misses {row['deadline_misses']} in fault {row['deadline_misses_fault']} missed_beats {row.get('missed_beats')} injections {row['injections']} hit_s {row['hit_s']} "
-                  f"wd_kills {row['watchdog_kills_by']} workers {dict(row['workers'] or {})} alarms_on {row['alarms_on']} "
+                  f"wd_kills {row['watchdog_kills_by']} workers {dict(row['workers'] or {})} worker_sched {row['worker_sched']} alarms_on {row['alarms_on']} "
                   f"alarm_latency_ms {row['alarm_latency_ms']} "
                   f"snap_delta {row.get('snap_delta')}")
         for m in METRICS:

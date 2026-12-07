@@ -358,3 +358,79 @@ evidence/realtime/runs, each sweep count N into evidence/realtime/sweep/threads-
         cp $d/rt.json.gz $d/serial.log.gz $s/$n/; gzip -9c $d/trial.json > $s/$n/trial.json.gz; done
       python3 tools/rt_summary.py $s --out $s/summary.json; done
     python3 tools/make_numbers.py EVAL_DIR web/numbers.json --realtime evidence/realtime/summary.json [other options] CAMPAIGN.json...
+
+## Containment in gatewayd: a CPU budget (SCHED_SPORADIC) and send timeouts (pilot)
+
+Everything above was measured with the earlier gatewayd, in which every thread ran at SCHED_RR 10
+and its messages to alarmd and faultd had no timeout. The current gatewayd adds two limits of its own
+(target/gatewayd/gatewayd.c, blocks "Scheduling" and "Couriers"; target/common/sbclient.c,
+`sb_send_timeout`):
+
+- Every gatewayd thread runs SCHED_SPORADIC at its normal priority (10). The main thread and the two
+  courier threads get 4 ms per 40 ms. Each find worker gets 1 ms per 200 ms, so 32 spinning workers
+  take at most 16% of each 200 ms detector cycle at priority 10, and 64 take 32%. Low priority 2.
+  The main loop needs about 0.1 ms of CPU per 200 ms round (pidin times on the KVM guest: 30 ms in
+  60 s with a page connected).
+- Every message to alarmd or faultd is sent by a courier thread, with a 250 ms kernel timeout
+  (TimerTimeout, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY). The main loop waits for the courier no
+  longer than that. When alarmd hangs, gatewayd keeps streaming ECG and sends `{"t":"snap","b":N,"ok":0}`
+  until alarmd answers again. alarmd's channel comes from name_attach, which sets _NTO_CHF_UNBLOCK,
+  so a REPLY timeout cannot free a client by itself. A hung alarmd does not reach that case: the hang
+  signal interrupts its MsgReceive, so the courier is SEND-blocked, and the SEND timeout frees it.
+  The courier design also covers the REPLY case, because the main loop never waits on that thread.
+
+The variable is only our own configuration. image/build.sh builds four RT variants:
+
+| build | image/build.sh flags | detectors | gatewayd |
+|---|---|---|---|
+| prio | RT_TRACE=1 | FIFO above gatewayd | sporadic |
+| prio-nosp | RT_TRACE=1 NO_SPORADIC=1 | FIFO above gatewayd | RR 10 |
+| flat-sp | RT_TRACE=1 FLAT_PRIO=1 | RR 10 | sporadic |
+| flat | RT_TRACE=1 FLAT_PRIO=1 NO_SPORADIC=1 | RR 10 | RR 10 |
+
+Pilot results. These are a few runs per build on oldomarchy (QEMU/KVM, 1 vCPU), fault phase only, in
+ms. They are a pilot, not the campaign above.
+
+| build, fault | runs | missed 200 ms deadlines (qrsd/ecgd) | qrsd_cycle p50/p99/max | sample_to_rules p50/p99/max | DETECTOR DOWN | blind ms |
+|---|---|---|---|---|---|---|
+| flat, storm 32 | 4 | 264 / 397 | 1.79 / 10175 / 11014 | 3.58 / 10642 / 11014 | 60 | 917023 |
+| flat-sp, storm 32 | 4 | 0 / 0 | 0.07 / 9.00 / 22.79 | 1.95 / 7.87 / 16.47 | 0 | 0 |
+| prio-nosp, storm 32 | 2 | 0 / 0 | 0.04 / 0.11 / 0.69 | 1.20 / 2.95 / 3.60 | 0 | 0 |
+| prio, storm 32 | 2 | 0 / 0 | 0.04 / 0.11 / 0.46 | 1.20 / 2.93 / 2.97 | 0 | 0 |
+| flat-sp, freeze | 2 | 0 / 0 | 0.03 / 5.03 / 5.08 | 1.84 / 5.79 / 7.97 | 0 | 0 |
+| prio, freeze | 2 | 0 / 0 | 0.03 / 0.07 / 0.48 | 1.17 / 3.02 / 3.45 | 0 | 0 |
+
+Notes on the table:
+
+- prio-nosp and prio (seeds 5-6) ran side by side at the same time.
+- flat ran in a different batch from flat-sp (seeds 1-4 each). Its storm misses are three orders of
+  magnitude larger, so the difference is not host noise, but the two rows were not run side by side.
+- The budget is what turns the flat build from 264 missed detector deadlines into none.
+- What flat-sp still pays is the workers' budgets themselves. At the detectors' own priority, up to
+  32 ms in 200 ms of storm work is queued round-robin with qrsd, which gives the 9 ms p99.
+- With the priorities, the budget changes nothing measurable: the detectors already run above gatewayd.
+- faultd's watchdog replaced the spinning gatewayd once per injection in every build except flat. In
+  flat, 20 of its storm injections happened at all, and the watchdog also killed alarmd 4 times.
+- No-fault controls (control and control-busy, 2 seeds each; prio side by side with prio-nosp, then flat-sp with flat):
+  qrsd_wake_jitter p99 was 0.36 ms (prio), 0.30 (prio-nosp), 0.21 (flat-sp) and 0.13 (flat), with no
+  missed deadline.
+- An earlier pilot batch had shown about 4 ms wake jitter p99 in the sporadic builds' controls. That
+  batch ran at a different time from the non-sporadic one, while the host was loaded by other jobs.
+  It did not reproduce side by side.
+
+alarmd hang, normal build (tools/rt_hangcheck.py, 5 hangs 10 s apart, page connected):
+
+- ECG messages kept arriving at 12-20 per s, with a 0.45 s longest gap; the baseline is 20 per s.
+- Snapshots were `ok:0` from 0.25-0.6 s after the hang until 2.5-4.0 s after it, when faultd had
+  replaced alarmd.
+- There were no connection drops and no gatewayd restarts.
+
+Reproduce: image/build.sh with the four flag sets above, each copied to img/sp-<build>, then:
+
+    FAULTS=storm RT_OPTS="--threads 32" A_NAME=prio B_NAME=prio-nosp tools/rt_campaign.sh img/sp-prio img/sp-prio-nosp out/sp1 "5 6" 0 4
+    FAULTS=storm RT_OPTS="--threads 32" A_NAME=flat-sp B_NAME=flat tools/rt_campaign.sh img/sp-flat-sp img/sp-flat out/sp2 4 0 4   # one batch: side by side
+    FAULTS=freeze A_NAME=prio B_NAME=flat-sp tools/rt_campaign.sh img/sp-prio img/sp-flat-sp out/sp3 2 0 4
+    FAULTS=" " CONTROLS="control control-busy" A_NAME=prio B_NAME=prio-nosp tools/rt_campaign.sh img/sp-prio img/sp-prio-nosp out/sp4 0 "3 4" 2
+    FAULTS=" " CONTROLS="control control-busy" A_NAME=flat-sp B_NAME=flat tools/rt_campaign.sh img/sp-flat-sp img/sp-flat out/sp5 0 "3 4" 2
+    python3 tools/rt_summary.py out/sp1 out/sp2 out/sp3 out/sp4 out/sp5
+    python3 tools/rt_hangcheck.py --image image/vm/output --hangs 5 --gap 10 --out out/hang.json

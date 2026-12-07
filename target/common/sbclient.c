@@ -38,6 +38,44 @@ int sb_send(const char *name, int *coid, const void *msg, int len, void *reply, 
     return -1;
 }
 
+/* gatewayd only (the internet-facing process must never wait long on another process):
+   sb_send with a kernel timeout. TimerTimeout() arms a one-shot SIGEV_UNBLOCK timeout for the
+   SEND and REPLY states of this thread's next kernel call, so it is armed right before MsgSend;
+   when it fires MsgSend fails with ETIMEDOUT.
+   - SEND state (the server is not receiving: a hung alarmd sits in pause() before MsgReceive)
+     the kernel takes the message off the server's queue and the call fails: always works.
+   - REPLY state (the server has received the message): name_attach() channels are created with
+     _NTO_CHF_UNBLOCK, so the kernel only sends the server an unblock pulse and the client stays
+     REPLY-blocked until the server replies; a hung server never does. The timeout cannot bound
+     this phase on alarmd's or faultd's channel; gatewayd bounds it by sending from a courier
+     thread it waits for no longer than the timeout (target/gatewayd/gatewayd.c, gw_send).
+   On ETIMEDOUT the connection is kept (the server exists, it just does not answer), so the next
+   attempt does not have to reconnect through name_open, which talks to the server too and has no
+   timeout. Other errors: the same one reconnect as sb_send. */
+int sb_send_timeout(const char *name, int *coid, const void *msg, int len, void *reply, int rlen, uint64_t timeout_ns) {
+    for (int attempt = 0; attempt < 2; attempt++) {
+        if (sb_connect(name, coid) < 0) return -1;
+        struct sigevent ev;
+        SIGEV_UNBLOCK_INIT(&ev);
+        uint64_t t = timeout_ns;
+        if (TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, &ev, &t, NULL) == -1) return -1;
+        long rc = MsgSend(*coid, msg, len, reply, rlen);   /* nothing between: the next kernel call disarms the timeout */
+        if (rc >= 0) return (int)rc;
+        int e = errno;
+        if (e == ETIMEDOUT) {
+            errno = e;
+            return -1;
+        }
+        name_close(*coid);
+        *coid = -1;
+        if (e != EBADF && e != ESRCH && e != ENOTCONN && e != EINVAL) {
+            errno = e;
+            return -1;
+        }
+    }
+    return -1;
+}
+
 /* Once a second per component. One table entry per (component, bed): in the one-process
    build (stationd) every component calls this from its own thread in the same process. */
 void sb_hello(const char *comp, int bed) {

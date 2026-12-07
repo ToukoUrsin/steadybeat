@@ -7,7 +7,16 @@
 #   RT_TRACE=1 ...: measurement build: every process writes timestamps to a shared-memory trace
 #     ring that gatewayd dumps on request (target/common/sbtrace.h, tools/rt_trial.py)
 #   FLAT_PRIO=1 ...: measurement build: no process sets its own priority; all run at the
-#     priority and policy SLM gives gatewayd (the "without priorities" side of evidence/realtime)
+#     priority SLM gives gatewayd (the "without priorities" side of evidence/realtime).
+#     gatewayd itself is still sporadic (below) unless NO_SPORADIC=1
+#   NO_SPORADIC=1 ...: measurement build: gatewayd's threads stay at SLM's plain round-robin
+#     (SCHED_RR 10) instead of SCHED_SPORADIC with a CPU budget (target/gatewayd/gatewayd.c,
+#     "Scheduling")
+# Builds of the real-time evidence (RT_TRACE=1 adds the trace ring to each; image/vm/output):
+#   (none)                     shipped: detectors FIFO above gatewayd, gatewayd SCHED_SPORADIC
+#   NO_SPORADIC=1              the priorities without gatewayd's budget
+#   FLAT_PRIO=1                every process at gatewayd's priority, gatewayd still sporadic
+#   FLAT_PRIO=1 NO_SPORADIC=1  the old flat build: every process at RR 10, gatewayd plain RR
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 : "${QNX_SDP:?set QNX_SDP to the qnx800 directory}"
@@ -17,6 +26,7 @@ source "$QNX_SDP/qnxsdp-env.sh" >/dev/null
 defs=""
 [ "${RT_TRACE:-0}" = 1 ] && defs="$defs -DSB_RT_TRACE"
 [ "${FLAT_PRIO:-0}" = 1 ] && defs="$defs -DSB_FLAT_PRIO"
+[ "${NO_SPORADIC:-0}" = 1 ] && defs="$defs -DSB_NO_SPORADIC"
 stamp="$here/../build/qnx/.defs"
 if [ "$(cat "$stamp" 2>/dev/null || true)" != "$defs" ]; then rm -rf "$here/../build/qnx"; fi
 if [ -n "$defs" ]; then

@@ -30,9 +30,16 @@
  *     does N random 8-byte writes into the memory this process can write, the way a
  *     memory-corruption exploit would
  * and one more for the real-time evidence (evidence/realtime):
- *   - thread storm: {"cmd":"find"} runs on a thread per request (up to 64 at once) with no
- *     bound on its CPU time, so a burst of find requests that hit the freeze defect is that
- *     many threads (up to 64) spinning at gatewayd's priority at once
+ *   - thread storm: {"cmd":"find"} runs on a thread per request (up to 64 at once), so a burst
+ *     of find requests that hit the freeze defect is that many threads (up to 64) spinning at once
+ *
+ * Containment (not defects; see the blocks below "Scheduling" and "Couriers"):
+ *   - every gatewayd thread runs under SCHED_SPORADIC at its normal priority with a CPU budget
+ *     the kernel enforces: a spinning thread drops to priority 2 once its budget is used, so it
+ *     cannot hold the CPU at gatewayd's priority, whatever priorities the other processes have
+ *   - every message to alarmd and faultd has a 250 ms kernel timeout (TimerTimeout) and is sent
+ *     from a courier thread the main loop waits for no longer than that: a hung alarmd costs the
+ *     page its snapshots ({"t":"snap","ok":0}), never its ECG traces
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -40,6 +47,7 @@
 #include <netinet/tcp.h>
 #include <poll.h>
 #include <pthread.h>
+#include <sched.h>
 #include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -75,7 +83,215 @@ static int stalled(uint64_t now) {
     for (int b = 0; b < SB_NBEDS; b++) if (now - g_flow_ns[b] >= GW_STALL_NS) return 1;
     return 0;
 }
-static int g_alarm = -1, g_fault = -1;
+
+/* ---------- Scheduling: SCHED_SPORADIC on every gatewayd thread ----------
+   gatewayd is the one process that takes input from the network, so it is the one a bug or an
+   attacker can make spin (the freeze and thread-storm defects). Priorities alone protect the
+   pipeline only while every pipeline process stays above gatewayd. A sporadic server bounds
+   gatewayd itself: each of its threads may run at its normal priority (the one SLM starts it
+   at, RR 10) for at most its budget in each replenishment period; then the kernel drops it to
+   GW_SS_LOW_PRIO until the budget is replenished. Below that it still gets every CPU cycle no
+   one else wants, so it is slowed, never stopped, and faultd's watchdog still sees a spinning
+   gatewayd spin (CPU time) and replaces it.
+   Numbers:
+   - main thread and the two couriers: 4 ms per 40 ms (10%). The main loop's work is one round
+     every 200 ms (read four ECG rings, four snapshots, JSON, one TCP write), about 0.1 ms of
+     CPU on the KVM guest (pidin times: 30 ms of CPU in 60 s, 300 rounds, with a page connected),
+     so its budget per round (20 ms) is some 200 times what it needs;
+     when it runs over (the RT trace dump, a TCG emulator) it continues at the low priority.
+     A spinning main thread holds the CPU at priority 10 for at most 4 ms in 40, about one
+     round-robin slice (4 ms) of the flat build.
+   - each find worker: 1 ms per 200 ms (0.5%). Budgets are per thread, so they add up: a storm
+     of N spinning workers takes N x budget per period at priority 10. A find request needs far
+     less than 1 ms (four open/devctl/close round trips to ecgd), and with 1 ms per 200 ms even
+     the 64 workers gatewayd allows take at most 64 ms in 200 ms (32 per cent; 32 workers: 16)
+     at its priority: the rest of every 200 ms detector cycle stays free for whatever else runs
+     at that priority. The same 4 ms per 40 ms for the workers would let 10 of them fill the CPU.
+   - low priority 2: above the idle thread and the priority-1 background load of the RT
+     controls, below every Steadybeat and system process (all at 10 or above).
+   - max replenishments 8: QNX keeps at most one pending replenishment per sporadic thread and
+     refills the budget to its initial value at each one; 8 is only the POSIX bound
+     (must be below SS_REPL_MAX).
+   NO_SPORADIC=1 image/build.sh (SB_NO_SPORADIC) leaves every thread at SLM's RR 10, as before. */
+#define GW_SS_LOW_PRIO          2
+#define GW_SS_MAX_REPL          8
+#define GW_SS_BUDGET_NS         4000000ll     /* main thread, couriers */
+#define GW_SS_PERIOD_NS         40000000ll
+#define GW_SS_WORKER_BUDGET_NS  1000000ll     /* each find worker */
+#define GW_SS_WORKER_PERIOD_NS  200000000ll
+static int g_prio = 10;                       /* gatewayd's normal priority: the one SLM started it at */
+static int g_sporadic;                        /* 1 once the main thread runs SCHED_SPORADIC */
+
+#ifndef SB_NO_SPORADIC
+static void ss_param(struct sched_param *sp, int64_t budget_ns, int64_t period_ns) {
+    memset(sp, 0, sizeof *sp);
+    sp->sched_priority = g_prio;
+    sp->sched_ss_low_priority = GW_SS_LOW_PRIO < g_prio ? GW_SS_LOW_PRIO : g_prio - 1;
+    sp->sched_ss_max_repl = GW_SS_MAX_REPL;
+    sp->sched_ss_repl_period.tv_sec = period_ns / 1000000000ll;
+    sp->sched_ss_repl_period.tv_nsec = period_ns % 1000000000ll;
+    sp->sched_ss_init_budget.tv_sec = budget_ns / 1000000000ll;
+    sp->sched_ss_init_budget.tv_nsec = budget_ns % 1000000000ll;
+}
+#endif
+
+/* the main thread: sporadic at the priority SLM gave it */
+static void gw_sched_init(void) {
+    struct sched_param cur;
+    int pol;
+    if (pthread_getschedparam(pthread_self(), &pol, &cur) == EOK) g_prio = cur.sched_priority;
+#ifndef SB_NO_SPORADIC
+    struct sched_param sp;
+    ss_param(&sp, GW_SS_BUDGET_NS, GW_SS_PERIOD_NS);
+    int rc = pthread_setschedparam(pthread_self(), SCHED_SPORADIC, &sp);
+    g_sporadic = rc == EOK;
+    printf("gatewayd: SCHED_SPORADIC priority %d (low %d): %s; budget %lld ms per %lld ms, find workers %lld ms per %lld ms\n",
+           g_prio, sp.sched_ss_low_priority, rc == EOK ? "set" : strerror(rc), GW_SS_BUDGET_NS / 1000000,
+           GW_SS_PERIOD_NS / 1000000, GW_SS_WORKER_BUDGET_NS / 1000000, GW_SS_WORKER_PERIOD_NS / 1000000);
+#else
+    printf("gatewayd: NO_SPORADIC build: every thread at policy %d priority %d\n", pol, g_prio);
+#endif
+    fflush(stdout);
+}
+
+/* a new thread's attributes: sporadic with its own budget (inherits the creator's policy if not) */
+static void gw_thread_attr(pthread_attr_t *at, size_t stack, int64_t budget_ns, int64_t period_ns) {
+    pthread_attr_init(at);
+    pthread_attr_setstacksize(at, stack);
+#ifndef SB_NO_SPORADIC
+    if (g_sporadic) {
+        struct sched_param sp;
+        ss_param(&sp, budget_ns, period_ns);
+        pthread_attr_setinheritsched(at, PTHREAD_EXPLICIT_SCHED);
+        pthread_attr_setschedpolicy(at, SCHED_SPORADIC);
+        pthread_attr_setschedparam(at, &sp);
+    }
+#else
+    (void)budget_ns; (void)period_ns;
+#endif
+}
+
+/* ---------- Couriers: every message to alarmd and faultd, with a bounded wait ----------
+   sb_send_timeout() puts a 250 ms kernel timeout on the SEND and REPLY states, but on a
+   name_attach() channel (_NTO_CHF_UNBLOCK) a timeout in REPLY state only sends the server an
+   unblock pulse: a client whose message a hung server has already received stays REPLY-blocked
+   until the server replies or dies. alarmd's injected hang (faultd: crash alarmd hang) pauses
+   it before MsgReceive, so a client there is SEND-blocked and the timeout frees it; but alarmd
+   pausing right after receiving a message, or faultd waiting on alarmd for our warp request,
+   would hold us in REPLY. So the main loop never sends itself: one courier thread per server
+   does, and the main loop waits for it at most GW_SEND_WAIT_NS. A courier still held by a server
+   makes the next request fail at once (ETIMEDOUT) instead of waiting again; it is free when the
+   server answers or faultd's watchdog kills the server. The courier also owns the connection,
+   so name_open (which talks to the server and has no timeout) never runs on the main loop. */
+#define GW_SEND_TIMEOUT_NS 250000000ull
+#define GW_SEND_WAIT_NS    (GW_SEND_TIMEOUT_NS + 50000000ull)   /* the courier's own timeout plus scheduling slack */
+#define GW_COURIER_STACK   (32 * 1024)   /* like a find worker's: name_open and MsgSend; small, as it counts in the probe's writable memory */
+typedef struct {
+    const char *server;
+    int coid;                     /* owned by the courier thread */
+    pthread_t th;
+    pthread_mutex_t mu;
+    pthread_cond_t cv;
+    int busy;                     /* a request is with the courier */
+    int posted;                   /* ... and it has not picked it up yet */
+    uint64_t seq, done;
+    int len, rlen, rc, err;
+    union { sb_hdr_t h; sb_snapshot_t snap; sb_status_t status; sb_crash_t crash; sb_ecgctl_t ecgctl; sb_hello_t hello; } msg;
+    union { sb_snapshot_reply_t snap; sb_status_reply_t status; sb_crash_reply_t crash; } rep;
+    unsigned timeouts;            /* requests that failed with ETIMEDOUT (the kernel timeout, or the wait below) */
+    unsigned held;                /* ... of them: the main loop stopped waiting for its courier (held in REPLY) */
+} gw_courier_t;
+static gw_courier_t g_alarmc = {.server = SB_NAME_ALARM, .coid = -1};
+static gw_courier_t g_faultc = {.server = SB_NAME_FAULT, .coid = -1};
+
+static void *courier(void *arg) {
+    gw_courier_t *c = arg;
+    pthread_mutex_lock(&c->mu);
+    for (;;) {
+        while (!c->posted) pthread_cond_wait(&c->cv, &c->mu);
+        c->posted = 0;
+        uint64_t seq = c->seq;
+        pthread_mutex_unlock(&c->mu);
+        int rc = sb_send_timeout(c->server, &c->coid, &c->msg, c->len, c->rlen ? (void *)&c->rep : NULL, c->rlen, GW_SEND_TIMEOUT_NS);
+        int e = rc < 0 ? errno : 0;
+        pthread_mutex_lock(&c->mu);
+        c->rc = rc;
+        c->err = e;
+        c->done = seq;
+        c->busy = 0;
+        pthread_cond_broadcast(&c->cv);
+    }
+    return NULL;
+}
+
+static void courier_start(gw_courier_t *c) {
+    pthread_condattr_t ca;
+    pthread_condattr_init(&ca);
+    pthread_condattr_setclock(&ca, CLOCK_MONOTONIC);
+    pthread_mutex_init(&c->mu, NULL);
+    pthread_cond_init(&c->cv, &ca);
+    pthread_condattr_destroy(&ca);
+    pthread_attr_t at;
+    gw_thread_attr(&at, GW_COURIER_STACK, GW_SS_BUDGET_NS, GW_SS_PERIOD_NS);
+    int rc = pthread_create(&c->th, &at, courier, c);
+    pthread_attr_destroy(&at);
+    if (rc != EOK) { printf("gatewayd: courier for %s: %s\n", c->server, strerror(rc)); fflush(stdout); exit(1); }
+}
+
+/* like sb_send, through the courier: returns within GW_SEND_WAIT_NS. -1 with errno ETIMEDOUT
+   when the server did not answer in time (or still holds the previous request) */
+static int gw_send(gw_courier_t *c, const void *msg, int len, void *reply, int rlen) {
+    if (len > (int)sizeof c->msg || rlen > (int)sizeof c->rep) { errno = EMSGSIZE; return -1; }
+    pthread_mutex_lock(&c->mu);
+    if (c->busy) {
+        c->timeouts++;
+        c->held++;
+        pthread_mutex_unlock(&c->mu);
+        errno = ETIMEDOUT;
+        return -1;
+    }
+    memcpy(&c->msg, msg, len);
+    c->len = len;
+    c->rlen = rlen;
+    c->busy = c->posted = 1;
+    uint64_t seq = ++c->seq;
+    pthread_cond_broadcast(&c->cv);
+    uint64_t dl = sb_now_ns() + GW_SEND_WAIT_NS;
+    struct timespec ts = {.tv_sec = (time_t)(dl / 1000000000ull), .tv_nsec = (long)(dl % 1000000000ull)};
+    while (c->done != seq)
+        if (pthread_cond_timedwait(&c->cv, &c->mu, &ts) == ETIMEDOUT) break;
+    if (c->done != seq) {
+        c->timeouts++;
+        c->held++;
+        pthread_mutex_unlock(&c->mu);
+        errno = ETIMEDOUT;
+        return -1;
+    }
+    int rc = c->rc, e = c->err;
+    if (rc < 0 && e == ETIMEDOUT) c->timeouts++;
+    if (rc >= 0 && rlen) memcpy(reply, &c->rep, rlen);
+    pthread_mutex_unlock(&c->mu);
+    errno = e;
+    return rc;
+}
+
+/* sb_hello's once-a-second hello to faultd, through the courier */
+static void gw_hello(void) {
+    static uint64_t last;
+    uint64_t now = sb_now_ns();
+    if (last && now - last < 1000000000ull) return;
+    last = now;
+    sb_hello_t m;
+    memset(&m, 0, sizeof m);
+    m.h.type = SB_MSG_HELLO;
+    strncpy(m.name, "gatewayd", sizeof m.name - 1);
+    m.pid = getpid();
+    gw_send(&g_faultc, &m, sizeof m, NULL, 0);
+}
+
+/* while alarmd does not answer: ask again once a second, and say so on the console once */
+#define GW_ALARM_RETRY_NS 1000000000ull
+static uint64_t g_alarm_retry_ns, g_alarm_silent_ns;
 static int g_ecg[SB_NBEDS] = {-1, -1, -1, -1};
 static int g_gain[SB_NBEDS];
 static int64_t g_ecg_next[SB_NBEDS];
@@ -126,7 +342,7 @@ static const char *errname(int e) {
 
 static int status(sb_status_reply_t *st) {
     sb_status_t m = {.h = {.type = SB_MSG_STATUS}};
-    return sb_send(SB_NAME_FAULT, &g_fault, &m, sizeof m, st, sizeof *st);
+    return gw_send(&g_faultc, &m, sizeof m, st, sizeof *st);
 }
 
 static void send_status(void) {
@@ -250,14 +466,35 @@ static void send_info(void) {
 
 static void send_snaps(void) {
     static sb_snapshot_reply_t r;
+    /* alarmd did not answer the last time: until GW_ALARM_RETRY_NS later, do not wait for it
+       again (each try costs the ECG stream up to GW_SEND_WAIT_NS) */
+    int skip = sb_now_ns() < g_alarm_retry_ns;
     for (int b = 0; b < SB_NBEDS; b++) {
         sb_snapshot_t m = {.h = {.type = SB_MSG_SNAPSHOT, .bed = b + 1},
                            .since_beat = g_since_beat[b], .since_event = g_since_event[b]};
-        if (sb_send(SB_NAME_ALARM, &g_alarm, &m, sizeof m, &r, sizeof r) < 0) {
+        if (skip || gw_send(&g_alarmc, &m, sizeof m, &r, sizeof r) < 0) {
+            if (!skip && errno == ETIMEDOUT) {
+                uint64_t now = sb_now_ns();
+                g_alarm_retry_ns = now + GW_ALARM_RETRY_NS;
+                skip = 1;   /* nor for the other beds of this round */
+                if (!g_alarm_silent_ns) {
+                    g_alarm_silent_ns = now;
+                    printf("gatewayd: alarmd did not answer in %llu ms: snapshots not ok, ECG stream continues\n",
+                           GW_SEND_TIMEOUT_NS / 1000000ull);
+                    fflush(stdout);
+                }
+            }
             outf("{\"t\":\"snap\",\"b\":%d,\"ok\":0}\n", b + 1);
             continue;
         }
         g_snap_ok_ns = sb_now_ns();
+        if (g_alarm_silent_ns) {
+            printf("gatewayd: alarmd answers again after %llu ms (requests to alarmd timed out so far: %u, %u of them "
+                   "while the courier was still held)\n",
+                   (unsigned long long)((g_snap_ok_ns - g_alarm_silent_ns) / 1000000ull), g_alarmc.timeouts, g_alarmc.held);
+            fflush(stdout);
+            g_alarm_silent_ns = 0;
+        }
         int newb = (long long)r.beats_total > g_bt_seen[b], newa = (long long)r.alarms_raised > g_al_seen[b];
         if ((!newb || r.nbeats > 0) && (!newa || r.nevents > 0)) g_flow_ns[b] = g_snap_ok_ns;
         /* new beats or alarms counted but none sent to us: our cursor is wrong, ask for the latest
@@ -330,11 +567,15 @@ static int jint(const char *line, const char *key, int def) {
    which bed is playing a record. It opens and asks every ECG device, so it runs on a thread of its
    own: one thread per request, up to GW_WORKERS at once, each at gatewayd's own priority, and the
    main loop collects the answers in request order once no more requests are waiting on the socket.
-   Nothing bounds a worker's CPU time. The worker reads its request with the same JSON reader as
-   everything else, so a burst of find requests with a \u escape (the freeze defect above) is up to
-   GW_WORKERS threads, each spinning at 100% CPU forever. The main loop, at the same priority, gets
-   the CPU only in turn with them and then waits for them: gatewayd goes silent and faultd's
-   watchdog kills it once its CPU time shows it spinning.
+   Nothing in this code bounds a worker's CPU time. The worker reads its request with the same JSON
+   reader as everything else, so a burst of find requests with a \u escape (the freeze defect above)
+   is up to GW_WORKERS threads, each spinning at 100% CPU forever. The main loop then waits for them:
+   gatewayd goes silent and faultd's watchdog kills it once its CPU time shows it spinning.
+   What the defect can take from everything else is set by the scheduling, not by this code: with
+   the sporadic budgets (Scheduling, above) each worker spins at gatewayd's priority for at most
+   GW_SS_WORKER_BUDGET_NS per GW_SS_WORKER_PERIOD_NS and below every other process the rest of the
+   time; without them (NO_SPORADIC=1) the workers share the CPU round-robin with whatever else runs
+   at gatewayd's priority.
    Small stacks: 64 workers' stacks are 2 MB of gatewayd's 16 MB of memory headroom. */
 #define GW_WORKERS      64
 #define GW_WORKER_STACK (32 * 1024)
@@ -368,11 +609,28 @@ static int find_start(const char *line) {
     j->req[n] = 0;
     j->ans[0] = 0;
     pthread_attr_t at;
-    pthread_attr_init(&at);
-    pthread_attr_setstacksize(&at, GW_WORKER_STACK);
+    gw_thread_attr(&at, GW_WORKER_STACK, GW_SS_WORKER_BUDGET_NS, GW_SS_WORKER_PERIOD_NS);
     int rc = pthread_create(&j->th, &at, find_worker, j);
     pthread_attr_destroy(&at);
-    if (rc == EOK) sb_rt(SB_RT_GW_WORKER, 0, ++g_njobs, 0);
+    if (rc != EOK && g_sporadic) {
+        /* explicit scheduling refused (the abilities this process gave up): inherit the main
+           thread's sporadic policy and budget instead */
+        static int said;
+        if (!said++) { printf("gatewayd: find worker with its own budget: %s; inheriting\n", strerror(rc)); fflush(stdout); }
+        pthread_attr_init(&at);
+        pthread_attr_setstacksize(&at, GW_WORKER_STACK);
+        rc = pthread_create(&j->th, &at, find_worker, j);
+        pthread_attr_destroy(&at);
+    }
+#ifdef SB_RT_TRACE
+    if (rc == EOK) {   /* b: the worker's policy * 1000 + priority, as the kernel reports them */
+        struct sched_param sp;
+        int pol = 0;
+        pthread_getschedparam(j->th, &pol, &sp);
+        sb_rt(SB_RT_GW_WORKER, 0, g_njobs + 1, (int64_t)pol * 1000 + sp.sched_priority);
+    }
+#endif
+    if (rc == EOK) ++g_njobs;
     return rc;
 }
 
@@ -453,7 +711,7 @@ static void command(const char *line) {
         memcpy(m.name, name, SB_COMP_NAME - 1);
         m.mode = strcmp(mode, "kill") == 0 ? SB_CRASH_KILL : strcmp(mode, "hang") == 0 ? SB_CRASH_HANG : SB_CRASH_SEGV;
         sb_crash_reply_t rep;
-        rc = sb_send(SB_NAME_FAULT, &g_fault, &m, sizeof m, &rep, sizeof rep) >= 0 ? (rep.ok ? EOK : -rep.pid) : errno;
+        rc = gw_send(&g_faultc, &m, sizeof m, &rep, sizeof rep) >= 0 ? (rep.ok ? EOK : -rep.pid) : errno;
     } else if (strcmp(cmd, "noise") == 0 || strcmp(cmd, "record") == 0) {
         sb_ecgctl_t m;
         memset(&m, 0, sizeof m);
@@ -462,7 +720,7 @@ static void command(const char *line) {
         m.op = cmd[0] == 'n' ? SB_ECG_NOISE : SB_ECG_RECORD;
         m.noise = jint(line, "mode", 0);
         jstr(line, "name", m.record, sizeof m.record);
-        rc = sb_send(SB_NAME_FAULT, &g_fault, &m, sizeof m, NULL, 0) >= 0 ? EOK : errno;
+        rc = gw_send(&g_faultc, &m, sizeof m, NULL, 0) >= 0 ? EOK : errno;
     } else if (strcmp(cmd, "probe") == 0) {
         probe();
         rc = EOK;
@@ -494,7 +752,7 @@ static void command(const char *line) {
             m.mode = SB_CRASH_WARP;
             m.pad = ms;
             sb_crash_reply_t rep;
-            rc = sb_send(SB_NAME_FAULT, &g_fault, &m, sizeof m, &rep, sizeof rep) >= 0 ? (rep.ok ? EOK : -rep.pid) : errno;
+            rc = gw_send(&g_faultc, &m, sizeof m, &rep, sizeof rep) >= 0 ? (rep.ok ? EOK : -rep.pid) : errno;
         }
     } else if (strcmp(cmd, "find") == 0) {
         if ((rc = find_start(line)) == EOK) return;   /* answered by find_collect */
@@ -540,6 +798,11 @@ int main(void) {
     struct sockaddr_in a = {.sin_family = AF_INET, .sin_port = htons(PORT), .sin_addr = {htonl(INADDR_ANY)}};
     if (bind(ls, (struct sockaddr *)&a, sizeof a) < 0 || listen(ls, 2) < 0) { perror("bind"); return 1; }
 
+    /* sporadic scheduling and the two couriers before the memory limit (their stacks are part of
+       the steady footprint, not of the headroom) and before the privileges are given up */
+    gw_sched_init();
+    courier_start(&g_alarmc);
+    courier_start(&g_faultc);
 #ifdef SB_RT_TRACE
     /* mapped before the memory limit is measured, so the flood meets the same 16 MB of headroom */
     sb_rt_map();
@@ -626,13 +889,13 @@ int main(void) {
             abort();
         }
         g_up_last = up;
-        if (g_client < 0) { sb_hello("gatewayd", 0); continue; }
+        if (g_client < 0) { gw_hello(); continue; }
         send_ecg();
         uint64_t now = sb_now_ns();
         if (now - last_snap > 190000000ull) { send_snaps(); last_snap = now; }
         if (now - last_status > 1000000000ull) { send_status(); send_info(); last_status = now; }
         flush_out();
         now = sb_now_ns();
-        if (g_client < 0 || !stalled(now)) sb_hello("gatewayd", 0);
+        if (g_client < 0 || !stalled(now)) gw_hello();
     }
 }
