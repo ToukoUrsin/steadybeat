@@ -48,6 +48,7 @@
           <div class="bed-head">
             <div class="bed-name"><span class="bed-n"></span> <span class="rec"></span></div>
             <ul class="alarms" aria-live="polite"></ul>
+            <button class="kill bed-kill" type="button">Crash its detector</button>
           </div>
           <div class="trace"><canvas aria-hidden="true"></canvas><span class="trace-note"></span></div>
           <div class="nums">
@@ -62,7 +63,7 @@
           </div>
         </article>
       </template>
-      <p class="legend"><span class="lg-marks">Beat marks: <b>N</b> normal, <b class="v">V</b> ventricular, <b>S</b> supraventricular, <b>F</b> fusion, <b>Q</b> unclassified.</span> <span class="lg-share">Everyone on this page shares one QNX system. <span id="viewers"></span></span> <button type="button" class="link-btn counts-btn" id="counts-btn" aria-pressed="false" aria-controls="beds">Show each bed's counters</button></p>
+      <p class="legend"><span class="lg-marks">Beat marks: <b>N</b> normal, <b class="v">V</b> ventricular, <b>S</b> supraventricular, <b>F</b> fusion, <b>Q</b> unclassified.</span> <span class="lg-rules">Alarms: TACHY when the mean rate of 8 beats is over 140 bpm, BRADY under 50, V-TACH on 4 V beats in a row faster than 100 bpm. TACHY and BRADY stay on at least 10 s and until the rate is back (130 or less, 55 or more); V-TACH until 8 non-V beats or 10 s without such a run. So an alarm can outlast the number beside it.</span> <span class="lg-share">Everyone on this page shares one QNX system. <span id="viewers"></span></span> <button type="button" class="link-btn counts-btn" id="counts-btn" aria-pressed="false" aria-controls="beds">Show each bed's counters</button></p>
     </section>
   </section>
 
@@ -108,13 +109,22 @@
   <div class="folds">
     <h2 class="folds-h">The evidence</h2>
 
+    <section class="fold storm" id="storm" aria-labelledby="st-h">
+      <p class="fold-num"><b id="st-num">…</b></p>
+      <div class="fold-body">
+        <h3 id="st-h">32 spinning threads in the network process, and the detectors stay on time</h3>
+        <p class="fold-line">A planted defect makes gatewayd run 32 threads that spin at once, until faultd's watchdog replaces it about 2.5 s later. Each dot is one detector update: how long after its 200 ms cycle began it reached the alarm engine. Recorded with KVM, the same storm against two builds of this station that differ only in scheduling.</p>
+        <div class="st-chart"><canvas id="st-cv" role="img" aria-label="Chart: detector update times during thread storms, two builds"></canvas></div>
+        <p class="hint st-cap" id="st-cap"></p>
+      </div>
+    </section>
+
     <section class="fold" id="recalls" aria-labelledby="rc-h">
       <p class="fold-num"><b id="rc-count">…</b></p>
       <div class="fold-body">
         <h3 id="rc-h">FDA recalls behind the faults you can replay</h3>
         <p class="fold-line">In the FDA's own words, one software fault froze, restarted or silenced a patient monitor, a display or a whole central station. Each card plants that kind of fault, marked as planted in the source, into one QNX process of this station.</p>
         <details class="fold-more"><summary>Show each kind of fault, with its own Replay button</summary>
-          <p class="rc-swipe" aria-hidden="true">Swipe for every kind of fault</p>
           <div class="rc-grid" id="rc-grid"></div>
           <details class="more"><summary>How these were measured</summary><p class="hint" id="rc-method"></p></details>
         </details>

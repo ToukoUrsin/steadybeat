@@ -266,7 +266,7 @@ if rtp:
                     + (f"DETECTOR DOWN was raised {sf['alarms_on'].get('DETECTOR DOWN', 0)} times (prio: {sp['alarms_on'].get('DETECTOR DOWN', 0)}), " if sf['alarms_on'].get('DETECTOR DOWN', 0) or sp['alarms_on'].get('DETECTOR DOWN', 0) else "no detector was silent long enough for DETECTOR DOWN (1.5 s) in either build, ")
                     + f"and the alarm rules went without a detector update for {sf['blind_s']:,.0f} of {4 * sf['fault_s']:,.0f} bed-seconds (prio: {sp['blind_s']:,.0f}). "
                     f"Newest sample to the alarm rules p99: {msx(sp['sample_to_rules']['p99'])} vs {msx(sf['sample_to_rules']['p99'])}."
-                    + (f" No beat was lost in either build ({lost[0]['ref']:,} each): late detectors resume from their checkpoint." if nolost else "")}
+                    + (f" No beat was lost in either build ({lost[0]['ref']:,} each): a late detector catches up on the samples waiting in the driver's 30 s ring." if nolost else "")}
         n["evidence"].insert(at, storm_item)
     def sweep(name):   # thread-count sweep: evidence/realtime/NAME/threads-N/summary.json, one rt_summary.py output per count
         sw = {}

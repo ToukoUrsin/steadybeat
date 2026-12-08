@@ -45,6 +45,10 @@ for (let b = 1; b <= 4; b++) {
   $('.beds').insertBefore(el, $('.beds .legend'));
   beds[b].el = el;
   beds[b].cv = $('canvas', el);
+  // crash this bed's detector while watching its trace (the same command as the qrsd row below)
+  const bk = $('.bed-kill', el);
+  bk.setAttribute('aria-label', 'Crash the beat detector of bed ' + b + ' (SIGSEGV to qrsd ' + b + ')');
+  bk.addEventListener('click', () => post({ cmd: 'crash', name: 'qrsd', bed: b, mode: 'segv' }, bk));
 }
 // each bed's counters wait one press away, so the first screen shows heart rates and traces only
 const countsBtn = $('#counts-btn');
@@ -722,6 +726,59 @@ function recallCards() {
 }
 fetch('/recalls.json').then((r) => r.json()).then((j) => { RECALLS = j.recalls; recallCards(); }).catch(() => {});
 
+// ---------- thread storm, recorded (storm.json from tools/make_storm.py; totals from numbers.json) ----------
+let STORM = null;
+function stormChart() {
+  const cv = $('#st-cv'); if (!cv || !STORM) return;
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
+  if (!W) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const css = getComputedStyle(document.documentElement), col = (v, d) => (css.getPropertyValue(v) || d).trim();
+  const ink = col('--dim', '#9aa'), line = col('--line', '#2a3238'), ok = col('--ecg', '#3ddc84'), bad = col('--hi-ink', '#ff6b5b'), amb = col('--fault', '#ffb020');
+  const nar = W < 520;
+  const runs = [['prio', nar ? 'With our scheduling' : 'Our priorities and gatewayd\'s CPU budget'], ['flat', nar ? 'All at gatewayd\'s priority, no budget' : 'Every process at gatewayd\'s priority, no budget']];
+  const L = nar ? 46 : 54, R = 8, top = 18, gap = 34, lane = (H - top - gap - 22) / 2;
+  const T = Math.min(STORM.runs.prio.fault_s, STORM.runs.flat.fault_s);
+  const x = (t) => L + (W - L - R) * t / T;
+  const lo = Math.log10(0.05), hi = Math.log10(2000);
+  const y = (y0, v) => y0 + lane - lane * (Math.log10(Math.max(0.05, Math.min(2000, v))) - lo) / (hi - lo);
+  g.font = '11px ' + col('--mono', 'monospace');
+  runs.forEach(([k, name], i) => {
+    const r = STORM.runs[k], y0 = top + i * (lane + gap);
+    g.fillStyle = amb; g.globalAlpha = 0.16;
+    for (const [a, b] of r.storms) if (a < T) g.fillRect(x(a), y0, Math.max(1, x(Math.min(b, T)) - x(a)), lane);
+    g.globalAlpha = 1;
+    g.strokeStyle = line; g.lineWidth = 1;
+    for (const v of [1, 10, 100, 1000]) { g.beginPath(); g.moveTo(L, y(y0, v) + 0.5); g.lineTo(W - R, y(y0, v) + 0.5); g.stroke(); g.fillStyle = ink; g.textAlign = 'right'; g.fillText(v >= 1000 ? '1 s' : v + ' ms', L - 5, y(y0, v) + 4); }
+    g.strokeStyle = bad; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(L, y(y0, 200) + 0.5); g.lineTo(W - R, y(y0, 200) + 0.5); g.stroke(); g.setLineDash([]);
+    for (const p of Object.values(r.beds)) for (const [t, v] of p) {
+      if (t > T) continue;
+      g.fillStyle = v > STORM.deadline_ms ? bad : ok;
+      g.fillRect(x(t) - 1, y(y0, v) - 1, 2.2, 2.2);
+    }
+    g.textAlign = 'left'; g.fillStyle = col('--ink', '#e8eef0'); g.font = '600 12.5px ' + col('--sans', 'sans-serif');
+    g.fillText(name + ': ' + r.late + ' of ' + r.updates + ' late', L, y0 - 5);
+    g.font = '11px ' + col('--mono', 'monospace');
+  });
+  g.fillStyle = bad; g.textAlign = 'right'; g.fillText(nar ? 'deadline' : '200 ms deadline', W - R, y(top, 200) - 4);
+  g.fillStyle = ink; g.textAlign = 'center';
+  for (let t = 0; t <= T; t += 10) g.fillText(t + ' s', Math.min(W - R - 10, Math.max(L + 8, x(t))), H - 6);
+}
+Promise.all([fetch('/storm.json').then((r) => r.json()), fetch('/numbers.json').then((r) => r.json())]).then(([s, n]) => {
+  STORM = s;
+  const c = n.realtime && n.realtime.classes && n.realtime.classes.storm32;
+  if (c) {
+    $('#st-num').textContent = c.prio.deadline_misses_fault.qrsd_cycle + ' late';
+    $('#st-cap').innerHTML = 'Shaded: each storm, until the new gatewayd started. Shown: seed ' + s.seed + ', the run without our scheduling with the median count of late updates, and the run of the same seed with it. All 16 runs per build: <b>' +
+      c.prio.deadline_misses_fault.qrsd_cycle + ' of ' + c.prio.qrsd_cycle.n.toLocaleString('en-US') + '</b> updates late with our priorities and budget, <b class="bad">' +
+      c.flat.deadline_misses_fault.qrsd_cycle.toLocaleString('en-US') + ' of ' + c.flat.qrsd_cycle.n.toLocaleString('en-US') + '</b> without; no beat was lost in either, as late detectors catch up. ' +
+      'Source: <a href="https://github.com/ToukoUrsin/steadybeat/tree/main/evidence/realtime" target="_blank" rel="noopener">evidence/realtime</a> (' + esc(s.source) + ').';
+  }
+  stormChart();
+  addEventListener('resize', () => { clearTimeout(stormChart.t); stormChart.t = setTimeout(stormChart, 150); });
+}).catch(() => {});
+
 // ---------- every replay we ran (all numbers from replays.json) ----------
 const RUNS_GH = 'https://github.com/ToukoUrsin/steadybeat/tree/main/evidence/recalls/runs/';
 let REPLAYS = null;
@@ -939,18 +996,10 @@ function onRecall(r) {
   rcCur = r;
   rcButtons();
   if (!r.mine && rcWatch !== r.id) {
-    // another visitor's replay: nothing of this visitor's changes; one line offers to watch it
+    // another visitor's replay: nothing of this visitor's changes; the line under the hero button offers to watch it
     clearInterval(rcTimer);
     el._h = null;
-    if (r.result) { el.hidden = true; return; }
-    el.hidden = false;
-    const tick = () => {
-      if (rcCur !== r || r.result || rcWatch === r.id) { clearInterval(rcTimer); return; }
-      setHtml(el, '<p class="rc-other">' + otherLine('card') + '</p>');
-      if (!secsTo(r.at + r.ms)) clearInterval(rcTimer);
-    };
-    tick();
-    rcTimer = setInterval(tick, 1000);
+    el.hidden = true;
     return;
   }
   el._h = null;

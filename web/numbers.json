@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-08",
  "detector": {
   "records": 48,
   "beats": 109494,
@@ -95,7 +95,7 @@
   },
   {
    "value": "0 of 11,193",
-   "html": "detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, 16 runs of 60 s), with Steadybeat's priorities and gatewayd's CPU budget. The same build with every process at gatewayd's priority (but for faultd's watchdog tick, 15, and the heartbeat pulses to faultd, 16) and no CPU budget: <strong>5,735 of 10,344</strong> updates missed it (starved detectors ran fewer cycles), no detector was silent long enough for DETECTOR DOWN (1.5 s) in either build, and the alarm rules went without a detector update for 1,076 of 3,989 bed-seconds (prio: 0). Newest sample to the alarm rules p99: 3.0 ms vs 350.6 ms. No beat was lost in either build (6,736 each): late detectors resume from their checkpoint. In a sweep of 1 to 16 spinning threads (2 runs each), the flat build first missed a deadline at 16 threads; the build with priorities missed 0. With a CPU budget on every network thread (SCHED_SPORADIC, 1 ms per 200 ms per worker), the build with flat priorities missed 0 of 11,161 instead of 5,749 of 10,343 (16 runs each); neither raised DETECTOR DOWN. In a sweep of 4 to 64 spinning threads (2 runs each), the budgeted flat build missed no deadline at any count; without the budget, the same flat build first missed at 8 threads in this sweep (1 miss in 2 runs) and at 16 in the first one (782 misses at 16 threads there, 805 here; 2 runs per count)."
+   "html": "detector updates missed the 200 ms deadline while 32 threads of the network process spun at once (a thread-storm fault, 16 runs of 60 s), with Steadybeat's priorities and gatewayd's CPU budget. The same build with every process at gatewayd's priority (but for faultd's watchdog tick, 15, and the heartbeat pulses to faultd, 16) and no CPU budget: <strong>5,735 of 10,344</strong> updates missed it (starved detectors ran fewer cycles), no detector was silent long enough for DETECTOR DOWN (1.5 s) in either build, and the alarm rules went without a detector update for 1,076 of 3,989 bed-seconds (prio: 0). Newest sample to the alarm rules p99: 3.0 ms vs 350.6 ms. No beat was lost in either build (6,736 each): a late detector catches up on the samples waiting in the driver's 30 s ring. In a sweep of 1 to 16 spinning threads (2 runs each), the flat build first missed a deadline at 16 threads; the build with priorities missed 0. With a CPU budget on every network thread (SCHED_SPORADIC, 1 ms per 200 ms per worker), the build with flat priorities missed 0 of 11,161 instead of 5,749 of 10,343 (16 runs each); neither raised DETECTOR DOWN. In a sweep of 4 to 64 spinning threads (2 runs each), the budgeted flat build missed no deadline at any count; without the budget, the same flat build first missed at 8 threads in this sweep (1 miss in 2 runs) and at 16 in the first one (782 misses at 16 threads there, 805 here; 2 runs per count)."
   },
   {
    "value": "99.77%",

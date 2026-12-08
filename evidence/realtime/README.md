@@ -566,3 +566,11 @@ sweep count N into evidence/realtime/sweep/threads-N or sweep-budget/threads-N:
     python3 tools/rt_summary.py out/mb --out out/mb.json
     # make_numbers.py also reads budget/summary.json and the sweeps' summaries next to --realtime's
     python3 tools/make_numbers.py evidence/qnx-detector web/numbers.json --counterfactual evidence/campaigns/cf41/compare.json --recalls evidence/recalls/summary.json data/recalls.json --realtime evidence/realtime/summary.json --hang evidence/realtime/hang/hang-new.json evidence/realtime/hang/hang-old.json evidence/campaigns/s51/campaign.json evidence/campaigns/s52/campaign.json
+
+## On the page
+
+The page's thread-storm chart is `web/storm.json`, made by `tools/make_storm.py evidence/realtime/runs web/storm.json`
+from two runs of campaign c4: `flat-storm-9`, the flat run with the median count of missed deadlines (359; the 16
+flat runs had 341 to 377), and `prio-storm-9`, the prio run of the same seed (0). Each point is one detector
+update in the fault phase: its cycle's release, and the time from that release to the update reaching alarmd,
+the quantity behind the deadline counts above.
