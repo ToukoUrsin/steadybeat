@@ -53,9 +53,13 @@ for (let b = 1; b <= 4; b++) {
   beds[b].note = note;
   bk.addEventListener('click', () => {
     beds[b].crashAt = Date.now(); clearTimeout(beds[b].noteT);
-    note.textContent = 'Detector crashed · SLM restarting it'; note.className = 'bed-note on bad';
-    post({ cmd: 'crash', name: 'qrsd', bed: b, mode: 'segv' }, bk);
-    beds[b].noteT = setTimeout(() => { note.className = 'bed-note'; }, 20000);
+    note.textContent = 'Sending SIGSEGV to its detector…'; note.className = 'bed-note on';
+    post({ cmd: 'crash', name: 'qrsd', bed: b, mode: 'segv' }, bk).then((j) => {
+      if (j && !j.ok && j.error !== 'one at a time') { beds[b].crashAt = 0; note.textContent = 'Not sent'; note.className = 'bed-note on bad'; }
+    });
+    // no word from QNX within 8 s: clear the note rather than guess
+    beds[b].noteT = setTimeout(() => { if (beds[b].crashAt && !beds[b].termAt) note.className = 'bed-note'; }, 8000);
+    beds[b].termAt = 0;
   });
 }
 // each bed's counters wait one press away, so the first screen shows heart rates and traces only
@@ -221,7 +225,12 @@ function feedFromConsole(e) {
     if (twinSeen.size > 2000) twinSeen.clear();
   }
   if ((m = L.match(/^alarmd: bed (\d) (.+?) (ON|off)\b/))) alarmT[m[1] + '|' + m[2] + '|' + (m[3] === 'ON' ? 1 : 0)] = t;
-  // a bed crashed from its card: say on the card when its detector is back
+  // a bed crashed from its card: say on the card when SLM saw it die, then when it is back
+  if ((m = L.match(/Component 'sb-qrsd(\d)' \(pid \d+\) terminated/)) && beds[m[1]] && beds[m[1]].note && beds[m[1]].crashAt && !beds[m[1]].termAt && Date.now() - beds[m[1]].crashAt < 30000) {
+    const bd = beds[m[1]]; bd.termAt = Date.now(); clearTimeout(bd.noteT);
+    bd.note.textContent = 'Detector crashed · SLM restarting it'; bd.note.className = 'bed-note on bad';
+    bd.noteT = setTimeout(() => { bd.note.className = 'bed-note'; }, 20000);
+  }
   if ((m = L.match(/^qrsd bed (\d): (resumed from checkpoint|fresh start)/)) && beds[m[1]] && beds[m[1]].note && beds[m[1]].crashAt && Date.now() - beds[m[1]].crashAt < 30000) {
     const bd = beds[m[1]], s = (Date.now() - bd.crashAt) / 1000;
     bd.crashAt = 0; clearTimeout(bd.noteT);
@@ -829,7 +838,7 @@ function replayGrid() {
   // the caption, from the data
   const by = (b) => runs.filter((r) => r.build === b);
   const cap = $('#rp-cap');
-  const rn = $('#rp-n'); if (rn) rn.textContent = runs.length.toLocaleString('en-US');
+  const rn = $('#rp-n'); if (rn) rn.textContent = REPLAYS.filter((r) => r && r.run && r.cls).length.toLocaleString('en-US');
   cap.innerHTML = 'A bed lost its detector, or a beat was missed or relabelled, in ' +
     '<b class="' + (harmed(by('micro')) ? 'bad' : 'ok') + '">' + harmed(by('micro')) + ' of ' + by('micro').length + '</b> runs of this station and ' +
     '<b class="' + (harmed(by(base)) ? 'bad' : 'ok') + '">' + harmed(by(base)) + ' of ' + by(base).length + '</b> runs of ' + side[base] + '.';
@@ -1059,7 +1068,7 @@ function onRecall(r) {
   h += '<p class="' + (clin ? '' : 'good') + '">' + restartsLine(r, x) + '</p>';
   h += '<table><tr><th>Bed</th><th>Beats, ' + sec + ' s before</th><th>Beats, ' + sec + ' s during</th><th>Detector restarts</th><th>Crash-loop breaker</th></tr>' +
     beds.map(([b, v]) => '<tr><td>' + b + '</td><td>' + (pre[b] ? pre[b].beats : '-') + '</td><td>' + v.beats + '</td><td>' + v.qrsd_restarts + '</td><td>' + (v.breaker_trips ? 'tripped' : '-') + '</td></tr>').join('') + '</table>' +
-    '<p class="hint">Beats each bed\'s detector found in the ' + sec + ' s before the fault and the ' + sec + ' s after it. Heart rates vary, so the two differ by a few beats; a bed that lost its detector would count far fewer after.</p>';
+    '<p class="hint">Beats each bed\'s detector reported before the fault (up to ' + sec + ' s) and in the ' + sec + ' s during the replay. Heart rates vary, so the two often differ by several beats. A detector restarted from its checkpoint loses none, so restarts have their own column.</p>';
   const m = NUM && NUM.recalls && NUM.recalls.classes[r.cls];
   if (beds.some(([, v]) => v.skipped)) h += '<p>Samples never examined (the detector started fresh after its checkpoint was refused): ' + beds.filter(([, v]) => v.skipped).map(([b, v]) => 'bed ' + b + ': ' + v.skipped.toLocaleString('en-US') + ' samples (' + f1(v.skipped / FS) + ' s)').join(', ') + '. This live site runs QNX in QEMU without KVM, so a fresh start here skips about 1 s of signal; in the measured KVM runs it skipped 0.2 to 0.5 s.</p>';
   h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · longest pause in data reaching this page: <b>' + f1(x.display_gap_s) + ' s</b>' +

@@ -198,10 +198,10 @@ if rsp:
     pf = n["recalls"]["per_fault"]
     pfo, pfp = pf.get("mono"), pf.get("plain")
     FN = {"flood": "network flood", "rollover": "clock rollover", "freeze": "frozen process"}
-    per = (f"Per network fault ({', '.join(FN.get(c, c) for c in pf['classes'])}; 10 replays each): this station kept every detector running and missed {pf['micro']['missed']:g} beats. "
+    per = (f"Per fault in the network process ({', '.join(FN.get(c, c) for c in pf['classes'])}; 10 replays each): this station kept every detector running and missed {pf['micro']['missed']:g} beats. "
            f"As one process, all {pfo['beds_blind']:g} beds went without a detector for about {pfo['blind_per_bed_s']:.1f} s each"
            + (f"; without our checkpoints it also missed about {pfp['missed']:.0f} beats and relabelled about {pfp['label_changed']:.0f}" if pfp else "")
-           + ". Summed over every fault: ") if pfo else ""
+           + f". Summed over every fault: <strong>{tm['blind_bed_s']:g} bed-s</strong> ") if pfo else ""
     n["evidence"].insert(0, {"value": f"{tm['blind_bed_s']:g} s",
         "html": per + f"without a working detector over <strong>{tm['runs']}</strong> replays of the software faults behind {len(rd['recalls'])} FDA patient-monitor recalls "
                 f"(memory exhaustion, a 49.7-day clock rollover, a frozen process, memory corruption, a crash loop); {tm['ann_missed']:g} of {tm['ann_beats']:,.0f} beats annotated in MIT-BIH missed. "

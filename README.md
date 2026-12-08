@@ -1,6 +1,6 @@
 # Steadybeat
 
-**A four-bed ECG central station on QNX 8.0 that replays the software faults behind real FDA patient-monitor recalls against itself, live: only the failed process restarts while every bed stays watched.**
+**A four-bed ECG central station on QNX 8.0 that replays the software faults behind real FDA patient-monitor recalls against itself, live: only the failed process restarts, from its checkpoint.**
 
 Live demo: https://hk-qnx.fly.dev (QNX SDP 8.0 x86_64 running in QEMU; press SIGSEGV, SIGKILL or Hang on any process and watch it come back)
 

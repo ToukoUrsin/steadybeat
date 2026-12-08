@@ -430,7 +430,7 @@
     // beats can be scored as missed or relabelled only against a reference, after the run: the live side counts beats
     const fmt = (s, live) => s ? '<span>Detectors running</span> <b class="' + (s.det < 4 ? 'bad' : 'ok') + '">' + s.det + ' of 4</b>' +
       (!live ? '<span>Missed so far</span> <b class="' + (s.missed ? 'bad' : '') + '">' + dash(s.missed) + '</b><span>Relabelled so far</span> <b class="' + (s.relab ? 'bad' : '') + '">' + dash(s.relab) + '</b>'
-        : '<span>Beats since the fault</span> <b>' + dash(s.beats) + '</b>') + (s.frozen ? '<span class="fz">' + (live ? 'Page feed paused' : 'Screen frozen') + '</span>' : '') : '';
+        : '<span>' + (left && left.from > 0.5 ? 'Beats seen since this page opened' : 'Beats since the fault') + '</span> <b>' + dash(s.beats) + '</b>') + (s.frozen ? '<span class="fz">' + (live ? 'Page feed paused' : 'Screen frozen') + '</span>' : '') : '';
     const sl = left && sideStat(left, cursor), sr = v.right && sideStat(v.right, cursor);
     // beats that reached this page since the fault: a count that only grows (the fault time can be refined once QNX confirms it)
     if (sl && v.mode === 'live') sl.beats = v.maxBeats = Math.max(v.maxBeats || 0, sl.beats);

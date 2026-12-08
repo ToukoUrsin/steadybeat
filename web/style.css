@@ -518,3 +518,7 @@ a.rp-t:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .lg-rules summary:hover{color:var(--gold-hi)}
 .lg-rules[open]{flex-basis:100%}
 @media (max-width:760px){.bed-note{display:none}}
+/* r12: keep 390 px inside the viewport */
+main{grid-template-columns:minmax(0,1fr)}
+.beds{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:420px){.bed .hr-v{font-size:30px}.bed .hr-u{font-size:11px}.nums{padding:4px 6px 4px 4px}}
