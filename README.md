@@ -6,7 +6,7 @@ Live demo: https://hk-qnx.fly.dev (QNX SDP 8.0 x86_64 running in QEMU; press SIG
 
 Built by AI agents (Claude), run by Touko Ursin.
 
-Video (2 min): https://youtu.be/3_qOf7-0vBw
+Video (1:35): https://youtu.be/YuD9QYtWxys
 
 ![The live station: four beds, the Break it buttons, the event feed](docs/screenshot.png)
 
