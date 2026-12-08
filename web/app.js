@@ -137,7 +137,7 @@ async function post(body, btn, retry = 2) {
     const r = await fetch('/api/cmd', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, v: VID }) });
     const j = await r.json();
     // someone else's command got in first: try again shortly instead of dropping the click
-    if (!j.ok && j.error === 'one at a time' && retry > 0) { setTimeout(() => post(body, null, retry - 1), 450); return j; }
+    if (!j.ok && j.error === 'one at a time' && retry > 0) return new Promise((res) => setTimeout(() => res(post(body, null, retry - 1)), 450));
     if (!j.ok) log(j.error === 'busy' ? 'Busy: many commands are waiting for QNX. Try again in a second.' : 'Not sent: ' + j.error + '.', 'bad');
     return j;
   } catch { log('Not sent: the server did not answer.', 'bad'); return { ok: false, error: 'the server did not answer' }; }
@@ -330,7 +330,7 @@ function onEvent(b, e, t) {
   delete alarmT[k];
   if (e.on) {
     const rhythm = /TACH|BRADY|ASYSTOLE/.test(e.type);
-    const extra = rhythm && e.latency_ms >= 0 ? ', ' + e.latency_ms + ' ms after the beat that triggered it' : '';
+    const extra = rhythm && e.latency_ms >= 0 ? ', ' + e.latency_ms + (e.type === 'ASYSTOLE' ? ' ms after its trigger point' : ' ms after the beat that triggered it') : '';
     const val = e.value > 0 ? (e.type === 'V-TACH' ? ' (a run of V beats at ' + e.value + ' bpm)' : /TACH|BRADY/.test(e.type) ? ' (' + e.value + ' bpm)' : '') : '';
     log('Bed ' + b + ': ' + e.type + val + ' raised' + extra + '.', 'bad', t);
   } else log('Bed ' + b + ': ' + e.type + ' cleared.', 'good', t);

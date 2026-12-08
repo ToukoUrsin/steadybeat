@@ -1,6 +1,6 @@
 # Steadybeat
 
-**A four-bed ECG central station on QNX 8.0 that replays the software faults behind real FDA patient-monitor recalls against itself, live: only the failed process restarts, from its checkpoint.**
+**A four-bed ECG central station on QNX 8.0 that replays the kinds of software fault behind real FDA patient-monitor recalls against itself, live: only the failed process restarts, and the beat detectors resume from their checkpoints.**
 
 Live demo: https://hk-qnx.fly.dev (QNX SDP 8.0 x86_64 running in QEMU; press SIGSEGV, SIGKILL or Hang on any process and watch it come back)
 
@@ -100,7 +100,7 @@ Steadybeat replays each kind of fault against itself, live on the page (press **
 
 *Labelled differently*: beat class differs from an uninterrupted replay of the same recording.
 
-A third build, **one process without checkpoint resume** (`MONO=1 NO_RESUME=1`, a plain monolith; same 55 runs, [evidence/recalls/README.md](evidence/recalls/README.md)): every fault planted in the network process restarts the station as above, and the detectors then start fresh, so each restart costs 6 to 12 missed beats and 16 to 19 relabelled ones (mean per fault class): 551 of 11,401 beats missed over the 50 fault runs (nine processes: 17). Its blind time is lower than the checkpointed one-process build's (217.7 vs 290.9 bed-s) because without resume the crash loop does not repeat.
+A third build, **one process without checkpoint resume** (`MONO=1 NO_RESUME=1`, a plain monolith; same 55 runs, [evidence/recalls/README.md](evidence/recalls/README.md)): every flood, rollover and freeze restarts the station as above, and the detectors then start fresh, so each restart costs 6 to 12 missed beats and 16 to 19 relabelled ones (mean per fault class): 551 of 11,401 beats missed over the 50 fault runs (nine processes: 17). Its blind time is lower than the checkpointed one-process build's (217.7 vs 290.9 bed-s) because without resume the crash loop does not repeat.
 
 What the numbers say, and what they do not:
 - With one process, a fault in the network code restarts the ECG driver, the four detectors, the classifier and the alarm engine with it: every bed goes without a detector for about a second each time. The restart is fast and loses no beats because of this project's own checkpoints, which the one-process build also has. A monitor without them would lose much more (see the counterfactual below).

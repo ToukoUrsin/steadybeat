@@ -69,7 +69,7 @@
 
   <!-- 3: what the replay shows, measured, in one line -->
   <section class="result" id="headline" aria-labelledby="res-h">
-    <h2 id="res-h" class="res-k">Measured result <span id="hl-how-short">per fault in the network process</span></h2>
+    <h2 id="res-h" class="res-k">Measured result <span id="hl-how-short">per flood, rollover or freeze</span></h2>
     <p class="res-line"><span class="res-side ok"><span class="res-l">Nine QNX processes</span> <b id="hl-micro">…</b> <span class="res-sub" id="hl-micro-sub"></span></span><span class="res-vs" aria-hidden="true">vs</span><span class="res-side bad"><span class="res-l">The same code as one process</span> <b id="hl-mono">…</b> <span class="res-sub" id="hl-mono-sub"></span></span></p>
     <p class="res-foot"><span class="res-what">How long each bed went without a working beat detector.</span> <span id="hl-how"></span> <span id="hl-foot"></span> <a class="hl-more" href="#rp-h">See every run</a></p>
   </section>
@@ -79,7 +79,7 @@
   <section class="crash" aria-labelledby="break-h">
     <div class="break">
       <h2 id="break-h">Crash it yourself</h2>
-      <p class="lede">Each button sends a real signal to a real QNX process. QNX's System Launch and Monitor (SLM) starts a new one, which picks up from the last checkpoint.</p>
+      <p class="lede">Each button sends a real signal to a real QNX process. QNX's System Launch and Monitor (SLM) starts a new one, which picks up where the old one left off.</p>
       <table class="procs">
         <thead><tr><th>Process</th><th>pid</th><th title="Times restarted since boot">Restarts</th><th><span class="sr">Actions</span></th></tr></thead>
         <tbody id="procs"></tbody>

@@ -441,7 +441,7 @@
     let call = '';
     if (v.right && v.right.station && v.right.dark != null && cur >= v.right.dark) call = 'Whole station restarting';
     if (call && v.right.groups.some((g) => g.beds.size >= 3 && g.t <= cur)) call = 'Whole station restarted';
-    const nb = (n) => n + (n === 1 ? ' beat' : ' beats') + ' missed or relabelled';
+    const nb = (n) => n + (n === 1 ? ' beat' : ' beats') + ' missed or relabelled so far';
     let lt = '', lc = '';
     if (call && sr && sr.bad > 0) call += ' · ' + nb(sr.bad);
     if (call) { const ok = sl && sl.det === 4; lt = v.cls === 'loop' && sl ? 'Only one bed\'s detector restarts' : ok ? (v.mode === 'live' ? 'Every bed still monitored inside QNX' : 'Every bed still monitored') : sl ? sl.det + ' of 4 detectors running' : ''; lc = ok || v.cls === 'loop' ? 'good' : 'bad'; }

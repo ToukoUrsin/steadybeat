@@ -198,7 +198,7 @@ if rsp:
     pf = n["recalls"]["per_fault"]
     pfo, pfp = pf.get("mono"), pf.get("plain")
     FN = {"flood": "network flood", "rollover": "clock rollover", "freeze": "frozen process"}
-    per = (f"Per fault in the network process ({', '.join(FN.get(c, c) for c in pf['classes'])}; 10 replays each): this station kept every detector running and missed {pf['micro']['missed']:g} beats. "
+    per = (f"Per network fault of these kinds ({', '.join(FN.get(c, c) for c in pf['classes'])}; 10 replays each): this station kept every detector running and missed {pf['micro']['missed']:g} beats. "
            f"As one process, all {pfo['beds_blind']:g} beds went without a detector for about {pfo['blind_per_bed_s']:.1f} s each"
            + (f"; without our checkpoints it also missed about {pfp['missed']:.0f} beats and relabelled about {pfp['label_changed']:.0f}" if pfp else "")
            + f". Summed over every fault: <strong>{tm['blind_bed_s']:g} bed-s</strong> ") if pfo else ""
