@@ -79,7 +79,7 @@ Steadybeat replays each kind of fault against itself, live on the page (press **
 
 | Fault (FDA recalls) | Planted in | What happens |
 |---|---|---|
-| flood: network overload, memory exhaustion (5) | `gatewayd` | it keeps a 64 KB copy of every request it cannot parse and never frees it; 400 malformed requests use up its memory limit (what it maps at start + 16 MB, the same headroom in both builds) and it crashes |
+| flood: network overload, memory exhaustion (5) | `gatewayd` | it keeps a 64 KB copy of every request it cannot parse and never frees it; the replay sends 400 malformed requests, more than it takes: after a couple of hundred, gatewayd has used up its memory limit (what it maps at start + 16 MB, the same headroom in both builds) and it crashes |
 | rollover: a 32-bit millisecond clock wraps after 49.7 days (3) | `gatewayd` | its uptime clock is set to 3 s before the wrap; an assert that does not allow for the wrap aborts it |
 | freeze (2) | `gatewayd` | its JSON parser loops forever on a `\u` escape; faultd hears no heartbeat, sees from the kernel's CPU-time count that it is spinning, and kills it after 2 s |
 | scribble: memory corruption, an exploited network process (2) | `gatewayd` | a fault model, not an exploit: 1,000 random 8-byte writes into every writable mapping of the process |

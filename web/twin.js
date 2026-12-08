@@ -333,7 +333,7 @@
   function setup(v, mode, cls) {
     const cd = DATA && DATA.classes && DATA.classes[cls], pr = runsFor(cd), base = cd && pr.right === cd.plain ? 'plain' : 'mono';
     for (const b of v.root.querySelectorAll('.tw-base')) { const on = b.dataset.b === base; b.setAttribute('aria-pressed', String(on)); b.disabled = !cd || !cd[b.dataset.b]; }
-    v.mode = mode; v.cls = cls; v.cache = null; v.called = ''; v.resulted = false;
+    v.mode = mode; v.cls = cls; v.cache = null; v.called = ''; v.resulted = false; v.maxBeats = 0;
     const L = $('.tw-l', v.root), Rt = $('.tw-r', v.root);
     $('.tw-tag', L).textContent = mode === 'live' ? 'LIVE' : 'RECORDED';
     $('.tw-tag', L).className = 'tw-tag ' + (mode === 'live' ? 'live' : 'rec');
@@ -432,6 +432,8 @@
       (!live ? '<span>Missed so far</span> <b class="' + (s.missed ? 'bad' : '') + '">' + dash(s.missed) + '</b><span>Relabelled so far</span> <b class="' + (s.relab ? 'bad' : '') + '">' + dash(s.relab) + '</b>'
         : '<span>Beats since the fault</span> <b>' + dash(s.beats) + '</b>') + (s.frozen ? '<span class="fz">' + (live ? 'Page feed paused' : 'Screen frozen') + '</span>' : '') : '';
     const sl = left && sideStat(left, cursor), sr = v.right && sideStat(v.right, cursor);
+    // beats that reached this page since the fault: a count that only grows (the fault time can be refined once QNX confirms it)
+    if (sl && v.mode === 'live') sl.beats = v.maxBeats = Math.max(v.maxBeats || 0, sl.beats);
     const hl = fmt(sl, v.mode === 'live'), hr = fmt(sr, false);
     if ($('.tw-stat', L)._h !== hl) { $('.tw-stat', L).innerHTML = hl; $('.tw-stat', L)._h = hl; }
     if ($('.tw-stat', Rt)._h !== hr) { $('.tw-stat', Rt).innerHTML = hr; $('.tw-stat', Rt)._h = hr; }
@@ -459,7 +461,7 @@
     const sign = cur < 0 ? '−' : '+';
     const wait = v.mode === 'live' && v.r && v.r.ms && !v.resulted ? Math.ceil((v.r.at + v.r.ms - Twin.now()) / 1000) : 0;
     const clock = cursor >= POST ? (v.mode === 'live' ? (wait > 0 ? 'Result in ' + wait + ' s' : 'Replay window over') : 'End of recording') : 't = ' + sign + Math.abs(cur).toFixed(1) + ' s';
-    const t = $('.tw-title', v.root), title = (v.title || '') + (v.mode === 'rec' ? ' · recorded comparison' : ' · replay running on QNX');
+    const t = $('.tw-title', v.root), title = (v.title || '') + (v.mode === 'rec' ? ' · recorded comparison' : cursor >= POST ? ' · replay on QNX' : ' · replay running on QNX');
     if (t.textContent !== title) t.textContent = title;
     $('.tw-clock', v.root).textContent = clock;
     if (v.mode === 'rec' && cursor >= POST + 0.2) $('.tw-again', v.root).hidden = false;

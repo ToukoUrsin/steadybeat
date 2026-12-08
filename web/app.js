@@ -378,7 +378,7 @@ function onAck(m) {
   if ((m.cmd === 'record' || m.cmd === 'noise') && (m.result === 'ENOENT' || m.result === 'ESRCH'))
     log('Not changed: the ECG driver is restarting right now. Try again in a second.', 'bad');
   else log(m.result === 'ESRCH' ? 'Nothing to signal yet: SLM has just restarted it and the new one has not checked in with faultd. Try again in a second.'
-    : /timed out|ETIMEDOUT/i.test(m.result) ? 'faultd is taking longer than 250 ms to confirm command ' + m.id + '. gatewayd does not wait longer on another process, so the change may show a moment later.'
+    : /timed out|ETIMEDOUT/i.test(m.result) ? 'Sent. QNX has not confirmed it yet (gatewayd waits at most 250 ms on another process), so it may show a moment later.'
     : 'faultd answered ' + m.result + ' to command ' + m.id + '.', /timed out|ETIMEDOUT/i.test(m.result) ? '' : 'bad');
 }
 function handle(type, m) {
@@ -783,7 +783,21 @@ Promise.all([fetch('/storm.json').then((r) => r.json()), fetch('/numbers.json').
 const RUNS_GH = 'https://github.com/ToukoUrsin/steadybeat/tree/main/evidence/recalls/runs/';
 let REPLAYS = null;
 const harmOf = (r) => (r.blind_bed_s > 0 ? 'red' : (r.missed || 0) + (r.label_changed || 0) > 0 ? 'amb' : 'ok');
+// the memory-corruption fold: every recorded scribble run of each build, from replays.json
+function memFold() {
+  const num = $('#mc-num'), line = $('#mc-line'); if (!num || !line || !REPLAYS) return;
+  const of = (b) => { const s = REPLAYS.filter((r) => r && r.cls === 'scribble' && r.build === b); return [s.filter((r) => harmOf(r) !== 'ok').length, s.length]; };
+  const [mi, mn] = of('micro'), [pl, pn] = of('plain'), [mo, mon] = of('mono');
+  if (!mn || !pn) return;
+  const b = (h, n) => '<b class="' + (h ? 'bad' : 'ok') + '">' + h + ' of ' + n + '</b>';
+  num.textContent = mi + ' of ' + mn;
+  line.innerHTML = 'A planted bug makes 1,000 random writes into gatewayd\'s memory. Recorded with KVM, ' + mn + ' runs per build: a beat was missed or relabelled, or a bed lost its detector, in ' + b(mi, mn) + ' runs of this station, ' +
+    b(pl, pn) + ' of the same code as one plain process' + (mon ? ' and ' + b(mo, mon) + ' as one process with our checkpoints' : '') +
+    '. In the worst plain run, two beds\' detectors silently stopped finding beats (115 beats missed) and each raised a false ASYSTOLE while the heart kept beating.';
+  const p = $('#mc-play'); if (p && !p._on) { p._on = 1; p.addEventListener('click', () => Twin.showRec('scribble', 'hero', (RC.scribble || { title: 'Memory corruption' }).title).then(toStage)); }
+}
 function replayGrid() {
+  memFold();
   const grid = $('#rp-grid'); if (!grid || !REPLAYS) return;
   // this station beside the one-process build chosen with "Compare with" (a plain monitor by default)
   const base = window.Twin && Twin.base ? Twin.base() : 'mono';
@@ -968,6 +982,8 @@ function twinFor(r) {
     const where = 'hero';   // every replay plays in the Replay panel at the top, beside the beds
     rcOrigin = null;
     Twin.showLive(r, where, (RC[r.cls] || { title: r.cls }).title + (r.bed ? ', bed ' + r.bed : '') + (r.mine ? '' : ' (another visitor\'s)'));
+    // pressed lower down the page: bring the Replay panel into view
+    if (r.mine) toStage();
   }
   if (r.result && r.id === twinId) {
     const x = r.result;
