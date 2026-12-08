@@ -460,7 +460,7 @@
     }
     const sign = cur < 0 ? '−' : '+';
     const wait = v.mode === 'live' && v.r && v.r.ms && !v.resulted ? Math.ceil((v.r.at + v.r.ms - Twin.now()) / 1000) : 0;
-    const clock = cursor >= POST ? (v.mode === 'live' ? (wait > 0 ? 'Result in ' + wait + ' s' : 'Replay window over') : 'End of recording') : 't = ' + sign + Math.abs(cur).toFixed(1) + ' s';
+    const clock = cursor >= POST ? (v.mode === 'live' ? (wait > 1 ? 'Result in ' + wait + ' s' : v.r && v.r.ms && !v.resulted ? 'Result coming from QNX' : 'Replay window over') : 'End of recording') : 't = ' + sign + Math.abs(cur).toFixed(1) + ' s';
     const t = $('.tw-title', v.root), title = (v.title || '') + (v.mode === 'rec' ? ' · recorded comparison' : cursor >= POST ? ' · replay on QNX' : ' · replay running on QNX');
     if (t.textContent !== title) t.textContent = title;
     $('.tw-clock', v.root).textContent = clock;

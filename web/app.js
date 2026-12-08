@@ -47,8 +47,16 @@ for (let b = 1; b <= 4; b++) {
   beds[b].cv = $('canvas', el);
   // crash this bed's detector while watching its trace (the same command as the qrsd row below)
   const bk = $('.bed-kill', el);
-  bk.setAttribute('aria-label', 'Crash the beat detector of bed ' + b + ' (SIGSEGV to qrsd ' + b + ')');
-  bk.addEventListener('click', () => post({ cmd: 'crash', name: 'qrsd', bed: b, mode: 'segv' }, bk));
+  bk.setAttribute('aria-label', 'Crash its detector, bed ' + b + ' (SIGSEGV to qrsd ' + b + ')');
+  // what happened shows on the card itself: crashed, then back from its checkpoint (from the QNX console)
+  const note = document.createElement('span'); note.className = 'bed-note'; note.setAttribute('role', 'status'); bk.before(note);
+  beds[b].note = note;
+  bk.addEventListener('click', () => {
+    beds[b].crashAt = Date.now(); clearTimeout(beds[b].noteT);
+    note.textContent = 'Detector crashed · SLM restarting it'; note.className = 'bed-note on bad';
+    post({ cmd: 'crash', name: 'qrsd', bed: b, mode: 'segv' }, bk);
+    beds[b].noteT = setTimeout(() => { note.className = 'bed-note'; }, 20000);
+  });
 }
 // each bed's counters wait one press away, so the first screen shows heart rates and traces only
 const countsBtn = $('#counts-btn');
@@ -213,6 +221,13 @@ function feedFromConsole(e) {
     if (twinSeen.size > 2000) twinSeen.clear();
   }
   if ((m = L.match(/^alarmd: bed (\d) (.+?) (ON|off)\b/))) alarmT[m[1] + '|' + m[2] + '|' + (m[3] === 'ON' ? 1 : 0)] = t;
+  // a bed crashed from its card: say on the card when its detector is back
+  if ((m = L.match(/^qrsd bed (\d): (resumed from checkpoint|fresh start)/)) && beds[m[1]] && beds[m[1]].note && beds[m[1]].crashAt && Date.now() - beds[m[1]].crashAt < 30000) {
+    const bd = beds[m[1]], s = (Date.now() - bd.crashAt) / 1000;
+    bd.crashAt = 0; clearTimeout(bd.noteT);
+    bd.note.textContent = 'Back after ' + s.toFixed(1) + ' s · ' + (m[2] === 'fresh start' ? 'started fresh' : 'resumed from its checkpoint'); bd.note.className = 'bed-note on good';
+    bd.noteT = setTimeout(() => { bd.note.className = 'bed-note'; }, 10000);
+  }
   const back = (key) => { delete downSince[key]; if (!e.old) markDown(key, false); };
   if ((m = L.match(/Component 'sb-([a-z]+)(\d?)' \(pid (\d+)\) terminated (?:by uncaught signal (\d+)|unexpectedly)/))) {
     const key = m[1] + ':' + (m[2] || 0);
@@ -701,7 +716,7 @@ function recallCards() {
       // per run: how many beds lost their detector and for how long each, beats missed and relabelled
       const row = (x) => {
         const whole = x.beds_blind && Math.abs(x.beds_blind - Math.round(x.beds_blind)) < 0.05;
-        const parts = [x.blind_bed_s ? (whole ? (Math.round(x.beds_blind) === 4 ? 'all 4 beds' : Math.round(x.beds_blind) + (x.beds_blind === 1 ? ' bed' : ' beds')) + ' blind ' + f1(x.blind_bed_s / x.beds_blind) + ' s' : f1(x.blind_bed_s) + ' bed-s blind') : 'no bed blind',
+        const parts = [x.blind_bed_s ? (whole ? (Math.round(x.beds_blind) === 4 ? 'all 4 beds' : Math.round(x.beds_blind) + (x.beds_blind === 1 ? ' bed' : ' beds')) + ' blind ' + f1(x.blind_bed_s / x.beds_blind) + ' s' : f1(x.blind_bed_s) + ' bed-s blind (' + f1(x.beds_blind) + ' beds, ' + f1(x.blind_bed_s / x.beds_blind) + ' s each)') : 'no bed blind',
           (x.ann_missed ? f1(x.ann_missed) : '0') + ' beats missed'];
         if (x.label_changed) parts.push(f1(x.label_changed) + ' relabelled');
         if (x.station_restarts >= 1) parts.push('station restarted');
@@ -793,7 +808,7 @@ function memFold() {
   num.textContent = mi + ' of ' + mn;
   line.innerHTML = 'A planted bug makes 1,000 random writes into gatewayd\'s memory. Recorded with KVM, ' + mn + ' runs per build: a beat was missed or relabelled, or a bed lost its detector, in ' + b(mi, mn) + ' runs of this station, ' +
     b(pl, pn) + ' of the same code as one plain process' + (mon ? ' and ' + b(mo, mon) + ' as one process with our checkpoints' : '') +
-    '. In the worst plain run, two beds\' detectors silently stopped finding beats (115 beats missed) and each raised a false ASYSTOLE while the heart kept beating.';
+    '. In the plain run with the most missed beats, two beds\' detectors silently stopped finding beats (66 and 49 missed) and the alarm engine raised a false ASYSTOLE on each while the heart kept beating.';
   const p = $('#mc-play'); if (p && !p._on) { p._on = 1; p.addEventListener('click', () => Twin.showRec('scribble', 'hero', (RC.scribble || { title: 'Memory corruption' }).title).then(toStage)); }
 }
 function replayGrid() {
@@ -1043,7 +1058,8 @@ function onRecall(r) {
   const clin = x.clinical_restarts;
   h += '<p class="' + (clin ? '' : 'good') + '">' + restartsLine(r, x) + '</p>';
   h += '<table><tr><th>Bed</th><th>Beats, ' + sec + ' s before</th><th>Beats, ' + sec + ' s during</th><th>Detector restarts</th><th>Crash-loop breaker</th></tr>' +
-    beds.map(([b, v]) => '<tr><td>' + b + '</td><td>' + (pre[b] ? pre[b].beats : '-') + '</td><td>' + v.beats + '</td><td>' + v.qrsd_restarts + '</td><td>' + (v.breaker_trips ? 'tripped' : '-') + '</td></tr>').join('') + '</table>';
+    beds.map(([b, v]) => '<tr><td>' + b + '</td><td>' + (pre[b] ? pre[b].beats : '-') + '</td><td>' + v.beats + '</td><td>' + v.qrsd_restarts + '</td><td>' + (v.breaker_trips ? 'tripped' : '-') + '</td></tr>').join('') + '</table>' +
+    '<p class="hint">Beats each bed\'s detector found in the ' + sec + ' s before the fault and the ' + sec + ' s after it. Heart rates vary, so the two differ by a few beats; a bed that lost its detector would count far fewer after.</p>';
   const m = NUM && NUM.recalls && NUM.recalls.classes[r.cls];
   if (beds.some(([, v]) => v.skipped)) h += '<p>Samples never examined (the detector started fresh after its checkpoint was refused): ' + beds.filter(([, v]) => v.skipped).map(([b, v]) => 'bed ' + b + ': ' + v.skipped.toLocaleString('en-US') + ' samples (' + f1(v.skipped / FS) + ' s)').join(', ') + '. This live site runs QNX in QEMU without KVM, so a fresh start here skips about 1 s of signal; in the measured KVM runs it skipped 0.2 to 0.5 s.</p>';
   h += '<p>gatewayd restarts: ' + x.gatewayd_restarts + ' · alarm engine restarts: ' + x.alarmd_restarts + ' · longest pause in data reaching this page: <b>' + f1(x.display_gap_s) + ' s</b>' +

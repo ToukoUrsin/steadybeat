@@ -63,13 +63,13 @@
           </div>
         </article>
       </template>
-      <p class="legend"><span class="lg-marks">Beat marks: <b>N</b> normal, <b class="v">V</b> ventricular, <b>S</b> supraventricular, <b>F</b> fusion, <b>Q</b> unclassified.</span> <span class="lg-rules">Alarms: TACHY when the mean rate of 8 beats is over 140 bpm, BRADY under 50, V-TACH on 4 V beats in a row faster than 100 bpm. TACHY and BRADY stay on at least 10 s and until the rate is back (130 or less, 55 or more); V-TACH until 8 non-V beats or 10 s without such a run. So an alarm can outlast the number beside it.</span> <span class="lg-share">Everyone on this page shares one QNX system. <span id="viewers"></span></span> <button type="button" class="link-btn counts-btn" id="counts-btn" aria-pressed="false" aria-controls="beds">Show each bed's counters</button></p>
+      <div class="legend"><span class="lg-marks">Beat marks: <b>N</b> normal, <b class="v">V</b> ventricular, <b>S</b> supraventricular, <b>F</b> fusion, <b>Q</b> unclassified.</span> <details class="lg-rules"><summary>Alarm rules</summary> TACHY when the mean rate of 8 beats is over 140 bpm, BRADY under 50, V-TACH on 4 V beats in a row faster than 100 bpm. TACHY and BRADY stay on at least 10 s and until the rate is back (130 or less, 55 or more); V-TACH until 8 non-V beats or 10 s without such a run. So an alarm can outlast the number beside it.</details> <span class="lg-share">Everyone on this page shares one QNX system. <span id="viewers"></span></span> <button type="button" class="link-btn counts-btn" id="counts-btn" aria-pressed="false" aria-controls="beds">Show each bed's counters</button></div>
     </section>
   </section>
 
   <!-- 3: what the replay shows, measured, in one line -->
   <section class="result" id="headline" aria-labelledby="res-h">
-    <h2 id="res-h" class="res-k">Measured result <span id="hl-how-short">per network fault</span></h2>
+    <h2 id="res-h" class="res-k">Measured result <span id="hl-how-short">per fault in the network process</span></h2>
     <p class="res-line"><span class="res-side ok"><span class="res-l">Nine QNX processes</span> <b id="hl-micro">…</b> <span class="res-sub" id="hl-micro-sub"></span></span><span class="res-vs" aria-hidden="true">vs</span><span class="res-side bad"><span class="res-l">The same code as one process</span> <b id="hl-mono">…</b> <span class="res-sub" id="hl-mono-sub"></span></span></p>
     <p class="res-foot"><span class="res-what">How long each bed went without a working beat detector.</span> <span id="hl-how"></span> <span id="hl-foot"></span> <a class="hl-more" href="#rp-h">See every run</a></p>
   </section>
